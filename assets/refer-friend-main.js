@@ -5,15 +5,14 @@
         const copy = window.referFriendMainCopy || {};
         const $invitation = $('#referfriend-invitation-content');
         const activityId = $invitation.attr('data-activity-id');
+
+        // 分享文案只显示邮箱中 @ 前面的部分。
+        const getReferrerName = (email) => String(email ?? '').trim().split('@', 1)[0];
+        let referrerName = getReferrerName($invitation.attr('data-referrer-email'));
         const escapeHtml = (value) => $('<div>').text(value ?? '').html();
         const displayYen = (value) => escapeHtml(String(value ?? '').replaceAll('$', '¥'));
-        // 复制成功提示的隐藏定时器
+        // 复制成功和操作错误提示共用关闭定时器。
         let hideTimer = null;
-        // let getLoginStatus = false//登录状态
-        let _href = window.location.href;
-        let _base = 'https://account.ulike.com'
-        let locationUrl = `${_base}/login?returnUrl=${_href}`; //登录路由
-
 
         // 前端展示人数，不作为真实领取统计；仅在登录弹窗可见时递增。
         const claimCountElement = $invitation.find('[data-claim-count]')[0];
@@ -43,45 +42,14 @@
         document.addEventListener('visibilitychange', startClaimCount);
         window.addEventListener('pagehide', stopClaimCount);
 
-        //判断是否登录方法 未登录记录埋点  跳转至登录页
+        // 打开登录弹窗
         function jumpLoginPage() {
-            console.log('getLoginStatus',getLoginStatus)
-            window.UlikeCommon.commonGtmEvent('老带新，浏览页面，未登录点击', 'more-btn', 'no-login');
             $('.login-modal').fadeIn(200);
             isLoginModalOpen = true;
             startClaimCount();
             $('body').addClass('no-scroll');
-        
         }
-        // 已登录埋点公共调用方法
-        function isLoginPriont(name, type, val) {
-            if (getLoginStatus) {
-                window.UlikeCommon.commonGtmEvent(name, type, val);
-            }
-
-        }
-        //曝光埋点  公共过滤方法
-        const onGtmEventList = []//埋点数据集合
-        function pblicStaFliter(name, type, val) {
-            let sendData = {
-                name: name,
-                type: type,
-                value: val
-            }
-            if (onGtmEventList.length == 0) {
-                onGtmEventList.push(sendData)
-                window.UlikeCommon.commonGtmEvent(name, type, val);
-            } else {
-                // 判断是否已有相同 name 的埋点
-                const isExist = onGtmEventList.some(item => item.name === name);
-                if (!isExist) {
-                    onGtmEventList.push(sendData);
-                    window.UlikeCommon.commonGtmEvent(name, type, val);
-                }
-            }
-        }
-
-        // 将指定选择器的文本复制到剪贴板
+        // 将文案复制到剪贴板
         function copyTextToClipboard(copyText) {
             if (!getLoginStatus) {
                 jumpLoginPage()
@@ -112,54 +80,46 @@
         // 复制邀请码
         $invitation.find('.gameplay-box-copycode .copy-wrap').click(function () {
             const copyText = $(this).closest('.copy-code-top').find('.code-top').attr('data-code');
-            copyTextToClipboard(copyText)
-            //复制顶部邀请码埋点
-            isLoginPriont('老带新，复制邀请码', 'copy-code', '');
-            isLoginPriont('老带新，复制邀请码+复制链接', '1', '')
+            copyTextToClipboard(copyText);
         });
 
-        const legacyCopyEvents = {
-            '8184944394481': '老带新，点击a10',
-            '7914926145777': '老带新，点击A3',
-            '8790509945073': '老带新，点击面罩'
-        };
+        // 复制整段日文邀请消息，包含商品链接和单独列出的优惠码。
         $invitation.find('.gameplay-box-copycode .invitation-product__copy-btn').click(function () {
-            const $button = $(this);
-            const url = $button.attr('data-url');
-            copyTextToClipboard(url);
-            if (!getLoginStatus || !url) return;
+            const $card = $(this).closest('.gameplay-box-item');
+            const { url, variant } = $card[0].dataset;
+            const code = $card.find('.code-top').attr('data-code');
+            if (!url || !code) {
+                copyTextToClipboard('');
+                return;
+            }
 
-            const productId = $button.closest('.gameplay-box-item').attr('data-product-id');
-            isLoginPriont(legacyCopyEvents[productId] || '老带新，复制商品链接', 'copy-url', productId);
-            isLoginPriont('老带新，复制邀请码+复制链接', '2', '');
+            const productUrl = new URL(url, window.location.href);
+            if (variant) productUrl.searchParams.set('variant', variant);
+            // 由商品页读取优惠码并完成加购、应用优惠和结账跳转。
+            productUrl.searchParams.set('checkout', code);
+
+            const sender = referrerName ? `${referrerName} さん` : 'お友達';
+            const message = [
+                `${sender}からクーポンコードが届きました！ Ulikeの脱毛器購入で、すぐに5,000円引き！`,
+                `ページリンク：${productUrl.href}`,
+                `クーポンコード：${code}`
+            ].join('\n');
+            copyTextToClipboard(message);
         });
 
 
 
-
-        // 通用点击事件绑定函数
-        function bindClickEvent(selector, handler) {
-            $(selector).click(handler);
-        }
 
         // 打开提现弹窗
-        bindClickEvent('.withdraw-btn', (event) => {
+        $('.withdraw-btn').click((event) => {
             if (!getLoginStatus) {
                 jumpLoginPage()
                 return
             }
             
             event.stopPropagation();
-            //判断是否在佣金详情页
-            if (!$('.tabs').is(':visible')) {
-                //首页点击提现埋点
-                isLoginPriont('老带新，我的奖励，点击提现', 'withdraw-btn', '')
-            } else {
-                //佣金页点击提现埋点
-                isLoginPriont('老带新，佣金页，点击提现', 'withdraw-btn', '')
-            }
-            let emailVal = $('.withdraw .ped-price-total').text().replace(/[¥円,]/g, '');
-            if (Number(emailVal) > 0) {
+            const availableBalance = $('.withdraw .ped-price-total').text().replace(/[¥円,]/g, '');
+            if (Number(availableBalance) > 0) {
                 $('.modal-mask,.modal-container').fadeIn(200);
             } else {
                 showError(copy.insufficient_balance)
@@ -172,7 +132,7 @@
             $('.modal-mask, .modal-container').fadeOut(200);
             $('.modal-body').fadeOut(200);
         }
-        bindClickEvent('.modal-close', () => {
+        $('.modal-close').click(() => {
             if ($('.modal-body').is(':visible')) {
                 //查询提现记录
                 renderWithdrawRecords()
@@ -232,7 +192,7 @@
         function validCodeFun() {
             const emailVal = $('.withdrawal-email').val().trim();
             const getcode = $('.withdrawal-code').val().trim();
-            const isValid = getcode !== "" && getcode.length === 6;
+            const isValid = getcode.length === 6;
             toggleValidationState('.withdrawal-code', isValid);
 
             if (isValid) {
@@ -251,8 +211,6 @@
                         $('.modal-container').css('height', '344px');
                         $('.modal-body').fadeIn(200);
                         $('#referfriend-invitation-content .withdraw .ped-price-total').text('0円');
-                        //提现成功埋点
-                        isLoginPriont('老带新，提现页，进入提现成功页', 'info-successPage', '')
                     }
 
                 }).catch(error => {
@@ -294,21 +252,14 @@
         //邮箱边输入边校验
         $('.withdrawal-email').on('input', function () {
             const emailVal = $('.withdrawal-email').val().trim();
-            const isValidEmail = emailVal !== "" && validateEmail(emailVal);
+            const isValidEmail = validateEmail(emailVal);
             toggleValidationState('.withdrawal-email', isValidEmail);
             emailErrorShowOrHide(isValidEmail)
-            //输入邮箱埋点
-            pblicStaFliter('老带新，提现页，输入邮箱', 'input-email', '')
-        });
-        //验证码输入埋点
-        $('.withdrawal-code').on('input', function () {
-            //输入验证码埋点
-            pblicStaFliter('老带新，提现页，输入验证码', 'input-code', '')
         });
         // 提交按钮点击事件：先校验邮箱，再校验验证码
         $('#referfriend-invitation-content .submit-btn').click(() => {
             const emailVal = $('.withdrawal-email').val().trim();
-            const isValidEmail = emailVal !== "" && validateEmail(emailVal);
+            const isValidEmail = validateEmail(emailVal);
             toggleValidationState('.withdrawal-email', isValidEmail);
 
             if (isValidEmail) validCodeFun();
@@ -325,13 +276,10 @@
             if (!event.target.classList.contains('withdraw-btn')) {
                 showDetailPage();
             }
-            //已登录点击更多 金额区域埋点 
-            isLoginPriont('老带新，我的奖励，点击更多', 'more-btn', '')
         });
 
         // 渲染邀请列表函数
         async function renderOrderData() {
-            // 查询首页查询邀请记录
             const inviteList = await window.UlikeCommon.sendUlikeApi('/promotion/queryBenefitInfoList', {
                 activityId: activityId,
                 activityType: "INVITE_NEW_ACTIVITY",
@@ -339,7 +287,6 @@
                 pageIndex: 1,
                 pageSize: 20,
                 since: "INVITE_HOME",
-                // siteCode: "TEST",
             });
             const $list = $('#invitation-record-list').empty();
             const hasRecords = Boolean(inviteList.data?.length);
@@ -353,6 +300,9 @@
             }
             inviteList.data.forEach((order, index) => {
                 const extraClass = index > 0 ? 'is-normal-render' : '';
+                const orderItem = order.extend.orderInfo.orderItem?.[0];
+                const imageUrl = orderItem?.variant?.image?.url;
+                const productTitle = escapeHtml(orderItem?.title);
                 $list.append(`
                 <div class="render-area ${extraClass}">
                     <div class="description-text">
@@ -365,9 +315,9 @@
                         </div>
                     </div>
                     <div class="description-product">
-                        <div class="description-title"><img src="${order.extend.orderInfo.orderItem[0].variant.image.url}" alt="${escapeHtml(order.extend.orderInfo.orderItem[0].title)}" width="100%" height="100%"></div>
+                        <div class="description-title">${imageUrl ? `<img src="${imageUrl}" alt="${productTitle}" width="100%" height="100%">` : ''}</div>
                         <div class="description-data">
-                            <p class="order-num">${order.extend.orderInfo.orderItem[0].title}</p>
+                            <p class="order-num">${productTitle}</p>
                             <div class="price-detail">
                                 <div class="order-amount"><span>${escapeHtml(copy.order_amount_label)}<a class="show-symbol">:</a></span><br class="hidden-br"/><span class="order-status-red">${displayYen(order.extend.orderInfo.totalPrice)}</span></div>
                                 <div class="order-commission"><span>${escapeHtml(copy.commission_label)}<a class="show-symbol">:</a></span><br class="hidden-br"/><span class="order-status-red">${displayYen(order.extend.commissionAmount)}</span></div>
@@ -399,18 +349,15 @@
                     return copy.withdrawal_failed;
             }
         };
-        //时间转换器
-        const timeToYear = (val) => {
-            const timestamp = val;
-            const date = new Date(timestamp * 1000); // 转为毫秒
+        // 将接口返回的秒级时间戳格式化为本地时间，显示到分钟。
+        const timeToYear = (timestamp) => {
+            const date = new Date(timestamp * 1000);
             const year = date.getFullYear();
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const day = String(date.getDate()).padStart(2, '0');
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
-            const seconds = String(date.getSeconds()).padStart(2, '0');
-            const formattedDateTime = `${year}-${month}-${day} ${hours}:${minutes}`;
-            return formattedDateTime;
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
         };
 
         // 渲染提现记录列表函数
@@ -423,11 +370,8 @@
                 includeCount: false,
                 flowTypeList: ["WITHDRAW_SUBMITTED", "INVITE_REWARD_RECEIVED"]
             });
-            const $list = $(".amount-record-list").empty();
-            $('.amount-record-list').show()
+            const $list = $('.amount-record-list').empty().show();
             if (!withdrawalRecord.data || withdrawalRecord.data.length == 0) {
-                // table-header
-                //提现状态
                 $list.append(`
                 <p class="no-record">
                     ${escapeHtml(copy.no_records)}
@@ -467,78 +411,57 @@
             });
         }
 
-        // 调用示例：在需要初始化时执行
-        initializeUserAccount().then(({ user, fund, activity }) => {
-
-            console.log('初始化完成，用户:', user, '资金账户:', fund, '活动:', activity,);
+        // 按商品 ID 回填优惠码，单独复制和分享文案共用卡片上的值。
+        initializeUserAccount().then(({ fund, activity }) => {
             const coupons = activity?.data?.extend?.inviteCouponCodeList;
             if (Array.isArray(coupons)) {
-                $invitation.find('.gameplay-box-item[data-product-id]').each((_, item) => {
-                    const $card = $(item);
-                    const { productId, url, variant } = item.dataset;
+                $invitation.find('.gameplay-box-item[data-product-id]').each(function () {
+                    const $card = $(this);
+                    const { productId } = this.dataset;
                     const coupon = coupons.find(entry => Array.isArray(entry?.productIdList)
                         && entry.productIdList.some(id => String(id) === productId));
                     const code = String(coupon?.couponCode ?? '').trim();
                     if (!code) return;
 
-                    const referralUrl = new URL(url, window.location.href);
-                    referralUrl.searchParams.set('add-discount', code);
-                    if (variant) referralUrl.searchParams.set('variant', variant);
-
                     $card.find('.code-top').text(code).attr('data-code', code);
-                    $card.find('.invitation-product__copy-btn').attr('data-url', referralUrl.href);
                     if (coupon.discountAmount != null) {
-                        const $discount = $card.find('.code-disscount');
-                        // $discount.find('span').text('¥' + coupon.discountAmount);
-                        $discount.show();
+                        $card.find('.code-disscount').show();
                     }
                 });
             }
+            // 同步弹窗和奖励区域的账户余额。
             if (fund) {
                 $('#referfriend-invitation-content .modal-price').text(Number(fund.data.availableAmount) === 0 ? '0円' : '¥' + fund.data.availableAmount);
                 $('#referfriend-invitation-content .pending .ped-price-total').text(Number(fund.data.freezeAmount) === 0 ? '0円' : '¥' + fund.data.freezeAmount);
                 $('#referfriend-invitation-content .withdraw .ped-price-total').text(Number(fund.data.availableAmount) === 0 ? '0円' : '¥' + fund.data.availableAmount);
             }
-
-
-        })
-            .catch(err => {
-                console.error(err);
-            });
-
+        }).catch(err => {
+            console.error(err);
+        });
 
         /**
          * 初始化用户、资金账户及活动记录
-         * @param {string} activityId - 活动ID，用于查询或新增活动项目
-         * @returns {Promise<{user: Object, fund: Object, activity: Object}>}
+         * @returns {Promise<{fund?: Object, activity?: Object}>}
          */
         async function initializeUserAccount() {
-            try {
-                // 登录用户账号
-                const user = await window.UlikeCommon.sendUlikeApi('/user/queryLoginUserAccount', {});
-                if (!user?.data?.userId) {
-                    $recordBatch.addClass('has-no-records');
-                    pblicStaFliter('老带新，浏览页面（未登录）', getLoginStatus, '');
-                    return { user }; // 只返回 user
-                } else {
-                    getLoginStatus = true
-                    pblicStaFliter('老带新，浏览页面（已登录）', getLoginStatus, '');
-                }
-                // 查询或创建资金账户
-                const fund = await window.UlikeCommon.sendUlikeApi('/user/me/queryOrCreateFundAccount', { accountType: 'CASH' });
-                // 查询或新增活动项目
-                const activity = await window.UlikeCommon.sendUlikeApi('/promotion/queryOrAddActivityItem', {
-                    activityType: 'INVITE_NEW_ACTIVITY',
-                    activityId: activityId
-                });
-
-                // 查询邀请记录
-                renderOrderData()
-                return { user, fund, activity };
-            } catch (err) {
-                console.error(err);
-                throw err;
+            // 查询当前登录账号，并用账号邮箱补全推荐人名称。
+            const user = await window.UlikeCommon.sendUlikeApi('/user/queryLoginUserAccount', {});
+            if (!user?.data?.userId) {
+                $recordBatch.addClass('has-no-records');
+                return {};
             }
+            getLoginStatus = true;
+            referrerName ||= getReferrerName(user.data.userEmail) || getReferrerName(user.data.email);
+
+            // 查询或创建资金账户和邀请活动。
+            const fund = await window.UlikeCommon.sendUlikeApi('/user/me/queryOrCreateFundAccount', { accountType: 'CASH' });
+            const activity = await window.UlikeCommon.sendUlikeApi('/promotion/queryOrAddActivityItem', {
+                activityType: 'INVITE_NEW_ACTIVITY',
+                activityId
+            });
+
+            renderOrderData();
+            return { fund, activity };
         }
         // 获取所有标签和内容
         const tabs = $invitation.find('.tabs .tab').get();
@@ -554,12 +477,10 @@
                 const tabId = tab.dataset.tab;
                 activateRewardsTab(tabId);
                 if (tabId == '1') {
-                    isLoginPriont('老带新，佣金页，点击邀请记录', 'click-record', '')
                     //查询邀请记录
                     renderOrderData()
                 }
                 if (tabId == '2') {
-                    isLoginPriont('老带新，佣金页，点击佣金明细', 'click-pricedetail', '')
                     //查询提现记录
                     $('#referfriend-invitation-content .table-header').hide()
                     $('.amount-record-list').hide()
@@ -577,27 +498,15 @@
 
             // 邮箱地址为空,显示错误提示信息
             if (email === '') {
-                window.UlikeCommon.commonGtmEvent('老带新，登录，邮箱不能为空')
                 $('.form-group').eq(0).addClass('error');
                 $('#emailError').text(copy.email_required);
             }
 
             // 错误邮箱地址，显示错误提示信息
             if (!validateEmail(email) && email !== '') {
-                window.UlikeCommon.commonGtmEvent('老带新，登录，邮箱错误')
                 $('.form-group').eq(0).addClass('error');
                 $('#emailError').text(copy.email_invalid);
             }
-        });
-
-        //监听邮箱输入埋点事件
-        $('#loginForm .login-email').one('input', function() {
-            window.UlikeCommon.commonGtmEvent('老带新，登录，输入邮箱')
-        });
-
-          //监听密码输入埋点事件
-          $('#loginForm .login-password').one('input', function() {
-            window.UlikeCommon.commonGtmEvent('老带新，登录，输入密码') 
         });
 
         //密码输入框失去焦点校验提示信息
@@ -606,10 +515,8 @@
             //密码校验
             if (!isValidPassword(password)) {
                 if(password === ''){
-                    window.UlikeCommon.commonGtmEvent('老带新，登录，密码不能为空')
                     $('#passwordError').text(copy.password_invalid);
                 }else{
-                    window.UlikeCommon.commonGtmEvent('老带新，登录，密码格式错误')
                     $('#passwordError').text(copy.password_rule);
                 }
                 $('.form-group').eq(1).addClass('error');
@@ -635,25 +542,21 @@
             }
         })
 
-        //点击登录弹窗关闭按钮
-        $('.login-modal-close').click(function () {
-            loginModalClose()
-        });
-
-        //关闭登录弹窗
-        function loginModalClose() {
+        // 关闭登录弹窗时停止计数并清空表单。
+        $('.login-modal-close').click(() => {
             isLoginModalOpen = false;
             stopClaimCount();
             $('.login-modal').fadeOut(200);
             $('body').removeClass('no-scroll');
             // 清除校验提示和输入内容
-            $('.form-group').each(function(index,item){
-                $(item).removeClass('error').find('.error').text('');
-                $(item).find('input').val('')
-            })
-        }
+            $('.form-group').each(function () {
+                const $group = $(this);
+                $group.removeClass('error').find('.error').text('');
+                $group.find('input').val('');
+            });
+        });
 
-        // 密码正则 6-16位数字，并且必须包含字母和数字。
+        // 密码长度为 6–16 个字符，至少包含一个字母和一个数字。
         function isValidPassword(password) {
             const regex = /^(?=.*[A-Za-z])(?=.*\d).{6,16}$/;
             return regex.test(password);
@@ -700,7 +603,6 @@
                 "since":"LOTTERY_LOGIN",
                 "returnUrl": location.href 
             }
-            window.UlikeCommon.commonGtmEvent('老带新，登录，点击提交')
             showLoading()
             window.UlikeCommon.sendUlikeApi('/user/login',params).then(res => {
                 const {code,data } = res
@@ -731,13 +633,5 @@
             $('.form-submit').find('.loading-icon').hide();
             $('.form-submit').removeClass('disabled')
         }
-
-
-
-
-
-
-        // 全局函数：关闭全部邀请弹窗
-        window.closeAll = () => $('#referfriend-invitation-content').hide();
     });
 })();
