@@ -19,21 +19,20 @@
     {%- endif -%}
 
     {%- if settings.favicon != blank -%}
-      <link rel="shortcut icon" href="https://jp.ulike.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1663654290&width=32" type="image/png" />
+      <link rel="shortcut icon" href="https://jp.ulike.com/cdn/shop/files/favicon.png" type="image/png" />
     {%- endif -%}
 
     {%- comment -%}Few prefech to increase performance on commonly used third-parties{%- endcomment -%}
     <link rel="preconnect" href="https://cdn.shopify.com">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
-    <!-- Google Tag Manager -->
+    {% comment %} <!-- Google Tag Manager -->
       <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
       new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
       j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
       })(window,document,'script','dataLayer','GTM-N4D9QK53');</script>
-    <!-- End Google Tag Manager -->
-
+    <!-- End Google Tag Manager --> {% endcomment %}
     {%- comment -%}Preload important resources{%- endcomment -%}
     <link rel="preload" as="style" href="{{ 'theme.css' | asset_url }}">
     <link rel="preload" as="script" href="{{ 'vendor.js' | asset_url }}">
@@ -189,6 +188,9 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600&display=swap" rel="stylesheet">
-
+    
+    {% comment %} 联盟 {% endcomment %}
+    <script type="text/javascript" src="//woomy.me/resource/js/cv/client/0/28640/zero_affiliate_20631.js" async></script>
+    <script type="text/javascript" src="//trj.valuecommerce.com/vclp.js" async></script>
   </body>
 </html>

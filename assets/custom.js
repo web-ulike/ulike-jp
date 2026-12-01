@@ -647,7 +647,7 @@ class textModal extends HTMLElement {
     window.customElements.define('text-modal', textModal);
 
 
-    class CountdownTimer1 extends HTMLElement {
+class CountdownTimer1 extends HTMLElement {
   constructor() {
     super();
     this.label = 'End in';
@@ -879,7 +879,6 @@ class Detail extends HTMLElement {
 }
 
 customElements.define('custom-detail', Detail);
-
 
 /**
  * Shopify Buy Now Web Component (Light DOM Version, No Shadow Root)
