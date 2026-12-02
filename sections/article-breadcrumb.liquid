@@ -1,0 +1,65 @@
+{%- if blog.handle == 'news' or blog.handle == 'article' -%}
+  {%- assign label_key = blog.handle | append: '_label' -%}
+  <style>
+    #shopify-section-{{ section.id }} .article-breadcrumb {
+      box-sizing: border-box;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 8px;
+      margin-inline: auto;
+      padding: 6px calc(var(--container-gutter) + {{ section.settings.mobile_offset }}px);
+      font-size: {{ section.settings.mobile_font_size }}px;
+      line-height: 1.5;
+    }
+
+    .article-breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      text-underline-offset: 0.2em;
+    }
+
+    @media (hover: hover) {
+      .article-breadcrumb a:hover { text-decoration: underline; }
+    }
+
+    .article-breadcrumb a:focus-visible {
+      text-decoration: underline;
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    @media screen and (min-width: 768px) {
+      #shopify-section-{{ section.id }} .article-breadcrumb {
+        max-width: {{ section.settings.desktop_width }}px;
+        gap: 0 12px;
+        padding: 10px {{ section.settings.desktop_inset }}px;
+        font-size: {{ section.settings.desktop_font_size }}px;
+      }
+    }
+  </style>
+  <nav class="article-breadcrumb" aria-label="パンくずリスト">
+    <a href="{{ routes.root_url }}">{{ section.settings.home_label | default: 'Home' | escape }}</a>
+    <span aria-hidden="true">&gt;</span>
+    <a href="{{ blog.url | escape }}">{{ section.settings[label_key] | default: blog.handle | escape }}</a>
+  </nav>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Article breadcrumb",
+  "settings": [
+    { "type": "text", "id": "home_label", "label": "Home link text", "default": "Home" },
+    { "type": "text", "id": "news_label", "label": "News link text", "default": "news" },
+    { "type": "text", "id": "article_label", "label": "Article link text", "default": "article" },
+    { "type": "range", "id": "desktop_font_size", "label": "Desktop font size", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "mobile_font_size", "label": "Mobile font size", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "desktop_width", "label": "Desktop maximum width", "min": 720, "max": 1680, "step": 20, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "desktop_inset", "label": "Desktop side padding", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "mobile_offset", "label": "Mobile adjustment to theme side padding", "min": -12, "max": 40, "step": 2, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}

@@ -2,13 +2,38 @@
   assign sid = section.id
   assign st = section.settings
 
+  assign featured_blog = blogs['news']
   assign right_blog_handle = st.right_blog | default: 'article'
   assign right_blog = blogs[right_blog_handle]
 
   assign popular_link = st.popular_link | default: '/blogs/article'
   assign news_link = st.news_link | default: '/blogs/news/'
+  assign feature_image = st.feature_image
+  assign feature_title = st.feature_title
+  assign feature_date = st.feature_date
   assign feature_link = st.feature_link | default: '/blogs/news/ulike-pop-up'
-  assign feature_label = st.feature_title | strip_html | default: st.feature_image.alt | default: '記事を読む'
+  if right_blog.articles_count > 0
+    paginate right_blog.articles by 50
+      assign recent_articles = right_blog.articles | sort: 'updated_at' | reverse
+      assign source_page = paginate.current_page
+      assign page_count = paginate.pages
+      assign page_param = paginate.page_param
+    endpaginate
+  endif
+  if featured_blog.articles_count > 0
+    paginate featured_blog.articles by 50
+      assign recent_news = featured_blog.articles | sort: 'updated_at' | reverse
+      assign featured_article = recent_news.first
+      assign news_source_page = paginate.current_page
+      assign news_page_count = paginate.pages
+      assign news_page_param = paginate.page_param
+    endpaginate
+    assign feature_image = featured_article.metafields.custom.news_list_image.value | default: featured_article.image
+    assign feature_title = featured_article.title
+    assign feature_date = featured_article.updated_at | date: '%Y.%m.%d'
+    assign feature_link = featured_article.url
+  endif
+  assign feature_label = feature_title | strip_html | default: feature_image.alt | default: '記事を読む'
   assign arrow_icon = st.arrow_icon
 -%}
 
@@ -187,6 +212,10 @@
 
   .jp-blog-topics--{{ sid }} .jp-blog-topics__feature-more--popular {
     display: flex;
+  }
+
+  .jp-blog-topics--{{ sid }} .jp-blog-topics__body[aria-busy="true"] {
+    visibility: hidden;
   }
 
   .jp-blog-topics--{{ sid }} .jp-blog-topics__list {
@@ -410,6 +439,7 @@
 
     .jp-blog-topics--{{ sid }} .jp-blog-topics__item {
       display: block;
+      flex: 0 0 100%;
       margin-bottom: 28px;
     }
 
@@ -479,17 +509,31 @@
     </div>
 
     <div class="jp-blog-topics__body">
+        {%- if page_count > 1 or news_page_count > 1 -%}
+          <script>
+            // 多页时先保留卡片空间，等全博客排序完成再显示，避免用户看到内容被替换。
+            document.currentScript.parentElement.setAttribute('aria-busy', 'true');
+          </script>
+        {%- endif -%}
       <div class="jp-blog-topics__left">
-        <div class="jp-blog-topics__feature">
+        <div class="jp-blog-topics__feature"
+          {% if featured_article %}
+            data-news-card
+            data-updated-at="{{ featured_article.updated_at | date: '%s' }}"
+            data-source-page="{{ news_source_page }}"
+            data-page-count="{{ news_page_count }}"
+            data-page-param="{{ news_page_param | escape }}"
+          {% endif %}
+        >
           <a class="jp-blog-topics__feature-image-wrap" href="{{ feature_link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ feature_label | escape }}">
-            {%- if st.feature_image != blank -%}
+            {%- if feature_image != blank -%}
               <img
                 class="jp-blog-topics__feature-image"
-                src="{{ st.feature_image | image_url: width: 1000 }}"
+                src="{{ feature_image | image_url: width: 1000 }}"
                 alt=""
                 loading="lazy"
-                width="{{ st.feature_image.width }}"
-                height="{{ st.feature_image.height }}"
+                width="{{ feature_image.width }}"
+                height="{{ feature_image.height }}"
               >
             {%- else -%}
               {{ 'image' | placeholder_svg_tag: 'jp-blog-topics__placeholder placeholder-svg' }}
@@ -498,13 +542,13 @@
 
           <div class="jp-blog-topics__feature-content">
             <div class="jp-blog-topics__feature-text">
-              {%- if st.feature_date != blank -%}
-                <span class="jp-blog-topics__date">{{ st.feature_date }}</span>
+              {%- if feature_date != blank -%}
+                <span class="jp-blog-topics__date">{{ feature_date }}</span>
               {%- endif -%}
 
-              {%- if st.feature_title != blank -%}
+              {%- if feature_title != blank -%}
                 <a class="jp-blog-topics__feature-title-link" href="{{ feature_link }}" target="_blank" rel="noopener noreferrer">
-                  <h3 class="jp-blog-topics__feature-title">{{ st.feature_title }}</h3>
+                  <h3 class="jp-blog-topics__feature-title">{{ feature_title | escape }}</h3>
                 </a>
               {%- endif -%}
             </div>
@@ -587,8 +631,13 @@
         <div class="jp-blog-topics__list swiper" data-jp-blog-topics-slider>
           <div class="jp-blog-topics__list-wrapper swiper-wrapper">
             {%- if right_blog != blank and right_blog.articles_count > 0 -%}
-              {%- for article in right_blog.articles limit: 3 -%}
-                <div class="jp-blog-topics__item swiper-slide">
+              {%- for article in recent_articles limit: 3 -%}
+                <div class="jp-blog-topics__item swiper-slide"
+                  data-updated-at="{{ article.updated_at | date: '%s' }}"
+                  data-source-page="{{ source_page }}"
+                  data-page-count="{{ page_count }}"
+                  data-page-param="{{ page_param | escape }}"
+                >
                   <a class="jp-blog-topics__item-image-wrap" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
                     {%- if article.image != blank -%}
                       <img
@@ -605,7 +654,7 @@
                   </a>
 
                   <div class="jp-blog-topics__item-content">
-                    <span class="jp-blog-topics__date">{{ article.published_at | date: '%Y.%m.%d' }}</span>
+                    <span class="jp-blog-topics__date">{{ article.updated_at | date: '%Y.%m.%d' }}</span>
 
                     <a class="jp-blog-topics__item-title-link" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
                       <h3 class="jp-blog-topics__item-title">{{ article.title }}</h3>
@@ -696,7 +745,7 @@
 </section>
 
 <script>
-  window.addEventListener('load', () => {
+  (async () => {
     const section = document.querySelector('.jp-blog-topics--{{ sid }}');
     if (!section) return;
 
@@ -715,6 +764,7 @@
       }
 
       if (swiper || typeof window.Swiper !== 'function') return;
+      if (sliderEl.querySelectorAll('.swiper-slide').length < 2) return;
 
       swiper = new window.Swiper(sliderEl, {
         slidesPerView: 1,
@@ -728,9 +778,54 @@
       });
     };
 
-    initMobileSlider();
-    window.addEventListener('resize', initMobileSlider);
-  });
+    // 两个博客独立排序。如果两栏请求的是同一个分页地址，共用一次请求。
+    const pageRequests = new Map();
+    async function fetchPage(url) {
+      const response = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
+      if (!response.ok) throw new Error('Could not load blog topics');
+      return new DOMParser().parseFromString(await response.text(), 'text/html');
+    }
+
+    async function updateColumn(selector, limit) {
+      const cards = Array.from(section.querySelectorAll(selector));
+      const first = cards[0];
+      if (!first || Number(first.dataset.pageCount) <= 1) return;
+
+      // 每页已由 Liquid 选出候选：左栏每页一篇新闻，右栏每页最多三篇文章。
+      for (let page = 1; page <= Number(first.dataset.pageCount); page++) {
+        if (page === Number(first.dataset.sourcePage)) continue;
+        const url = new URL(window.location.href);
+        url.searchParams.set('section_id', {{ sid | json }});
+        url.searchParams.set(first.dataset.pageParam, String(page));
+        if (!pageRequests.has(url.href)) pageRequests.set(url.href, fetchPage(url));
+        const html = await pageRequests.get(url.href);
+        const candidates = html.querySelectorAll(selector);
+        if (Number(candidates[0]?.dataset.sourcePage) !== page) throw new Error('Unexpected blog topics page');
+        cards.push(...candidates);
+      }
+      cards.sort((a, b) => Number(b.dataset.updatedAt) - Number(a.dataset.updatedAt));
+      if (limit === 1) {
+        if (cards[0] !== first) first.replaceWith(cards[0]);
+      } else {
+        sliderEl.querySelector('.swiper-wrapper').replaceChildren(...cards.slice(0, limit));
+      }
+    }
+
+    // 两栏都就绪后一起显示。某一栏加载失败时，它保留服务端已输出的内容。
+    const results = await Promise.allSettled([
+      updateColumn('[data-news-card]', 1),
+      updateColumn('[data-jp-blog-topics-slider] [data-updated-at]', 3),
+    ]);
+    for (const result of results) {
+      if (result.status === 'rejected') console.error(result.reason);
+    }
+    try {
+      initMobileSlider();
+      window.addEventListener('resize', initMobileSlider);
+    } finally {
+      sliderEl.closest('.jp-blog-topics__body').removeAttribute('aria-busy');
+    }
+  })();
 </script>
 
 {% schema %}
@@ -782,7 +877,7 @@
     },
     {
       "type": "header",
-      "content": "Left featured article"
+      "content": "Featured fallback for an empty news blog"
     },
     {
       "type": "image_picker",
@@ -808,7 +903,7 @@
     },
     {
       "type": "header",
-      "content": "Right articles"
+      "content": "Right article list"
     },
     {
       "type": "blog",

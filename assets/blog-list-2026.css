@@ -8,6 +8,11 @@
   max-width: 1200px;
 }
 
+/* 等全博客排序完成后再显示卡片；布局仍占位，页脚不会先挤到首屏。 */
+[data-blog-pending] {
+  visibility: hidden;
+}
+
 .blog-2026__heading {
   margin: 0 0 50px;
   font-size: 40px;
@@ -219,6 +224,15 @@
 }
 
 @media (max-width: 767px) {
+  [data-blog-pending][data-skip-feature] [data-blog-featured],
+  [data-blog-pending][data-grid-count="0"] .blog-2026__grid > *,
+  [data-blog-pending][data-grid-count="1"] .blog-2026__grid > :nth-child(n+2),
+  [data-blog-pending][data-grid-count="2"] .blog-2026__grid > :nth-child(n+3),
+  [data-blog-pending][data-grid-count="3"] .blog-2026__grid > :nth-child(n+4),
+  [data-blog-pending][data-grid-count="4"] .blog-2026__grid > :nth-child(n+5) {
+    display: none;
+  }
+
   .shopify-section--main-blog .blog-2026 {
     padding: 20px 0;
   }

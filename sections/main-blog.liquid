@@ -1,19 +1,10 @@
 {{ 'blog-list-2026.css' | asset_url | stylesheet_tag }}
 {%- liquid
-   assign featured_article = blank
   assign featured_in_feed = false
-  if blog.handle == 'article'
-    assign featured_article = section.settings.featured_article
-    if featured_article == blank
-      assign featured_article = articles['article/at-home-hair-remover-ranking']
-    endif
-    if featured_article == blank
-      assign featured_article = blog.articles.first
-    endif
-  elsif blog.handle == 'news'
-    assign featured_article = blog.articles.first
+  if blog.handle == 'article' or blog.handle == 'news'
     assign featured_in_feed = true
-    assign featured_cover = featured_article.metafields.custom.news_list_image.value
+  endif
+  if blog.handle == 'news'
     assign news_default_image = section.settings.news_default_image
   endif
 
@@ -27,7 +18,7 @@
   endif
 -%}
 
-<section class="blog-2026{% if section.settings.show_image_caption %} blog-2026--with-image-caption{% endif %}" id="Blog2026-{{ section.id }}" data-blog-section="{{ section.id }}" data-article-count="{{ blog.articles_count }}" data-featured-count="{% if featured_article != blank %}1{% else %}0{% endif %}" data-featured-in-feed="{{ featured_in_feed }}" data-pagination-arrow="{{ 'blog-pagination-arrow.svg' | asset_url }}">
+<section class="blog-2026{% if section.settings.show_image_caption %} blog-2026--with-image-caption{% endif %}" id="Blog2026-{{ section.id }}" data-blog-section="{{ section.id }}" data-article-count="{{ blog.articles_count }}" data-featured-in-feed="{{ featured_in_feed }}" data-pagination-arrow="{{ 'blog-pagination-arrow.svg' | asset_url }}">
   {%- if blog.articles_count == 0 -%}
     <div class="blog-2026__empty">
       <h1{% unless section.settings.show_blog_title %} class="visually-hidden"{% endunless %}>{{ list_heading | escape }}</h1>
@@ -62,6 +53,35 @@
     {%- endif -%}
     <div class="blog-2026__inner container">
       {%- paginate blog.articles by 9 -%}
+        {%- if blog.handle == 'article' -%}
+          <script>
+            // 在卡片进入页面前标记首次加载；桌面单页的 Liquid 顺序已经正确，可以直接显示。
+            (() => {
+              const mobile = window.matchMedia('(max-width: 767px)').matches;
+              const items = {{ paginate.items | json }};
+              const pages = {{ paginate.pages | json }};
+              if (pages <= 1 && (!mobile || items <= 4)) return;
+
+              const inner = document.currentScript.parentElement;
+              inner.dataset.blogPending = '';
+              if (mobile) {
+                const requested = Number(new URL(location.href).searchParams.get('mobile_page'));
+                const lastPage = Math.max(1, Math.ceil(items / 4));
+                const page = Number.isInteger(requested) && requested > 0 ? Math.min(requested, lastPage) : 1;
+                // 手机按最终页的卡片数预留空间，避免先撑开 9 张卡再收起。
+                inner.dataset.gridCount = Math.min(4, items - (page - 1) * 4) - (page === 1 ? 1 : 0);
+                if (page > 1) inner.dataset.skipFeature = '';
+              }
+            })();
+          </script>
+        {%- endif -%}
+        {%- assign page_articles = blog.articles | sort: 'updated_at' | reverse -%}
+        {%- if featured_in_feed and paginate.current_page == 1 -%}
+          {%- assign featured_article = page_articles.first -%}
+          {%- if blog.handle == 'news' -%}
+            {%- assign featured_cover = featured_article.metafields.custom.news_list_image.value -%}
+          {%- endif -%}
+        {%- endif -%}
         {%- if paginate.current_page == 1 and featured_article != blank -%}
           <div class="blog-2026__featured" data-blog-featured>
             <h1 class="blog-2026__heading{% unless section.settings.show_blog_title %} visually-hidden{% endunless %}">{{ list_heading | escape }}</h1>
@@ -72,8 +92,8 @@
         {%- else -%}
           <h1 class="visually-hidden">{{ list_heading | escape }}</h1>
         {%- endif -%}
-        <div class="blog-2026__grid" id="BlogArticleList-{{ section.id }}" data-server-page="{{ paginate.current_page }}">
-          {%- for article in blog.articles -%}
+        <div class="blog-2026__grid" id="BlogArticleList-{{ section.id }}" data-server-page="{{ paginate.current_page }}" data-pages="{{ paginate.pages }}" data-items="{{ paginate.items }}">
+          {%- for article in page_articles -%}
             {%- if featured_in_feed and paginate.current_page == 1 and forloop.first -%}
               {%- continue -%}
             {%- endif -%}
@@ -108,7 +128,7 @@
     </div>
   {%- endif -%}
 </section>
-<script src="{{ 'blog-list-2026.js' | asset_url }}" defer></script>
+<script src="{{ 'blog-list-2026.js' | asset_url }}" defer onerror="this.previousElementSibling.querySelector('[data-blog-pending]')?.removeAttribute('data-blog-pending')"></script>
 
 {% schema %}
 {
@@ -137,11 +157,6 @@
       "type": "text",
       "id": "other_heading",
       "label": "Other blogs heading (optional)"
-    },
-    {
-      "type": "article",
-      "id": "featured_article",
-      "label": "Article blog featured post"
     },
     {
       "type": "image_picker",
