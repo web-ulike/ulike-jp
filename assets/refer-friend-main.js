@@ -16,12 +16,14 @@
 
         // 前端展示人数，不作为真实领取统计；仅在登录弹窗可见时递增。
         const claimCountElement = $invitation.find('[data-claim-count]')[0];
-        const claimCountText = claimCountElement ? claimCountElement.textContent : '';
-        const claimCountMatch = claimCountText.match(/[0-9][0-9,，]*/);
-        let claimCount = claimCountMatch ? Number(claimCountMatch[0].replace(/[,，]/g, '')) : NaN;
+        let claimCount = 4900 + Math.floor(Math.random() * 201);
         let claimCountTimer = null;
         let isLoginModalOpen = false;
         const claimCountFormatter = new Intl.NumberFormat('ja-JP');
+
+        if (claimCountElement) {
+            claimCountElement.textContent = claimCountFormatter.format(claimCount);
+        }
 
         function stopClaimCount() {
             clearTimeout(claimCountTimer);
@@ -30,11 +32,11 @@
 
         function startClaimCount() {
             stopClaimCount();
-            if (!isLoginModalOpen || document.hidden || !Number.isSafeInteger(claimCount)) return;
+            if (!claimCountElement || !isLoginModalOpen || document.hidden) return;
 
             claimCountTimer = setTimeout(() => {
                 claimCount += Math.floor(Math.random() * 3) + 1;
-                claimCountElement.textContent = claimCountText.replace(claimCountMatch[0], claimCountFormatter.format(claimCount));
+                claimCountElement.textContent = claimCountFormatter.format(claimCount);
                 startClaimCount();
             }, 3000 + Math.floor(Math.random() * 2001));
         }
