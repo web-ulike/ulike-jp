@@ -42,7 +42,7 @@
                       class: 'jdc__image',
                       loading: loading,
                       widths: '144, 240, 360, 560',
-                      sizes: '(max-width: 749px) 36vw, 18vw',
+                      sizes: '(max-width: 749px) 34vw, 11vw',
                       alt: block.settings.title
                   }}
                 {% else %}
@@ -60,10 +60,34 @@
         <div class="jdc__body">
           {% for field in fields %}
             {% assign label = 'label_' | append: field %}
+            {%- liquid
+              assign category = blank
+              case field
+                when 'slogan'
+                  assign category = '効果'
+                when 'cooling'
+                  assign category = '痛みレス'
+                when 'sensor'
+                  assign category = '安全性'
+                when 'area'
+                  assign category = '時短'
+                when 'weight'
+                  assign category = '使用便利'
+                when 'app'
+                  assign category = 'スマート性'
+                when 'lifetime'
+                  assign category = 'コスパ'
+              endcase
+            -%}
             <div class="jdc__row jdc__metric">
-              <h2 class="jdc__label">
+              {% if category != blank %}
+                <h2 class="jdc__category">{{ category }}</h2>
+              {% else %}
+                <div class="jdc__category jdc__category--empty"></div>
+              {% endif %}
+              <h3 class="jdc__label">
                 <span>{{ section.settings[label] | escape }}</span>
-              </h2>
+              </h3>
               {% for block in section.blocks %}
                 <div class="jdc__value" data-product="{{ block.id }}">
                   <span class="visually-hidden">{{ block.settings.title | escape }}</span>
@@ -101,6 +125,9 @@
           {% endfor %}
         </div>
       </div>
+      {% if section.blocks.size > 2 %}
+        <div class="jdc__scroll-track" aria-hidden="true"></div>
+      {% endif %}
       {% if section.settings.notes != blank %}
         <p class="jdc__notes">{{ section.settings.notes | escape | newline_to_br }}</p>
       {% endif %}
@@ -115,6 +142,7 @@
       const table = this.querySelector('.jdc__table');
       if (!table) return;
       const header = table.querySelector('.jdc__sticky');
+      const track = this.querySelector('.jdc__scroll-track');
       const mobile = window.matchMedia('(max-width: 749px)');
       const navigation = document.querySelector('.shopify-section--header');
       const options = { passive: true, signal: this.events.signal };
@@ -134,11 +162,28 @@
       const scheduleHeader = () => {
         if (mobile.matches && !frame) frame = requestAnimationFrame(updateHeader);
       };
+      const updateTrack = () => {
+        if (!track) return;
+
+        const { clientWidth, scrollWidth, scrollLeft } = table;
+        const scrollable = mobile.matches && scrollWidth > clientWidth;
+        this.toggleAttribute('data-scrollable', scrollable);
+        if (scrollable) {
+          const position = Math.max(0, Math.min(scrollLeft, scrollWidth - clientWidth));
+          track.style.setProperty('--jdc-scroll-width', (clientWidth / scrollWidth) * 100 + '%');
+          track.style.setProperty('--jdc-scroll-position', (position / scrollWidth) * 100 + '%');
+        }
+      };
 
       window.addEventListener('scroll', scheduleHeader, options);
       window.addEventListener('resize', scheduleHeader, options);
       mobile.addEventListener('change', scheduleHeader, options);
-      const sizes = new ResizeObserver(scheduleHeader);
+      mobile.addEventListener('change', updateTrack, options);
+      table.addEventListener('scroll', updateTrack, options);
+      const sizes = new ResizeObserver(() => {
+        scheduleHeader();
+        updateTrack();
+      });
       sizes.observe(table);
       sizes.observe(header);
       const navigationState = new MutationObserver(scheduleHeader);
@@ -149,6 +194,7 @@
         cancelAnimationFrame(frame);
       }, { once: true });
       updateHeader();
+      updateTrack();
 
       this.addEventListener(
         'shopify:block:select',
@@ -172,7 +218,7 @@
 {% style %}
   @media (hover: hover) {
     {% for block in section.blocks %}
-      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] { background-color: #f6f6f6; }
+      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] { background-color: #f4f4f4; }
       #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] .jdc__cta { background-color: #e0004d; }
     {% endfor %}
   }
