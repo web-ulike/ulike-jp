@@ -229,29 +229,32 @@
     display: block;
     background: white;
     color: #1a1a1a;
-    padding: clamp(36px, 4vw, 72px) 0;
+    padding: clamp(68px, 10.4vw, 200px) 0 0;
   }
   .jdc .jdc__inner {
-    width: 94%;
-    max-width: 1660px;
+    width: 86.25%;
+    max-width: 1656px;
     padding: 0;
     margin: auto;
   }
   .jdc__heading {
     text-align: center;
-    margin-bottom: clamp(20px, 2.5vw, 40px);
+    margin-bottom: clamp(48px, 5.73vw, 110px);
   }
   .jdc__heading p {
-    margin: 0 0 0.65em;
+    margin: 0 0 0.78em;
+    font-family: "Saans", sans-serif;
     font-size: clamp(15px, 1.25vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
     letter-spacing: 0.1em;
-    color: #888;
+    color: #939393;
   }
   .jdc__heading h1 {
     margin: 0 auto;
     font-size: clamp(26px, 2.1vw, 40px);
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.3;
   }
   .jdc__table {
     container-type: inline-size;
@@ -271,10 +274,11 @@
   }
   .jdc__row {
     display: grid;
-    grid-template-columns: minmax(110px, 17%) repeat(var(--jdc-count), minmax(0, 1fr));
+    grid-template-columns: minmax(66px, 11.2%) minmax(110px, 15.3%) repeat(var(--jdc-count), minmax(0, 1fr));
   }
   .jdc__cards::before {
     content: '';
+    grid-column: span 2;
   }
   .jdc__card,
   .jdc__value {
@@ -288,58 +292,68 @@
     background: #fff;
   }
   .jdc__card {
-    gap: 10px;
-    padding: 15px 6px;
+    gap: clamp(16px, 2.24vw, 43px);
+    padding: clamp(24px, 3.5vw, 67px) 6px clamp(20px, 2.6vw, 50px);
   }
   .jdc__image {
     display: grid;
     place-items: center;
-    width: 90%;
-    height: clamp(84px, 8vw, 126px);
+    width: min(90%, 220px);
+    height: clamp(110px, 10.15vw, 195px);
     object-fit: contain;
   }
   .jdc__cta {
-    padding: 0.2em 1.15em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(100%, clamp(96px, 7.8vw, 150px));
+    padding: 0.2em 0.75em;
     border-radius: 100px;
     background: #1a1a1a;
     color: white;
-    font-size: clamp(13px, 1vw, 16px);
+    font-size: clamp(13px, 1.04vw, 20px);
+    line-height: 1.2;
   }
-  .jdc__cards::before,
-  .jdc__label,
-  .jdc__card,
-  .jdc__value {
-    border-inline-end: 1px solid #e4e4e4;
+  @media (min-width: 750px) {
+    .jdc__card:nth-child(1),
+    .jdc__value:nth-child(3) {
+      background: #f4f4f4;
+    }
+    .jdc__card:nth-child(1) .jdc__cta {
+      background: #e0004d;
+    }
   }
-  .jdc__cards::before,
-  .jdc__label {
-    border-inline-start: 1px solid #e4e4e4;
+  .jdc__category {
+    margin: 0 min(2.1vw, 40px) 0 0;
+    padding-top: 0.45em;
+    font-size: clamp(14px, 1.25vw, 24px);
+    font-weight: 500;
+    border-top: 2px solid #e0004d;
   }
-  .jdc__cards::before,
-  .jdc__card {
-    border-top: 1px solid #e4e4e4;
-  }
-  .jdc__metric:last-child > * {
-    border-bottom: 1px solid #e4e4e4;
+  .jdc__category--empty {
+    border: 0;
   }
   .jdc__label {
     margin: 0;
     display: flex;
     align-items: center;
-    padding: 0.6em;
-    font-size: clamp(14px, 1.1vw, 18px);
+    padding: 0.6em 0.75em;
+    font-size: clamp(14px, 1.25vw, 24px);
     font-weight: 500;
   }
   .jdc__label,
   .jdc__value {
-    border-top: 1px solid #e4e4e4;
+    border-top: 1px solid #ebebeb;
+  }
+  .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+    border-bottom: 1px solid #ebebeb;
   }
   .jdc__value {
     position: relative;
     gap: 0.3em;
     padding: 0.65em 0.4em;
-    min-height: 58px;
-    font-size: clamp(13px, 0.94vw, 17px);
+    min-height: clamp(65px, 6vw, 115px);
+    font-size: clamp(13px, 0.94vw, 18px);
     line-height: 1.4;
   }
   .jdc__icon {
@@ -384,20 +398,23 @@
     background: #704e26;
   }
   .jdc__mobile-break,
+  .jdc__scroll-track,
   .jdc__notes {
     display: none;
   }
   @media (max-width: 749px) {
     .jdc {
-      padding: 52px 20px 64px;
+      padding: 76px 0 32px;
     }
     .jdc .jdc__inner {
       width: 100%;
     }
     .jdc__heading {
-      margin-bottom: 20px;
+      margin-bottom: 56px;
+      padding-inline: 12px;
     }
     .jdc__heading p {
+      margin-bottom: 13px;
       font-size: 14px;
     }
     .jdc__heading h1 {
@@ -416,10 +433,12 @@
       transform: translateX(9.44px);
     }
     .jdc__table {
-      max-width: 100%;
       overflow-x: auto;
-      overscroll-behavior-x: none;
-      scroll-padding-inline-start: 25%;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+    }
+    .jdc[data-scrollable] .jdc__table {
+      scrollbar-width: none;
     }
     .jdc__sticky {
       position: relative;
@@ -427,50 +446,68 @@
       transform: translateY(var(--jdc-sticky-offset, 0px));
       scroll-margin-top: var(--jdc-sticky-top);
     }
-    .jdc__cards {
-      border-bottom: 1px solid #e4e4e4;
-    }
     .jdc__row {
-      /* The label and two product columns fill the visible table width. */
-      width: max(100%, calc(25cqw + var(--jdc-count) * 37.5cqw));
-      grid-template-columns: minmax(0, 2fr) repeat(var(--jdc-count), minmax(0, 3fr));
+      /* Keep two product columns in view and align every row to the same tracks. */
+      width: max(100%, calc(var(--jdc-count) * 50cqi));
+      grid-template-columns: repeat(var(--jdc-count), minmax(0, 1fr));
     }
     .jdc__cards::before,
+    .jdc__category--empty {
+      display: none;
+    }
+    .jdc__category,
     .jdc__label {
       position: sticky;
-      left: 0;
+      inset-inline-start: 0;
       z-index: 1;
+      grid-column: 1 / -1;
+      justify-self: start;
+      width: 100cqi;
+      text-align: center;
+    }
+    .jdc__category {
+      margin: 0 0 16px;
+      padding: 8px 8px 4px;
       background: #fff;
+      border-top: 0;
+      border-bottom: 2px solid #e0004d;
+      font-size: 14px;
     }
     .jdc__cards .jdc__card {
       justify-content: flex-start;
-      padding: 6px 4px 8px;
-      gap: 4px;
+      padding: 0 8px 22px;
+      gap: 18px;
+      scroll-snap-align: start;
     }
     .jdc__cards .jdc__image {
-      width: 100%;
-      height: clamp(82px, 24vw, 100px);
+      width: min(100%, 128px);
+      height: 128px;
       flex: none;
     }
     .jdc__cards .jdc__cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 24px;
+      min-width: min(100%, 97px);
       max-width: 100%;
-      padding: 3px 8px;
-      font-size: 11px;
-      line-height: 1.3;
+      padding: 2px 8px;
+      font-size: 13px;
     }
     .jdc__label {
+      justify-content: center;
+      padding: 4px 8px;
+      border: 0;
+      background: #faf1f4;
+      color: #e0004d;
       font-size: 13px;
       overflow-wrap: anywhere;
     }
     .jdc__value {
-      min-height: 52px;
-      padding: 0.6em 0.4em;
+      min-height: 74px;
+      padding: 14px 12px;
+      border: 0;
       font-size: clamp(11px, 3.12vw, 13px);
       line-height: 1.35;
+    }
+    .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+      border-bottom: 0;
     }
     .jdc__copy {
       width: 100%;
@@ -499,9 +536,26 @@
     .jdc__tones li:nth-child(5) {
       color: #e0004d;
     }
+    .jdc[data-scrollable] .jdc__scroll-track {
+      position: relative;
+      display: block;
+      height: 8px;
+      margin: 24px 14px 0;
+      border-radius: 8px;
+      background: #ebebeb;
+    }
+    .jdc__scroll-track::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: var(--jdc-scroll-position, 0);
+      width: var(--jdc-scroll-width, 0);
+      border-radius: inherit;
+      background: #584d4d;
+    }
     .jdc .jdc__notes {
       display: block;
-      margin: 52px 0 0;
+      margin: 32px 11px 0;
       font-size: 10px;
       line-height: 1.55;
       color: #757575;
