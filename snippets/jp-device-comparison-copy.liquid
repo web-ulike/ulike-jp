@@ -12,7 +12,7 @@
         assign copy = copy | replace_first: '、', '、<br>' | replace: 'サヨナラ。', goodbye
       when 'audience'
         assign men = '男性<span class="jdc__desktop-separator">・</span>' | append: mobile_break
-        assign budget = 'コスパ重視' | append: mobile_break | append: 'で早く' | append: desktop_break
+        assign budget = 'コスパ重視で' | append: mobile_break | append: '早く' | append: desktop_break
         assign copy = copy | replace: '男性・', men | replace: 'コスパ重視で早く', budget | replace: '／敏感肌も安心', '<br>敏感肌も安心'
       when 'cooling'
         assign separator = '<span class="jdc__desktop-separator">／</span>' | append: mobile_break
@@ -21,7 +21,7 @@
         assign copy = copy | replace: '秒の高速フラッシュ', '秒<br>の高速フラッシュ'
       when 'label_power'
         if copy == '最大パワー（USHモード時）' or copy == '最大パワー (USHモード時)'
-          assign copy = '最大パワー<span class="jdc__desktop-break"></span><span class="jdc__desktop-separator">(USHモード時)</span><span class="jdc__mobile-inline">（USHモード時）</span>'
+          assign copy = '最大パワー<br class="jdc__desktop-break"><span class="jdc__desktop-separator">(USHモード時)</span><span class="jdc__mobile-inline">（USHモード時）</span>'
         endif
       when 'label_density'
         assign wrap = desktop_break | append: '(J/cm²)'

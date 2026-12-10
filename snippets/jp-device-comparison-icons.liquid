@@ -95,10 +95,11 @@
 -%}
 {%- case icon -%}
   {%- when 'calendar' -%}
-    <svg class="jdc__icon jdc__icon--calendar" aria-hidden="true" focusable="false" style="--jdc-icon-width: 2.5000em" width="45" height="45" viewBox="0 0 45 45" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M23.1602 25.5811C22.4862 26.5841 21.8909 27.6378 21.3795 28.7326C20.8688 29.8256 20.4501 30.9591 20.1275 32.1215C19.8037 33.2871 19.5987 34.4672 19.5123 35.6615H22.2105C22.311 34.2946 22.5127 33.0139 22.8149 31.8193C23.1171 30.6251 23.509 29.4918 23.9913 28.4196C24.4733 27.3478 25.0382 26.3333 25.6857 25.3761C26.3333 24.4193 27.0527 23.4948 27.8443 22.6024V20.5518H17.5049V22.7535H25.3404C24.5633 23.6314 23.8365 24.5741 23.1602 25.5811Z" fill="#1A1A1A"/>
-    <path d="M36.8266 5.55507H34.2142V3.48211C34.2142 3.18666 33.9663 2.9436 33.6604 2.9436H32.1566C31.8438 2.9436 31.6028 3.18469 31.6028 3.48211V5.55507H13.3227V3.48211C13.3227 3.18666 13.0747 2.9436 12.7689 2.9436H11.2651C10.9523 2.9436 10.7113 3.18469 10.7113 3.48211V5.55507H8.0989C5.21002 5.55507 2.87695 7.8916 2.87695 10.7738V36.8964C2.87695 39.7726 5.21487 42.1152 8.0989 42.1152H36.8266C39.7155 42.1152 42.0486 39.7787 42.0486 36.8964V10.7738C42.0485 7.89767 39.7106 5.55507 36.8266 5.55507ZM39.4371 36.8965C39.4371 38.3382 38.2715 39.5038 36.8266 39.5038H8.09886C6.65934 39.5038 5.48838 38.3326 5.48838 36.8965V16.0008H39.4371V36.8965ZM39.4371 13.3894H5.48838V10.7738C5.48838 9.33215 6.65394 8.1665 8.09886 8.1665H10.7112V10.2395C10.7112 10.5349 10.9592 10.778 11.265 10.778H12.7689C13.0817 10.778 13.3227 10.5369 13.3227 10.2395V8.1665H31.6027V10.2395C31.6027 10.5349 31.8507 10.778 32.1565 10.778H33.6603C33.9731 10.778 34.2141 10.5369 34.2141 10.2395V8.1665H36.8265C38.266 8.1665 39.437 9.33773 39.437 10.7738V13.3894H39.4371Z" fill="#1A1A1A"/>
-    </svg>
+    <span class="jdc__icon jdc__icon--calendar" aria-hidden="true">
+      <img class="jdc__calendar-body" src="{{ 'jdc-calendar-body.svg' | asset_url }}" alt="" width="39" height="36">
+      <img class="jdc__calendar-top" src="{{ 'jdc-calendar-top.svg' | asset_url }}" alt="" width="39" height="12">
+      <span class="jdc__calendar-day">7</span>
+    </span>
   {%- when 'power30', 'power28', 'power22' -%}
     {%- liquid
       assign bolts = 1
@@ -328,10 +329,9 @@
     <path d="M25.5542 17.1535V15.5224C25.5542 14.3963 24.6414 13.4834 23.5153 13.4834H14.5438C13.4178 13.4834 12.5049 14.3963 12.5049 15.5224V17.1535H25.5542Z" stroke-width="2.44675" stroke="#1A1A1A" mask="url(#jdc-{{ sid }}-{{ bid }}-{{ field }}-stroke0_142_1435)"/>
     </svg>
   {%- when 'cooling' -%}
-    <svg class="jdc__icon" aria-hidden="true" focusable="false" style="--jdc-icon-width: 2.2222em" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M19.7611 18.0033C19.5523 18.1118 19.4219 18.2617 19.4219 18.4259V28.0138H20.5792V17.8271C20.2584 17.8271 19.97 17.8949 19.7611 18.0033Z" fill="#1A1A1A"/>
-    <path d="M27.4942 27.2855C27.4561 24.5886 25.8603 22.005 23.4626 20.7373V8.54917C23.4626 6.5932 21.9799 5.1205 20.0126 5.11133C18.0383 5.1079 16.5383 6.58404 16.5394 8.54917V19.2784C16.566 19.5406 16.6871 19.7719 16.8694 19.9563V19.9609C17.0864 20.1682 17.3737 20.2964 17.6921 20.2884V8.58123C17.6818 7.05127 19.1679 5.93472 20.6218 6.34355C21.6026 6.6161 22.3099 7.52996 22.3099 8.58123V21.4473C25.7738 22.9052 27.35 26.9339 25.6723 30.2984C25.6723 30.303 25.6677 30.3076 25.6677 30.3168C23.3242 34.8666 16.6779 34.8654 14.3367 30.3168C14.3367 30.3076 14.3321 30.303 14.3321 30.2984C12.7675 27.2271 14.0321 23.3335 17.1037 21.7428C16.7598 21.1714 15.8829 21.0465 15.3971 21.4977C15.3925 21.4977 15.3925 21.5023 15.3879 21.5023C13.5579 22.9281 12.4825 25.2173 12.5032 27.5214C12.4905 31.6406 16.0098 34.9925 20.1337 34.886C24.2472 34.8517 27.6431 31.3887 27.4942 27.2855Z" fill="#1A1A1A"/>
-    </svg>
+    <span class="jdc__icon jdc__icon--thermometer" aria-hidden="true">
+      <img src="{{ 'jdc-thermometer.svg' | asset_url }}" alt="" width="17" height="34">
+    </span>
   {%- when 'yes' -%}
     <svg class="jdc__icon" role="img" aria-label="対応" focusable="false" style="--jdc-icon-width: 1.1111em" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
     <circle cx="9.96846" cy="9.96846" r="9.96846" fill="#E0004D"/>
@@ -346,13 +346,66 @@
 {%- endcase -%}
 
 {% stylesheet %}
+  .jdc__value > :is(.jdc__icon--calendar, .jdc__icon--thermometer) {
+    width: 45px;
+    aspect-ratio: 1;
+  }
+
+  .jdc__icon--calendar {
+    position: relative;
+  }
+
+  .jdc__icon--calendar > img {
+    position: absolute;
+    left: 7.15%;
+    width: 85.7%;
+    height: auto;
+  }
+
+  .jdc__calendar-body {
+    top: 13.7%;
+  }
+
+  .jdc__calendar-top {
+    top: 7.14%;
+  }
+
+  .jdc__calendar-day {
+    position: absolute;
+    inset: 39.96% 0 auto;
+    font-family: Saans, sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .jdc__value > .jdc__icon--thermometer {
+    display: grid;
+    place-items: center;
+  }
+
+  .jdc__icon--thermometer > img {
+    width: 38.16%;
+    height: auto;
+  }
+
   @media (width > 749px) {
     .jdc__icon {
       font-size: 18px;
     }
 
-    .jdc__value:has(> .jdc__icon--calendar, > .jdc__icon--power) {
+    .jdc__value:has(> :is(.jdc__icon--calendar, .jdc__icon--power, .jdc__icon--thermometer)) {
       gap: 8px;
+    }
+  }
+
+  @media (max-width: 749px) {
+    .jdc__value > :is(.jdc__icon--calendar, .jdc__icon--thermometer) {
+      width: 27px;
+    }
+
+    .jdc__calendar-day {
+      font-size: 11px;
     }
   }
 {% endstylesheet %}
