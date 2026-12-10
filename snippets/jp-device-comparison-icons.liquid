@@ -146,10 +146,10 @@
 {%- if dimensions != blank -%}
   {%- liquid
     assign sizes = dimensions | split: ','
-    assign desktop_asset = 'jdc-' | append: icon | append: '.svg'
-    assign mobile_asset = 'jdc-' | append: icon | append: '-mobile.svg'
+    assign desktop_file = 'jdc-' | append: icon | append: '.svg'
+    assign mobile_file = 'jdc-' | append: icon | append: '-mobile.svg'
     if icon == 'duration17'
-      assign mobile_asset = desktop_asset
+      assign mobile_file = desktop_file
     endif
     assign icon_alt = ''
     case icon
@@ -160,8 +160,8 @@
     endcase
   -%}
   <picture class="jdc__icon" style="--jdc-icon-width: {{ sizes[0] }}px; --jdc-icon-mobile-width: {{ sizes[2] }}px;">
-    <source media="(max-width: 749px)" srcset="{{ mobile_asset | asset_url }}" width="{{ sizes[2] }}" height="{{ sizes[3] }}">
-    <img src="{{ desktop_asset | asset_url }}" alt="{{ icon_alt }}" width="{{ sizes[0] }}" height="{{ sizes[1] }}">
+    <source media="(max-width: 749px)" srcset="{{ mobile_file | file_url }}" width="{{ sizes[2] }}" height="{{ sizes[3] }}">
+    <img src="{{ desktop_file | file_url }}" alt="{{ icon_alt }}" width="{{ sizes[0] }}" height="{{ sizes[1] }}">
   </picture>
 {%- endif -%}
 
