@@ -79,14 +79,14 @@
                   assign category = 'コスパ'
               endcase
             -%}
-            <div class="jdc__row jdc__metric">
+            <div class="jdc__row jdc__metric" data-field="{{ field }}">
               {% if category != blank %}
                 <h2 class="jdc__category">{{ category }}</h2>
               {% else %}
                 <div class="jdc__category jdc__category--empty"></div>
               {% endif %}
               <h3 class="jdc__label">
-                <span>{{ section.settings[label] | escape }}</span>
+                <span>{% render 'jp-device-comparison-copy', field: label, value: section.settings[label] %}</span>
               </h3>
               {% for block in section.blocks %}
                 <div class="jdc__value" data-product="{{ block.id }}">
@@ -216,10 +216,10 @@
 {% endjavascript %}
 
 {% style %}
-  @media (hover: hover) {
+  @media (min-width: 750px) and (hover: hover) {
     {% for block in section.blocks %}
-      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] { background-color: #f4f4f4; }
-      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] .jdc__cta { background-color: #e0004d; }
+      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:is(:hover, :focus-within)) [data-product="{{ block.id }}"] { background-color: #f4f4f4; }
+      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:is(:hover, :focus-within)) [data-product="{{ block.id }}"] .jdc__cta { background-color: #e0004d; }
     {% endfor %}
   }
 {% endstyle %}
@@ -314,15 +314,6 @@
     font-size: clamp(13px, 1.04vw, 20px);
     line-height: 1.2;
   }
-  @media (min-width: 750px) {
-    .jdc__card:first-child,
-    .jdc__label + .jdc__value {
-      background: #f4f4f4;
-    }
-    .jdc__card:first-child .jdc__cta {
-      background: #e0004d;
-    }
-  }
   .jdc__category {
     margin: 0 min(2.1vw, 40px) 0 0;
     padding-top: 0.45em;
@@ -337,9 +328,10 @@
     margin: 0;
     display: flex;
     align-items: center;
-    padding: 0.6em 0.75em;
+    padding: 0.5em min(0.6vw, 10px) 0.5em 0;
     font-size: clamp(14px, 1.25vw, 24px);
     font-weight: 500;
+    line-height: 1.25;
   }
   .jdc__label,
   .jdc__value {
@@ -354,7 +346,7 @@
     padding: 0.65em 0.4em;
     min-height: clamp(65px, 6vw, 115px);
     font-size: clamp(13px, 0.94vw, 18px);
-    line-height: 1.4;
+    line-height: 1.25;
   }
   .jdc__icon {
     display: block;
@@ -397,10 +389,25 @@
   .jdc__tones li:nth-child(5)::before {
     background: #704e26;
   }
+  .jdc__tones li:nth-child(5) {
+    color: #e0004d;
+  }
   .jdc__mobile-break,
+  .jdc__mobile-inline,
   .jdc__scroll-track,
   .jdc__notes {
     display: none;
+  }
+  @media (min-width: 750px) {
+    .jdc__metric:is([data-field="ushr"], [data-field="sensor"], [data-field="ice"], [data-field="app"]) .jdc__value {
+      min-height: clamp(58px, 5.21vw, 100px);
+    }
+    .jdc__metric:is([data-field="skin"], [data-field="speed"]) .jdc__value {
+      min-height: clamp(85px, 7.81vw, 150px);
+    }
+    .jdc__tones {
+      text-align: center;
+    }
   }
   @media (max-width: 749px) {
     .jdc {
@@ -425,6 +432,10 @@
     .jdc__mobile-break {
       display: revert;
     }
+    .jdc__mobile-inline {
+      display: inline;
+    }
+    .jdc__desktop-break,
     .jdc__desktop-separator,
     .jdc__weight-287 > path:last-child {
       display: none;
@@ -489,6 +500,7 @@
       max-width: 100%;
       padding: 2px 8px;
       font-size: 13px;
+      line-height: 17px;
     }
     .jdc__label {
       justify-content: center;
@@ -500,10 +512,10 @@
       overflow-wrap: anywhere;
     }
     .jdc__value {
-      min-height: 74px;
+      min-height: 80px;
       padding: 14px 12px;
       border: 0;
-      font-size: clamp(11px, 3.12vw, 13px);
+      font-size: clamp(11px, 3.47vw, 13px);
       line-height: 1.35;
     }
     .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
@@ -532,9 +544,6 @@
       width: 100%;
       text-align: center;
       font-size: 0.96em;
-    }
-    .jdc__tones li:nth-child(5) {
-      color: #e0004d;
     }
     .jdc[data-scrollable] .jdc__scroll-track {
       position: relative;
