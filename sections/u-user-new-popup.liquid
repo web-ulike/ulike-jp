@@ -812,10 +812,11 @@
       }
 
       #u-user-popup .countdown-inner .countdown-box {
-        flex-basis: 32px;
-        height: 32px;
+        --countdown-box-size: clamp(32px, 12cqi, 34px);
+        flex-basis: var(--countdown-box-size);
+        height: var(--countdown-box-size);
         border-radius: 3px;
-        font-size: 16px;
+        font-size: 18px;
       }
 
       #u-user-popup .popup-code-content {
