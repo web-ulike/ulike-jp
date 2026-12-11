@@ -1,6 +1,6 @@
 {%- liquid
   assign sid = section.id
-  assign st = section.settings
+  assign carousel_types = 'award,media' | split: ','
 -%}
 
 <style>
@@ -9,6 +9,7 @@
   }
 
   .jp-awards-media--{{ sid }} {
+    display: block;
     background: #FFFFFF;
     color: #000000;
     padding: 80px 0 88px;
@@ -21,93 +22,55 @@
 
   .jp-awards-media--{{ sid }} .jp-awards-media__layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 90px;
     align-items: start;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__section {
-    min-width: 0;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__section--media {
-    position: relative;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__section--media::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: 4;
-    width: 16%;
-    height: calc(100% - 49px);
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF 78%);
-    pointer-events: none;
-  }
-
   .jp-awards-media--{{ sid }} .jp-awards-media__head {
-    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 40px;
     padding-bottom: 15px;
-    border-bottom: 1px solid #BDBDBD;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__head::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 58px;
-    height: 2px;
-    background: #000000;
   }
 
   .jp-awards-media--{{ sid }} .jp-awards-media__title {
-    position: relative;
     margin: 0;
-    color: #000;
+    color: #000000;
     font-size: 20px;
     line-height: 1.2;
     font-weight: 500;
   }
 
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__awards-list {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 27px;
-    margin-top: 34px;
+  .jp-awards-media--{{ sid }} .jp-awards-media__progress {
+    height: 2px;
+    background: #BDBDBD;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__award {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #F8F8F8;
-    overflow: hidden;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__award img {
+  .jp-awards-media--{{ sid }} .jp-awards-media__section--media .jp-awards-media__progress::after {
+    content: "";
     display: block;
-    width: 100%;
+    width: 21%;
+    height: 100%;
+    background: #000000;
+    transform: translateX(var(--jp-awards-media-progress, 0%));
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media-nav {
+  .jp-awards-media--{{ sid }} .jp-awards-media__nav {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 26px;
+    margin-inline-start: auto;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media-nav[hidden] {
+  .jp-awards-media--{{ sid }} .jp-awards-media__nav[hidden] {
     display: none;
   }
 
   .jp-awards-media--{{ sid }} .jp-awards-media__arrow {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -116,181 +79,141 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: opacity 0.2s ease;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__arrow:hover {
-    opacity: 0.55;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__arrow.swiper-button-disabled {
-    opacity: 0.25;
-    cursor: not-allowed;
+  .jp-awards-media--{{ sid }} .jp-awards-media__arrow:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .jp-awards-media--{{ sid }} .jp-awards-media__arrow svg {
-    width: 14px;
-    height: 14px;
+    display: block;
+    width: 18px;
+    height: 18px;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media {
+  .jp-awards-media--{{ sid }} .jp-awards-media__carousel {
+    --jp-awards-media-gap: 2.35%;
+    position: relative;
     margin-top: 34px;
     overflow: hidden;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media .swiper-wrapper {
-    align-items: stretch;
+  .jp-awards-media--{{ sid }} .jp-awards-media__carousel:not(.swiper-initialized) .swiper-wrapper {
+    display: flex;
+    gap: var(--jp-awards-media-gap);
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media-item {
+  .jp-awards-media--{{ sid }} .jp-awards-media__carousel.has-next::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 2;
+    width: 6%;
+    background: linear-gradient(90deg, transparent, #FFFFFF);
+    pointer-events: none;
+  }
+
+  .jp-awards-media--{{ sid }} .jp-awards-media__slide {
+    flex-shrink: 0;
+    width: calc((100% - 3 * var(--jp-awards-media-gap)) / 4);
     height: auto;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media-card {
+  .jp-awards-media--{{ sid }} .jp-awards-media__carousel--peek .jp-awards-media__slide {
+    width: calc((100% - 3.25 * var(--jp-awards-media-gap)) / 4.25);
+  }
+
+  .jp-awards-media--{{ sid }} .jp-awards-media__card {
     display: block;
     width: 100%;
-    background: #F8F8F8;
+    aspect-ratio: 0.78;
     overflow: hidden;
   }
 
-  .jp-awards-media--{{ sid }} .jp-awards-media__media-card img {
+  .jp-awards-media--{{ sid }} .jp-awards-media__section--award .jp-awards-media__card {
+    background: #F8F8F8;
+    border-radius: 4px;
+  }
+
+  .jp-awards-media--{{ sid }} .jp-awards-media__card img,
+  .jp-awards-media--{{ sid }} .jp-awards-media__card .placeholder-svg {
     display: block;
-    height: 203px;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__progress {
-    display: none;
-    position: relative;
-    margin-top: 22px;
     width: 100%;
-    height: 2px;
-    background: #BDBDBD;
-  }
-
-  .jp-awards-media--{{ sid }} .jp-awards-media__progress .swiper-pagination-progressbar-fill {
-    background: #000000;
+    height: 100%;
+    object-fit: contain;
   }
 
   @media screen and (max-width: 989px) {
     .jp-awards-media--{{ sid }} {
-      padding: 44px 0 48px;
+      padding: 26px 0 24px;
     }
 
     .jp-awards-media--{{ sid }} .jp-awards-media__title {
-      font-size: 12px;
+      font-size: 14px;
+    }
+
+    .jp-awards-media--{{ sid }} .jp-awards-media__head {
+      min-height: 27px;
+      padding-bottom: 8px;
     }
 
     .jp-awards-media--{{ sid }} .jp-awards-media__layout {
-      display: block;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 35px;
     }
 
-    .jp-awards-media--{{ sid }} .jp-awards-media__section + .jp-awards-media__section {
-      margin-top: 35px;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__section--media::after {
-      display: none;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__head::after {
-      width: 58px;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__awards-list {
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 23px;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__media {
-      margin-top: 38px;
-    }
-    .jp-awards-media--{{ sid }} .jp-awards-media__media-nav {
-      gap: 34px;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__arrow {
-      width: 24px;
-      height: 24px;
+    .jp-awards-media--{{ sid }} .jp-awards-media__carousel {
+      margin-top: 24px;
     }
 
     .jp-awards-media--{{ sid }} .jp-awards-media__arrow svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    .jp-awards-media--{{ sid }} .jp-awards-media__progress {
-      display: none;
-    }
-    .jp-awards-media--{{ sid }} .jp-awards-media__media-card img {
-      display: block;
-      height: initial;
-      width: 100%;
+      width: 16px;
+      height: 16px;
     }
   }
 </style>
 
-<section class="jp-awards-media jp-awards-media--{{ sid }}">
+<jp-awards-media class="jp-awards-media jp-awards-media--{{ sid }}">
   <div class="jp-awards-media__inner container">
     <div class="jp-awards-media__layout">
-      <div class="jp-awards-media__section jp-awards-media__section--awards">
-        <div class="jp-awards-media__head">
-          {%- if st.awards_title != blank -%}
-            <div class="jp-awards-media__title">{{ st.awards_title }}</div>
-          {%- endif -%}
-        </div>
-
-        <div class="jp-awards-media__awards-list">
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'award' -%}
-              <div class="jp-awards-media__award" {{ block.shopify_attributes }}>
-                {%- if block.settings.image != blank -%}
-                  <img
-                    src="{{ block.settings.image | image_url: width: 420 }}"
-                    alt="{{ block.settings.image.alt | escape }}"
-                    loading="lazy"
-                    width="{{ block.settings.image.width }}"
-                    height="{{ block.settings.image.height }}"
-                  >
-                {%- else -%}
-                  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-                {%- endif -%}
-              </div>
+      {%- for carousel_type in carousel_types -%}
+        {%- liquid
+          assign carousel_blocks = section.blocks | where: 'type', carousel_type
+          assign heading = section.settings.media_title
+          if carousel_type == 'award'
+            assign heading = section.settings.awards_title
+          endif
+        -%}
+        <section class="jp-awards-media__section jp-awards-media__section--{{ carousel_type }}">
+          <div class="jp-awards-media__head">
+            {%- if heading != blank -%}
+              <h2 class="jp-awards-media__title">{{ heading | escape }}</h2>
             {%- endif -%}
-          {%- endfor -%}
-        </div>
-      </div>
 
-      <div class="jp-awards-media__section jp-awards-media__section--media">
-        <div class="jp-awards-media__head">
-          {%- if st.media_title != blank -%}
-            <h2 class="jp-awards-media__title">{{ st.media_title }}</h2>
-          {%- endif -%}
-
-          <div class="jp-awards-media__media-nav">
-            <button class="jp-awards-media__arrow jp-awards-media__arrow--prev" type="button" aria-label="Previous">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M15 4L7 12L15 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-
-            <button class="jp-awards-media__arrow jp-awards-media__arrow--next" type="button" aria-label="Next">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path d="M9 4L17 12L9 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
+            <div class="jp-awards-media__nav" hidden>
+              <button class="jp-awards-media__arrow" data-prev type="button" aria-label="前へ">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M15 4L7 12L15 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="jp-awards-media__arrow" data-next type="button" aria-label="次へ">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 4L17 12L9 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
+          <div class="jp-awards-media__progress" aria-hidden="true"></div>
 
-        <div class="swiper jp-awards-media__media">
-          <div class="swiper-wrapper">
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'media' -%}
-                <div class="swiper-slide jp-awards-media__media-item" {{ block.shopify_attributes }}>
+          <div class="swiper jp-awards-media__carousel{% if carousel_blocks.size > 4 %} jp-awards-media__carousel--peek{% endif %}">
+            <div class="swiper-wrapper">
+              {%- for block in carousel_blocks -%}
+                <div class="swiper-slide jp-awards-media__slide" {{ block.shopify_attributes }}>
                   {%- if block.settings.link != blank -%}
-                    <a class="jp-awards-media__media-card" href="{{ block.settings.link }}">
+                    <a class="jp-awards-media__card" href="{{ block.settings.link | escape }}">
                   {%- else -%}
-                    <div class="jp-awards-media__media-card">
+                    <div class="jp-awards-media__card">
                   {%- endif -%}
 
                     {%- if block.settings.image != blank -%}
@@ -311,64 +234,62 @@
                     </div>
                   {%- endif -%}
                 </div>
-              {%- endif -%}
-            {%- endfor -%}
+              {%- endfor -%}
+            </div>
           </div>
-
-          <div class="swiper-pagination jp-awards-media__progress"></div>
-        </div>
-      </div>
+        </section>
+      {%- endfor -%}
     </div>
   </div>
-</section>
+</jp-awards-media>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var section = document.querySelector('.jp-awards-media--{{ sid }}');
-    if (!section) return;
+  if (!customElements.get('jp-awards-media')) {
+    customElements.define('jp-awards-media', class extends HTMLElement {
+      connectedCallback() {
+        this.initFrame = requestAnimationFrame(() => {
+          if (typeof Swiper === 'undefined') return;
 
-    var swiperEl = section.querySelector('.jp-awards-media__media');
-    if (!swiperEl || typeof Swiper === 'undefined') return;
+          this.querySelectorAll('.jp-awards-media__section').forEach((group) => {
+            const carousel = group.querySelector('.jp-awards-media__carousel');
+            const nav = group.querySelector('.jp-awards-media__nav');
+            const updateControls = (swiper) => {
+              nav.hidden = swiper.isLocked;
+              carousel.classList.toggle('has-next', !swiper.isLocked && !swiper.isEnd);
+              group.style.setProperty('--jp-awards-media-progress', `${swiper.progress * 79 / 21 * 100}%`);
+            };
 
-    var mediaNav = section.querySelector('.jp-awards-media__media-nav');
-    var updateMediaNav = function (swiper) {
-      if (mediaNav) mediaNav.hidden = swiper.isLocked;
-    };
+            new Swiper(carousel, {
+              slidesPerView: 'auto',
+              spaceBetween: getComputedStyle(carousel).getPropertyValue('--jp-awards-media-gap').trim(),
+              watchOverflow: true,
+              navigation: {
+                nextEl: nav.querySelector('[data-next]'),
+                prevEl: nav.querySelector('[data-prev]')
+              },
+              a11y: {
+                prevSlideMessage: '前へ',
+                nextSlideMessage: '次へ'
+              },
+              on: {
+                init: updateControls,
+                lock: updateControls,
+                unlock: updateControls,
+                progress: updateControls
+              }
+            });
+          });
+        });
+      }
 
-    new Swiper(swiperEl, {
-      slidesPerView: 4,
-      spaceBetween: 27,
-      loop: false,
-      watchOverflow: true,
-      on: {
-        init: updateMediaNav,
-        lock: updateMediaNav,
-        unlock: updateMediaNav
-      },
-      navigation: {
-        nextEl: section.querySelector('.jp-awards-media__arrow--next'),
-        prevEl: section.querySelector('.jp-awards-media__arrow--prev')
-      },
-      pagination: {
-        el: section.querySelector('.jp-awards-media__progress'),
-        type: 'progressbar'
-      },
-      breakpoints: {
-        0: {
-          slidesPerView: 4,
-          spaceBetween: 10
-        },
-        768: {
-          slidesPerView: 4,
-          spaceBetween: 10
-        },
-        990: {
-          slidesPerView: 4,
-          spaceBetween: 35
-        }
+      disconnectedCallback() {
+        cancelAnimationFrame(this.initFrame);
+        this.querySelectorAll('.jp-awards-media__carousel').forEach((carousel) => {
+          carousel.swiper?.destroy();
+        });
       }
     });
-  });
+  }
 </script>
 
 {% schema %}
