@@ -446,78 +446,54 @@
           top: 50%;
           transform: translateY(-50%);
       }
-          /* 倒计时 start */
-                    .countdown-inner{
-                    }
-                 .popup  .countdown-inner .countdown-wrapper{
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                      flex-direction: column;
-                    }
-                 .popup  .countdown-inner .countdown-ulike {
-                      display: flex;
-                      align-items: center;
-                      font-size: 21px;
-                      gap: 12px;
-                      justify-content: center;
-                    }
+      /* 倒计时 */
+      #u-user-popup .countdown-inner {
+        container-type: inline-size;
+      }
 
-                 .popup  .countdown-inner  .countdown-label {
-                      font-size: 15px;
-                      color: #040D15;
-                      {% comment %} padding-right: 10px; {% endcomment %}
-                    }
+      #u-user-popup .countdown-inner .countdown-ulike {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: nowrap;
+        gap: 8px;
+        white-space: nowrap;
+      }
 
-                  .popup   .countdown-inner .countdown-box {
-                      display: flex;
-                      align-items: center;
-                      justify-content: center;
-                      width: 46px;
-                      height: 46px;
-                      background: #FFFFFC;
-                       color: #E0004D;
-                      border-radius: 5px;
-                      border:1px solid #BFBFBF;
-                    }
+      #u-user-popup .countdown-inner .countdown-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #040D15;
+        font-size: 15px;
+      }
 
-                   .popup  .countdown-inner .countdown-separator {
-                      font-size: 24px;
-                      color: #0D0E1C
-                    }
-                   .popup  .countdown-inner .countdown-label-wrapper{
-                      display: flex;
-                      {% comment %} gap: 6px; {% endcomment %}
-                      margin-top: 5px;
-                          width: 70%;
-                    }
-                  .popup .countdown-inner  .countdown-fx{
-                      display: flex;
-                      flex-direction: column;
-                      align-items: flex-end;
-                    }
-                  .popup  .countdown-inner .time-label{
-                      display: block;
-                      font-size: 15px;
-                      color: #000;
-                      width: 46px;
-                      text-align: center;
-                    }
-                  .popup   .countdown-inner .time-label-sep{
-                      display: block;
-                      width: 30px;
-                    }
+      #u-user-popup .countdown-inner .countdown-box {
+        display: grid;
+        place-items: center;
+        flex: 0 0 46px;
+        height: 46px;
+        border: 1px solid #BFBFBF;
+        border-radius: 5px;
+        background: #FFFFFC;
+        color: #E0004D;
+        font-size: 24px;
+        font-variant-numeric: tabular-nums;
+      }
 
-                      .popup  .countdown-inner .countdown-label-bix .countdown-label-wrapper{
-                          width: 100%;
-                          flex: 1;
-                          display: flex;
-      gap: 12px;
-                    }
-                         .popup  .countdown-inner .countdown-label-bix .countdown-separator{
-                            visibility: hidden;
-                        }
-         /* 倒计时 end */
+      #u-user-popup .countdown-inner .time-label,
+      #u-user-popup .countdown-inner .countdown-separator {
+        flex: none;
+        color: #040D15;
+        font-size: 15px;
+      }
+
+      @container (max-width: 390px) {
+        #u-user-popup .countdown-inner .countdown-ulike {
+          gap: 4px;
+        }
+      }
+
       @keyframes  rotateBg {
 
       0% {
@@ -705,18 +681,6 @@
           line-height: normal;
           position:relative;
       }
-      .popup .countdown-label-bix{
-          width: 100%;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      }
-      .popup .countdown-label-bix .countdown-label{
-      visibility: hidden;
-      }
-      .popup countdown-label-bix .countdown-label-wrapper {
-      width: 100%;
-  }
     @media (max-width: 1025px) {
             #u-user-popup .popup-content {
               flex-direction: column;
@@ -837,33 +801,23 @@
             #u-user-popup .policy-agreement{
                 margin-bottom: 12px;
             }
-            .popup .countdown-inner .countdown-ulike {
-              font-size: 16px;
-              gap: 7px;
-            }
-       .popup .countdown-inner .countdown-label {
-          font-size: 12px;
+      #u-user-popup .countdown-inner .countdown-ulike {
+        gap: 4px;
       }
-       .popup .countdown-inner .countdown-box{
-          width: 32px;
-          height: 32px;
-          border-radius: 3px;
-      }
-       .popup .countdown-inner .countdown-separator {
-          font-size: 18px;
-      }
-       .popup .countdown-inner .time-label{
-      font-size: 10px;
-          width: 33px;
 
+      #u-user-popup .countdown-inner .countdown-label,
+      #u-user-popup .countdown-inner .time-label,
+      #u-user-popup .countdown-inner .countdown-separator {
+        font-size: 12px;
       }
-       .popup .countdown-inner .time-label-sep {
-          display: block;
-          width: 18px;
+
+      #u-user-popup .countdown-inner .countdown-box {
+        flex-basis: 32px;
+        height: 32px;
+        border-radius: 3px;
+        font-size: 16px;
       }
-       .popup .countdown-inner .countdown-label-wrapper {
-          {% comment %} width: 73%; {% endcomment %}
-      }
+
       #u-user-popup .popup-code-content {
           max-width: 350px;
           width: 90%;
@@ -901,17 +855,11 @@
       .popup-code-content .popup-code-right{
       font-size: 12px;
       }
-     .popup .countdown-label-bix{
-        gap: 7px;
-      }
       #u-user-popup .popup-left img {
         border-radius: 0;
         border-top-left-radius: 5px;
         border-top-right-radius: 5px;
       }
-      .popup  .countdown-inner .countdown-label-bix .countdown-label-wrapper{
-          gap: 7px;
-        }
    }
 
       #u-user-popup .popup-title--mobile {
@@ -929,6 +877,9 @@
       }
 
       @media (max-width: 400px) {
+        #u-user-popup .countdown-inner .countdown-ulike {
+          gap: 2px;
+        }
 
         #u-user-popup .popup-right {
           padding: 20px 15px;
@@ -1046,28 +997,11 @@
             </form>
             {% if section.settings.end_label != blank %}
               <div class="countdown-inner">
-                <div class="container">
-                  <div class="countdown-wrapper">
-                    <div class="countdown-fx">
-                      <countdown-timer-today
-                        end-time="{{section.settings.end_time }}"
-                        label="{{section.settings.end_label }}"
-                        class="countdown-ulike"
-                      >
-                      </countdown-timer-today>
-                      <div class="countdown-label-bix">
-                        <div class="countdown-label">{{ section.settings.end_label }}</div>
-                        <div class="countdown-label-wrapper">
-                          <span class="time-label">時間</span>
-                          <span class="countdown-separator">:</span>
-                          <span class="time-label">分</span>
-                          <span class="countdown-separator">:</span>
-                          <span class="time-label">秒</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <countdown-timer-today
+                  end-time="{{ section.settings.end_time | escape }}"
+                  label="{{ section.settings.end_label | escape }}"
+                  class="countdown-ulike"
+                ></countdown-timer-today>
               </div>
             {% endif %}
           </div>
@@ -1373,28 +1307,23 @@
             Object.assign(document.createElement('span'), { className: cls, textContent: txt });
           const d = (cls) => Object.assign(document.createElement('div'), { className: `countdown-box ${cls}` });
 
-          this.labelEl = s('countdown-label', this.label);
-          this.days = d('days-box');
-          this.daysSep = s('countdown-separator', ':');
+          const label = this.label.trim();
+          const labelWithSeparator = /[:：]$/.test(label) ? label : label + '：';
           this.hours = d('hours-box');
-          this.mSep = s('countdown-separator', ':');
           this.mins = d('minutes-box');
-          this.sSep = s('countdown-separator', ':');
           this.secs = d('seconds-box');
 
           this.replaceChildren(
-            this.labelEl,
-            this.days,
-            this.daysSep,
+            s('countdown-label', labelWithSeparator),
             this.hours,
-            this.mSep,
+            s('time-label', '時間'),
+            s('countdown-separator', ':'),
             this.mins,
-            this.sSep,
-            this.secs
+            s('time-label', '分'),
+            s('countdown-separator', ':'),
+            this.secs,
+            s('time-label', '秒')
           );
-          // This design does not show days
-          this.days.style.display = 'none';
-          this.daysSep.style.display = 'none';
 
           this.update();
           this.timer = setInterval(() => this.update(), 1000);
@@ -1475,16 +1404,14 @@
           }
 
           const diff = Math.max(0, this.endTs - Date.now());
-          const d = Math.floor(diff / 864e5);
           const h = Math.floor((diff / 36e5) % 24);
           const m = Math.floor((diff / 6e4) % 60);
           const s = Math.floor((diff / 1e3) % 60);
 
-          this.render(d, h, m, s);
+          this.render(h, m, s);
         }
 
-        render(d, h, m, s) {
-          this.days.textContent = this.f(d);
+        render(h, m, s) {
           this.hours.textContent = this.f(h);
           this.mins.textContent = this.f(m);
           this.secs.textContent = this.f(s);
