@@ -42,7 +42,7 @@
                       class: 'jdc__image',
                       loading: loading,
                       widths: '144, 240, 360, 560',
-                      sizes: '(max-width: 749px) 36vw, 18vw',
+                      sizes: '(max-width: 749px) 34vw, 11vw',
                       alt: block.settings.title
                   }}
                 {% else %}
@@ -60,10 +60,34 @@
         <div class="jdc__body">
           {% for field in fields %}
             {% assign label = 'label_' | append: field %}
-            <div class="jdc__row jdc__metric">
-              <h2 class="jdc__label">
-                <span>{{ section.settings[label] | escape }}</span>
-              </h2>
+            {%- liquid
+              assign category = blank
+              case field
+                when 'slogan'
+                  assign category = '効果'
+                when 'cooling'
+                  assign category = '痛みレス'
+                when 'sensor'
+                  assign category = '安全性'
+                when 'area'
+                  assign category = '時短'
+                when 'weight'
+                  assign category = '使用便利'
+                when 'app'
+                  assign category = 'スマート性'
+                when 'lifetime'
+                  assign category = 'コスパ'
+              endcase
+            -%}
+            <div class="jdc__row jdc__metric" data-field="{{ field }}">
+              {% if category != blank %}
+                <h2 class="jdc__category">{{ category }}</h2>
+              {% else %}
+                <div class="jdc__category jdc__category--empty"></div>
+              {% endif %}
+              <h3 class="jdc__label">
+                <span>{% render 'jp-device-comparison-copy', field: label, value: section.settings[label] %}</span>
+              </h3>
               {% for block in section.blocks %}
                 <div class="jdc__value" data-product="{{ block.id }}">
                   <span class="visually-hidden">{{ block.settings.title | escape }}</span>
@@ -101,6 +125,9 @@
           {% endfor %}
         </div>
       </div>
+      {% if section.blocks.size > 2 %}
+        <div class="jdc__scroll-track" aria-hidden="true"></div>
+      {% endif %}
       {% if section.settings.notes != blank %}
         <p class="jdc__notes">{{ section.settings.notes | escape | newline_to_br }}</p>
       {% endif %}
@@ -115,6 +142,7 @@
       const table = this.querySelector('.jdc__table');
       if (!table) return;
       const header = table.querySelector('.jdc__sticky');
+      const track = this.querySelector('.jdc__scroll-track');
       const mobile = window.matchMedia('(max-width: 749px)');
       const navigation = document.querySelector('.shopify-section--header');
       const options = { passive: true, signal: this.events.signal };
@@ -134,11 +162,28 @@
       const scheduleHeader = () => {
         if (mobile.matches && !frame) frame = requestAnimationFrame(updateHeader);
       };
+      const updateTrack = () => {
+        if (!track) return;
+
+        const { clientWidth, scrollWidth, scrollLeft } = table;
+        const scrollable = mobile.matches && scrollWidth > clientWidth;
+        this.toggleAttribute('data-scrollable', scrollable);
+        if (scrollable) {
+          const position = Math.max(0, Math.min(scrollLeft, scrollWidth - clientWidth));
+          track.style.setProperty('--jdc-scroll-width', (clientWidth / scrollWidth) * 100 + '%');
+          track.style.setProperty('--jdc-scroll-position', (position / scrollWidth) * 100 + '%');
+        }
+      };
 
       window.addEventListener('scroll', scheduleHeader, options);
       window.addEventListener('resize', scheduleHeader, options);
       mobile.addEventListener('change', scheduleHeader, options);
-      const sizes = new ResizeObserver(scheduleHeader);
+      mobile.addEventListener('change', updateTrack, options);
+      table.addEventListener('scroll', updateTrack, options);
+      const sizes = new ResizeObserver(() => {
+        scheduleHeader();
+        updateTrack();
+      });
       sizes.observe(table);
       sizes.observe(header);
       const navigationState = new MutationObserver(scheduleHeader);
@@ -149,6 +194,7 @@
         cancelAnimationFrame(frame);
       }, { once: true });
       updateHeader();
+      updateTrack();
 
       this.addEventListener(
         'shopify:block:select',
@@ -170,10 +216,10 @@
 {% endjavascript %}
 
 {% style %}
-  @media (hover: hover) {
+  @media (min-width: 750px) and (hover: hover) {
     {% for block in section.blocks %}
-      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] { background-color: #f6f6f6; }
-      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:hover) [data-product="{{ block.id }}"] .jdc__cta { background-color: #e0004d; }
+      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:is(:hover, :focus-within)) [data-product="{{ block.id }}"] { background-color: #f4f4f4; }
+      #shopify-section-{{ section.id }} .jdc:has([data-product="{{ block.id }}"]:is(:hover, :focus-within)) [data-product="{{ block.id }}"] .jdc__cta { background-color: #e0004d; }
     {% endfor %}
   }
 {% endstyle %}
@@ -183,29 +229,32 @@
     display: block;
     background: white;
     color: #1a1a1a;
-    padding: clamp(36px, 4vw, 72px) 0;
+    padding: clamp(68px, 10.4vw, 200px) 0 0;
   }
   .jdc .jdc__inner {
-    width: 94%;
-    max-width: 1660px;
+    width: 86.25%;
+    max-width: 1656px;
     padding: 0;
     margin: auto;
   }
   .jdc__heading {
     text-align: center;
-    margin-bottom: clamp(20px, 2.5vw, 40px);
+    margin-bottom: clamp(48px, 5.73vw, 110px);
   }
   .jdc__heading p {
-    margin: 0 0 0.65em;
+    margin: 0 0 0.78em;
+    font-family: "Saans", sans-serif;
     font-size: clamp(15px, 1.25vw, 24px);
+    font-weight: 500;
+    line-height: 1.3;
     letter-spacing: 0.1em;
-    color: #888;
+    color: #939393;
   }
   .jdc__heading h1 {
     margin: 0 auto;
     font-size: clamp(26px, 2.1vw, 40px);
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.3;
   }
   .jdc__table {
     container-type: inline-size;
@@ -225,10 +274,11 @@
   }
   .jdc__row {
     display: grid;
-    grid-template-columns: minmax(110px, 17%) repeat(var(--jdc-count), minmax(0, 1fr));
+    grid-template-columns: minmax(66px, 11.2%) minmax(110px, 15.3%) repeat(var(--jdc-count), minmax(0, 1fr));
   }
   .jdc__cards::before {
     content: '';
+    grid-column: span 2;
   }
   .jdc__card,
   .jdc__value {
@@ -242,59 +292,61 @@
     background: #fff;
   }
   .jdc__card {
-    gap: 10px;
-    padding: 15px 6px;
+    gap: clamp(16px, 2.24vw, 43px);
+    padding: clamp(24px, 3.5vw, 67px) 6px clamp(20px, 2.6vw, 50px);
   }
   .jdc__image {
     display: grid;
     place-items: center;
-    width: 90%;
-    height: clamp(84px, 8vw, 126px);
+    width: min(90%, 220px);
+    height: clamp(110px, 10.15vw, 195px);
     object-fit: contain;
   }
   .jdc__cta {
-    padding: 0.2em 1.15em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: min(100%, clamp(96px, 7.8vw, 150px));
+    padding: 0.2em 0.75em;
     border-radius: 100px;
     background: #1a1a1a;
     color: white;
-    font-size: clamp(13px, 1vw, 16px);
+    font-size: clamp(13px, 1.04vw, 20px);
+    line-height: 1.2;
   }
-  .jdc__cards::before,
-  .jdc__label,
-  .jdc__card,
-  .jdc__value {
-    border-inline-end: 1px solid #e4e4e4;
+  .jdc__category {
+    margin: 0 min(2.1vw, 40px) 0 0;
+    padding-top: 0.45em;
+    font-size: clamp(14px, 1.25vw, 24px);
+    font-weight: 500;
+    border-top: 2px solid #e0004d;
   }
-  .jdc__cards::before,
-  .jdc__label {
-    border-inline-start: 1px solid #e4e4e4;
-  }
-  .jdc__cards::before,
-  .jdc__card {
-    border-top: 1px solid #e4e4e4;
-  }
-  .jdc__metric:last-child > * {
-    border-bottom: 1px solid #e4e4e4;
+  .jdc__category--empty {
+    border: 0;
   }
   .jdc__label {
     margin: 0;
     display: flex;
     align-items: center;
-    padding: 0.6em;
-    font-size: clamp(14px, 1.1vw, 18px);
+    padding: 0.5em min(0.6vw, 10px) 0.5em 0;
+    font-size: clamp(14px, 1.25vw, 24px);
     font-weight: 500;
+    line-height: 1.25;
   }
   .jdc__label,
   .jdc__value {
-    border-top: 1px solid #e4e4e4;
+    border-top: 1px solid #ebebeb;
+  }
+  .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+    border-bottom: 1px solid #ebebeb;
   }
   .jdc__value {
     position: relative;
     gap: 0.3em;
     padding: 0.65em 0.4em;
-    min-height: 58px;
-    font-size: clamp(13px, 0.94vw, 17px);
-    line-height: 1.4;
+    min-height: clamp(65px, 6vw, 115px);
+    font-size: clamp(13px, 0.94vw, 18px);
+    line-height: 1.25;
   }
   .jdc__icon {
     display: block;
@@ -302,10 +354,6 @@
     height: auto;
     max-width: 100%;
     flex: none;
-  }
-  .jdc__icon--power {
-    height: 1.1111em;
-    width: auto;
   }
   .jdc__tones {
     list-style: none;
@@ -337,21 +385,39 @@
   .jdc__tones li:nth-child(5)::before {
     background: #704e26;
   }
+  .jdc__tones li:nth-child(5) {
+    color: #e0004d;
+  }
   .jdc__mobile-break,
+  .jdc__mobile-inline,
+  .jdc__scroll-track,
   .jdc__notes {
     display: none;
   }
+  @media (min-width: 750px) {
+    .jdc__metric:is([data-field="ushr"], [data-field="sensor"], [data-field="ice"], [data-field="app"]) .jdc__value {
+      min-height: clamp(58px, 5.21vw, 100px);
+    }
+    .jdc__metric:is([data-field="skin"], [data-field="speed"]) .jdc__value {
+      min-height: clamp(85px, 7.81vw, 150px);
+    }
+    .jdc__tones {
+      text-align: center;
+    }
+  }
   @media (max-width: 749px) {
     .jdc {
-      padding: 52px 20px 64px;
+      padding: 76px 0 32px;
     }
     .jdc .jdc__inner {
       width: 100%;
     }
     .jdc__heading {
-      margin-bottom: 20px;
+      margin-bottom: 56px;
+      padding-inline: 12px;
     }
     .jdc__heading p {
+      margin-bottom: 13px;
       font-size: 14px;
     }
     .jdc__heading h1 {
@@ -362,18 +428,20 @@
     .jdc__mobile-break {
       display: revert;
     }
-    .jdc__desktop-separator,
-    .jdc__weight-287 > path:last-child {
+    .jdc__mobile-inline {
+      display: inline;
+    }
+    .jdc__desktop-break,
+    .jdc__desktop-separator {
       display: none;
     }
-    .jdc__weight-287 {
-      transform: translateX(9.44px);
-    }
     .jdc__table {
-      max-width: 100%;
       overflow-x: auto;
-      overscroll-behavior-x: none;
-      scroll-padding-inline-start: 25%;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+    }
+    .jdc[data-scrollable] .jdc__table {
+      scrollbar-width: none;
     }
     .jdc__sticky {
       position: relative;
@@ -381,50 +449,69 @@
       transform: translateY(var(--jdc-sticky-offset, 0px));
       scroll-margin-top: var(--jdc-sticky-top);
     }
-    .jdc__cards {
-      border-bottom: 1px solid #e4e4e4;
-    }
     .jdc__row {
-      /* The label and two product columns fill the visible table width. */
-      width: max(100%, calc(25cqw + var(--jdc-count) * 37.5cqw));
-      grid-template-columns: minmax(0, 2fr) repeat(var(--jdc-count), minmax(0, 3fr));
+      /* Keep two product columns in view and align every row to the same tracks. */
+      width: max(100%, calc(var(--jdc-count) * 50cqi));
+      grid-template-columns: repeat(var(--jdc-count), minmax(0, 1fr));
     }
     .jdc__cards::before,
+    .jdc__category--empty {
+      display: none;
+    }
+    .jdc__category,
     .jdc__label {
       position: sticky;
-      left: 0;
+      inset-inline-start: 0;
       z-index: 1;
+      grid-column: 1 / -1;
+      justify-self: start;
+      width: 100cqi;
+      text-align: center;
+    }
+    .jdc__category {
+      margin: 0 0 16px;
+      padding: 8px 8px 4px;
       background: #fff;
+      border-top: 0;
+      border-bottom: 2px solid #e0004d;
+      font-size: 14px;
     }
     .jdc__cards .jdc__card {
       justify-content: flex-start;
-      padding: 6px 4px 8px;
-      gap: 4px;
+      padding: 0 8px 22px;
+      gap: 18px;
+      scroll-snap-align: start;
     }
     .jdc__cards .jdc__image {
-      width: 100%;
-      height: clamp(82px, 24vw, 100px);
+      width: min(100%, 128px);
+      height: 128px;
       flex: none;
     }
     .jdc__cards .jdc__cta {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 24px;
+      min-width: min(100%, 97px);
       max-width: 100%;
-      padding: 3px 8px;
-      font-size: 11px;
-      line-height: 1.3;
+      padding: 2px 8px;
+      font-size: 13px;
+      line-height: 17px;
     }
     .jdc__label {
+      justify-content: center;
+      padding: 4px 8px;
+      border: 0;
+      background: #faf1f4;
+      color: #e0004d;
       font-size: 13px;
       overflow-wrap: anywhere;
     }
     .jdc__value {
-      min-height: 52px;
-      padding: 0.6em 0.4em;
-      font-size: clamp(11px, 3.12vw, 13px);
+      min-height: 80px;
+      padding: 14px 8px;
+      border: 0;
+      font-size: clamp(11px, 3.47vw, 13px);
       line-height: 1.35;
+    }
+    .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+      border-bottom: 0;
     }
     .jdc__copy {
       width: 100%;
@@ -436,7 +523,7 @@
     .jdc__metric:has(.jdc__icon + .jdc__copy) .jdc__value {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: 2.5em auto;
+      grid-template-rows: max(29px, 2.5em) auto;
       align-content: start;
       justify-items: center;
       align-items: end;
@@ -450,12 +537,26 @@
       text-align: center;
       font-size: 0.96em;
     }
-    .jdc__tones li:nth-child(5) {
-      color: #e0004d;
+    .jdc[data-scrollable] .jdc__scroll-track {
+      position: relative;
+      display: block;
+      height: 8px;
+      margin: 24px 14px 0;
+      border-radius: 8px;
+      background: #ebebeb;
+    }
+    .jdc__scroll-track::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: var(--jdc-scroll-position, 0);
+      width: var(--jdc-scroll-width, 0);
+      border-radius: inherit;
+      background: #584d4d;
     }
     .jdc .jdc__notes {
       display: block;
-      margin: 52px 0 0;
+      margin: 32px 11px 0;
       font-size: 10px;
       line-height: 1.55;
       color: #757575;
