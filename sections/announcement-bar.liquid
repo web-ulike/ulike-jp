@@ -20,7 +20,108 @@
     {%- endif -%}
   }
 
+  {%- liquid
+    assign message_size = 16
+    case section.settings.announcement_text_size
+      when 'small'
+        assign message_size = 14
+      when 'large'
+        assign message_size = 18
+    endcase
+  -%}
+
+  #shopify-section-{{ section.id }} .announcement-bar {
+    justify-content: center;
+    min-height: 50px;
+    padding-inline: 20px;
+    color: rgb(var(--text-color));
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__arrow {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    height: 44px;
+    padding: 0;
+    color: inherit;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__list {
+    display: grid;
+    align-items: center;
+    flex: 0 1 auto;
+    width: max-content;
+    max-width: 700px;
+    padding-inline: 12px;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__item {
+    grid-area: 1 / 1;
+    height: auto;
+    min-width: 0;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__phrase {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__mobile-text {
+    display: none;
+  }
+
+  #shopify-section-{{ section.id }} .announcement-bar__message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-wrap: balance;
+    min-width: 0;
+    padding-block: 8px;
+    font-family: var(--text-font-family);
+    font-size: {{ message_size }}px;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media screen and (max-width: 740px) {
+    #shopify-section-{{ section.id }} .announcement-bar {
+      min-height: 44px;
+      padding-inline: 3px;
+    }
+
+    #shopify-section-{{ section.id }} .announcement-bar__list {
+      width: 100%;
+      min-width: 0;
+      padding-inline: 0;
+    }
+
+    #shopify-section-{{ section.id }} .announcement-bar__hide-mobile {
+      display: none;
+    }
+
+    #shopify-section-{{ section.id }} .announcement-bar__mobile-text {
+      display: inline;
+    }
+
+    #shopify-section-{{ section.id }} .announcement-bar__message {
+      font-size: {{ message_size | minus: 2 }}px;
+    }
+  }
+
   @media screen and (min-width: 741px) {
+    #shopify-section-{{ section.id }} .announcement-bar__list {
+      min-width: 477px;
+    }
+
     :root {
       --enable-sticky-announcement-bar: {% if section.settings.announcement_bar_position == 'non_sticky' or section.settings.announcement_bar_position == 'sticky_mobile' %}0{% else %}1{% endif %};
     }
@@ -42,10 +143,12 @@
 {%- if section.blocks.size > 0 -%}
   <section>
     <announcement-bar {% if section.blocks.size > 1 and section.settings.autoplay %}auto-play cycle-speed="{{ section.settings.cycle_speed | escape }}"{% endif %} class="announcement-bar {% if section.blocks.size > 1 %}announcement-bar--multiple{% endif %}">
-      {%- if section.blocks.size > 1 -%}
-        <button data-action="prev" class="tap-area tap-area--large">
+      {%- if section.blocks.size > 1 and section.settings.show_navigation -%}
+        <button type="button" data-action="prev" class="announcement-bar__arrow">
           <span class="visually-hidden">{{ 'general.accessibility.previous' | t }}</span>
-          {% render 'icon' with 'nav-arrow-left-small', direction_aware: true %}
+          <svg aria-hidden="true" width="10.12" height="7.35" viewBox="0 0 10.12 7.35" fill="currentColor">
+            <path d="M0 3.68059L.535034 3.15608L3.74402 .01L4.27905 .53451L1.53503 3.2198H10.1151V3.9649H1.36304L4.27802 6.82274L3.74304 7.34726Z"/>
+          </svg>
         </button>
       {%- endif -%}
 
@@ -58,24 +161,49 @@
           {%- endif -%}
 
           <announcement-bar-item {% unless forloop.first %}hidden{% endunless %} {% if has_extra_content %}has-content{% endif %} class="announcement-bar__item" {{ block.shopify_attributes }}>
-            {%- case section.settings.announcement_text_size -%}
-              {%- when 'small' -%}
-                {%- assign text_size_class = 'text--xsmall' -%}
-              {%- when 'normal' -%}
-                {%- assign text_size_class = 'text--small' -%}
-              {%- when 'large' -%}
-                {%- assign text_size_class = '' -%}
-            {%- endcase -%}
-
-            <div class="announcement-bar__message {{ text_size_class }}">
-              {%- if block.settings.content != blank or block.settings.image != blank -%}
-                {%- if block.settings.learn_more_text != blank -%}
-                  <p>{{ block.settings.text | escape }} <button class="link" data-action="open-content">{{ block.settings.learn_more_text | escape }}</button></p>
+            <div class="announcement-bar__message">
+              {%- liquid
+                assign message_icon = block.settings.icon | default: 'auto'
+                if message_icon == 'auto'
+                  case block.settings.text
+                    when '日本国内光脱毛器市場において売上高・販売台数ともにNo.1を達成！'
+                      assign message_icon = 'award'
+                    when 'Ulike Me IPL光美容器発売開始✨初めての光美容器にぴったり！'
+                      assign message_icon = 'calendar'
+                    else
+                      assign message_icon = 'none'
+                  endcase
+                endif
+              -%}
+              {%- if message_icon != 'none' -%}
+                {%- assign icon_name = message_icon | prepend: 'announcement-' -%}
+                <span aria-hidden="true" class="announcement-bar__icon{% if block.settings.hide_icon_mobile %} announcement-bar__hide-mobile{% endif %}">
+                  {%- render 'icon', icon: icon_name, width: 18, height: 18 -%}
+                </span>
+              {%- endif -%}
+              {%- capture message -%}
+                {%- if block.settings.text_mobile != blank -%}
+                  <span class="announcement-bar__hide-mobile">{{ block.settings.text }}</span>
+                  <span class="announcement-bar__mobile-text">{{ block.settings.text_mobile }}</span>
+                {%- elsif block.settings.text contains '<strong>｜</strong>' -%}
+                  {%- assign phrases = block.settings.text | split: '<strong>｜</strong>' -%}
+                  {%- for phrase in phrases -%}
+                    <span class="announcement-bar__phrase">{{ phrase }}{% unless forloop.last %}<strong>｜</strong>{% endunless %}</span>
+                  {%- endfor -%}
                 {%- else -%}
-                  <button class="link" data-action="open-content">{{ block.settings.text | escape }}</button>
+                  {{- block.settings.text -}}
                 {%- endif -%}
+              {%- endcapture -%}
+              {%- if has_extra_content -%}
+                {%- if block.settings.learn_more_text != blank -%}
+                  <p>{{ message }} <button class="link" data-action="open-content">{{ block.settings.learn_more_text | escape }}</button></p>
+                {%- else -%}
+                  <button class="link" data-action="open-content">{{ message }}</button>
+                {%- endif -%}
+              {%- elsif block.settings.link != blank -%}
+                <a href="{{ block.settings.link | escape }}">{{ message }}</a>
               {%- else -%}
-                <p>{{ block.settings.text | escape }}</p>
+                <p>{{ message }}</p>
               {%- endif -%}
             </div>
 
@@ -122,10 +250,12 @@
         {%- endfor -%}
       </div>
 
-      {%- if section.blocks.size > 1 -%}
-        <button data-action="next" class="tap-area tap-area--large">
+      {%- if section.blocks.size > 1 and section.settings.show_navigation -%}
+        <button type="button" data-action="next" class="announcement-bar__arrow">
           <span class="visually-hidden">{{ 'general.accessibility.next' | t }}</span>
-          {% render 'icon' with 'nav-arrow-right-small', direction_aware: true %}
+          <svg aria-hidden="true" width="10.12" height="7.35" viewBox="521.156 0 10.12 7.35" fill="currentColor">
+            <path d="M526.995 6.81765L529.728 4.13824H521.156V3.39314H529.92L526.996 .52451L527.531 0L531.275 3.67059L530.739 4.19608L527.531 7.34118Z"/>
+          </svg>
         </button>
       {%- endif -%}
     </announcement-bar>
@@ -147,10 +277,52 @@
       "name": "Message",
       "settings": [
         {
-          "type": "text",
+          "type": "inline_richtext",
           "id": "text",
           "label": "Text",
-          "default": "Announce something here"
+          "default": "日本国内光脱毛器市場において売上高・販売台数ともにNo.1を達成！"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "text_mobile",
+          "label": "Mobile text",
+          "info": "Leave blank to use the main text."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link",
+          "info": "Used when no image or details are set."
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Use original announcement icon"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "award",
+              "label": "Award"
+            },
+            {
+              "value": "calendar",
+              "label": "Calendar"
+            }
+          ],
+          "default": "auto"
+        },
+        {
+          "type": "checkbox",
+          "id": "hide_icon_mobile",
+          "label": "Hide icon on mobile",
+          "default": true
         },
         {
           "type": "text",
@@ -239,6 +411,12 @@
     },
     {
       "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
       "id": "autoplay",
       "label": "Auto rotate between messages",
       "default": true
@@ -262,13 +440,13 @@
       "type": "color",
       "id": "background",
       "label": "Background",
-      "default": "#1e2d7d"
+      "default": "#1f1f1f"
     },
     {
       "type": "color",
       "id": "text_color",
       "label": "Text",
-      "default": "#ffffff"
+      "default": "#fafafa"
     },
     {
       "type": "color",
@@ -286,7 +464,34 @@
   "default": {
     "blocks": [
       {
-        "type": "message"
+        "type": "message",
+        "settings": {
+          "icon": "award",
+          "text": "日本国内光脱毛器市場において売上高・販売台数ともにNo.1を達成！",
+          "link": "https://jp.ulike.com/blogs/news/ulike-no-1-in-japan",
+          "hide_icon_mobile": true,
+          "text_mobile": ""
+        }
+      },
+      {
+        "type": "message",
+        "settings": {
+          "icon": "calendar",
+          "text": "Ulike Me IPL光美容器発売開始✨初めての光美容器にぴったり！",
+          "link": "https://jp.ulike.com/products/ulike-me-ipl-hair-removal",
+          "hide_icon_mobile": true,
+          "text_mobile": ""
+        }
+      },
+      {
+        "type": "message",
+        "settings": {
+          "icon": "none",
+          "text": "送料無料<strong>｜</strong>2年間保証<strong>｜</strong>90日間返品返金<strong>｜</strong>安全なお支払い<strong>｜</strong>国内サポート",
+          "link": "",
+          "hide_icon_mobile": true,
+          "text_mobile": ""
+        }
       }
     ]
   }
