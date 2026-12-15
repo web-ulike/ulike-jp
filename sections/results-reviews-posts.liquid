@@ -1,0 +1,768 @@
+{% assign source = 'posts.shopify.json' | asset_url %}
+<jp-review-posts
+  class="container"
+  aria-busy="true"
+  data-src="{{ section.settings.source | default: source | escape }}"
+  data-next="{{ section.settings.next | escape }}"
+  data-prev="{{ section.settings.prev | escape }}"
+>
+  <h2 class="to-top"><span>{{ section.settings.title | escape }}</span></h2>
+  <details>
+    <summary>
+      <span>{{ section.settings.filter | escape }}<span data-selection></span></span>
+      <svg aria-hidden="true" preserveAspectRatio="none" overflow="visible" width="13" height="7" viewBox="0 0 13 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path opacity="0.7" d="M12.5 0.5L6.5 6.5L0.5 0.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="#190A0A"/>
+      </svg>
+    </summary>
+    <div class="jp-post-options">
+      {{ section.settings.products | escape }}
+      <div data-options></div>
+    </div>
+  </details>
+  {% for block in section.blocks %}
+    {% assign item = block.settings.product %}
+    <template data-key="{{ block.settings.key | strip | escape }}" data-label="{{ block.settings.label | escape }}" {{ block.shopify_attributes }}>
+      {% if item != blank %}
+        <a class="jp-post-product" href="{{ item.url }}" target="_blank" rel="noopener">
+          {% if item.featured_image %}
+            {{ item.featured_image | image_url: width: 282 | image_tag: widths: '94,188,282', sizes: '94px', loading: 'lazy' }}
+          {% endif %}
+          <span>
+            {{ item.title | escape }}
+            <span>{{ item.price | money_without_trailing_zeros }}</span>
+            <span class="jp-post-buy">
+              {{ section.settings.buy | escape }}
+              <svg aria-hidden="true" preserveAspectRatio="none" overflow="visible" width="12.403" height="5.51561" viewBox="0 0 12.403 5.51561" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g>
+                <path d="M2.32541e-05 2.78491L11.4935 2.78438" stroke="#E0004D"/>
+                <path d="M9.08791 0.380081L11.903 2.78624L9.08791 5.13145" stroke-linejoin="round" stroke="#E0004D"/>
+                </g>
+              </svg>
+            </span>
+          </span>
+        </a>
+      {% endif %}
+    </template>
+  {% endfor %}
+  <div class="jp-post-grid"></div>
+  <p role="status" hidden>{{ section.settings.error | escape }}</p>
+  <nav aria-label="投稿のページ"></nav>
+  <dialog aria-label="{{ section.settings.title | escape }}">
+    <button class="jp-post-close" aria-label="閉じる" autofocus>
+      <svg aria-hidden="true" class="jp-post-icon-pc" preserveAspectRatio="none" overflow="visible" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g>
+        <circle cx="15.499" cy="15" r="14" fill="#7E7E7E"/>
+        <line x1="18.6911" y1="11.3245" x2="11.3391" y2="18.7124" stroke-width="1.5" stroke-linecap="round" stroke="white"/>
+        <line x1="18.6506" y1="18.6056" x2="11.2861" y2="11.23" stroke-width="1.5" stroke-linecap="round" stroke="white"/>
+        </g>
+      </svg>
+      <svg aria-hidden="true" class="jp-post-icon-mobile" preserveAspectRatio="none" overflow="visible" width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g>
+        <circle cx="15" cy="14" r="14" fill="#7E7E7E"/>
+        <line x1="18.692" y1="11.3243" x2="11.34" y2="18.7123" stroke-width="1.5" stroke-linecap="round" stroke="white"/>
+        <line x1="18.6503" y1="18.6057" x2="11.2858" y2="11.2301" stroke-width="1.5" stroke-linecap="round" stroke="white"/>
+        </g>
+      </svg>
+    </button>
+    <div class="jp-post-body">
+      <div class="jp-post-stage">
+        <div data-media></div>
+        <div data-dots></div>
+        <button type="button" data-sound hidden aria-label="動画の音声" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path data-silent d="m16 10 5 5m0-5-5 5"/>
+            <path data-audible d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>
+          </svg>
+        </button>
+        {% for step in (1..2) %}
+          <button type="button" hidden data-step="{% if step == 1 %}-1{% else %}1{% endif %}" aria-label="{% if step == 1 %}前のメディア{% else %}次のメディア{% endif %}">
+            <svg aria-hidden="true" class="jp-post-icon-pc" preserveAspectRatio="none" overflow="visible" width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g filter="url(#jp-slide-{{ section.id }}-{{ step }}-slide)">
+              <path d="M19 0C27.2843 0 34 6.71573 34 15C34 23.2843 27.2843 30 19 30C10.7157 30 4 23.2843 4 15C4 6.71573 10.7157 0 19 0ZM14.9834 8.31445L21.6338 14.9619L14.9102 21.6826L16.4541 23.2285L23.1777 16.5088L23.2148 16.5449L24.7588 15.002L16.5273 6.77148L14.9834 8.31445Z" fill="white" fill-opacity="0.8" shape-rendering="crispEdges"/>
+              </g>
+              <defs>
+              <filter id="jp-slide-{{ section.id }}-{{ step }}-slide" x="0" y="0" width="38" height="38" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+              <feOffset dy="4"/>
+              <feGaussianBlur stdDeviation="2"/>
+              <feComposite in2="hardAlpha" operator="out"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+              <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_45"/>
+              <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_45" result="shape"/>
+              </filter>
+              </defs>
+            </svg>
+            <svg aria-hidden="true" class="jp-post-icon-mobile" preserveAspectRatio="none" overflow="visible" width="28.2886" height="28.2886" viewBox="0 0 28.2886 28.2886" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g filter="url(#jp-slide-{{ section.id }}-{{ step }}-slide-m)">
+              <path d="M14.1448 0C20.3116 0.00021093 25.3105 4.99919 25.3108 11.166C25.3108 17.3331 20.3118 22.3328 14.1448 22.333C7.97759 22.333 2.97778 17.3332 2.97778 11.166C2.97804 4.99906 7.97775 0 14.1448 0ZM11.1536 6.18945L16.1047 11.1387L11.0989 16.1416L12.2483 17.293L17.2532 12.29L17.2805 12.3174L18.4299 11.1689L12.303 5.04102L11.1536 6.18945Z" fill="white" fill-opacity="0.8" shape-rendering="crispEdges"/>
+              </g>
+              <defs>
+              <filter id="jp-slide-{{ section.id }}-{{ step }}-slide-m" x="0" y="0" width="28.2886" height="28.2886" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+              <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+              <feOffset dy="2.97778"/>
+              <feGaussianBlur stdDeviation="1.48889"/>
+              <feComposite in2="hardAlpha" operator="out"/>
+              <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+              <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_12"/>
+              <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_12" result="shape"/>
+              </filter>
+              </defs>
+            </svg>
+          </button>
+        {% endfor %}
+      </div>
+      <div class="jp-post-panel">
+        <div class="jp-post-copy" tabindex="0">
+          <img data-avatar width="32" height="32" alt="">
+          <div>
+            <strong data-name></strong>
+            <div data-caption></div>
+            <button data-toggle aria-expanded="false">
+              <span>{{ section.settings.more | escape }}</span>
+              <span>{{ section.settings.less | escape }}</span>
+              <svg aria-hidden="true" preserveAspectRatio="none" overflow="visible" width="13" height="7" viewBox="0 0 13 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.5 0.5L6.5 6.5L0.5 0.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" stroke="#190A0A"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div data-product></div>
+      </div>
+    </div>
+  </dialog>
+</jp-review-posts>
+
+{% schema %}
+{
+  "name": "INS 用户晒单（JSON）",
+  "settings": [
+    { "type": "url", "id": "source", "label": "JSON 文件链接", "info": "请填写 JSON 文件的完整 HTTPS 链接。如链接包含 ?v= 参数，请一并保留。留空时使用主题内的 assets/posts.shopify.json。" },
+    { "type": "text", "id": "title", "label": "模块标题", "default": "ご購入者の声" },
+    { "type": "text", "id": "filter", "label": "筛选按钮文案", "default": "絞り込み：" },
+    { "type": "text", "id": "products", "label": "筛选菜单标题", "default": "Products" },
+    { "type": "text", "id": "buy", "label": "购买按钮文案", "default": "今すぐ購入" },
+    { "type": "text", "id": "more", "label": "移动端展开按钮文案", "default": "詳しく見る" },
+    { "type": "text", "id": "less", "label": "移动端收起按钮文案", "default": "閉じる" },
+    { "type": "text", "id": "next", "label": "下一页按钮文案", "default": "次のページ" },
+    { "type": "text", "id": "prev", "label": "上一页按钮文案", "default": "前のページ" },
+    { "type": "text", "id": "error", "label": "帖子加载失败提示", "default": "投稿を表示できませんでした。" }
+  ],
+  "blocks": [{
+    "type": "group",
+    "name": "晒单分组与商品关联",
+    "settings": [
+      { "type": "text", "id": "key", "label": "JSON 分组键名" },
+      { "type": "text", "id": "label", "label": "筛选选项显示名称" },
+      { "type": "product", "id": "product", "label": "弹窗关联商品" }
+    ]
+  }],
+  "presets": [{ "name": "INS 用户晒单（JSON）" }]
+}
+{% endschema %}
+
+{% stylesheet %}
+  jp-review-posts.container {
+    --post-current: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Ccircle cx="24" cy="24" r="24" fill="black"/%3E%3C/svg%3E');
+    --post-current-m: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="27.5001" height="27.5001" viewBox="0 0 27.5001 27.5001" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Ccircle cx="13.75" cy="13.75" r="13.75" fill="black"/%3E%3C/svg%3E');
+    --post-next: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="6.22066" height="9.47826" viewBox="0 0 6.22066 9.47826" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M0.52235 0.50003L5.45117 4.18144L0.5 8.97826" stroke-linecap="round" stroke="black"/%3E%3C/svg%3E');
+    --post-next-m: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="3.85221" height="5.65736" viewBox="0 0 3.85221 5.65736" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Cpath d="M0.412805 0.400024L3.23662 2.50917L0.4 5.25736" stroke-width="0.8" stroke-linecap="round" stroke="black"/%3E%3C/svg%3E');
+    --post-dots: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="34.2444" height="4.46667" viewBox="0 0 34.2444 4.46667" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Cg%3E%3Ccircle cx="2.23333" cy="2.23333" r="2.23333" fill="white"/%3E%3Ccircle cx="9.67778" cy="2.23333" r="2.23333" fill="%23D9D9D9"/%3E%3Ccircle cx="17.1222" cy="2.23333" r="2.23333" fill="%23D9D9D9"/%3E%3Ccircle cx="24.5667" cy="2.23333" r="2.23333" fill="%23D9D9D9"/%3E%3Ccircle cx="32.0111" cy="2.23333" r="2.23333" fill="%23D9D9D9"/%3E%3C/g%3E%3C/svg%3E');
+    --post-box: url('data:image/svg+xml,%3Csvg preserveAspectRatio="none" overflow="visible" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"%3E%3Cg%3E%3Crect x="0.5" y="0.5" width="19" height="19" rx="1.5" stroke="%23EBEBEB"/%3E%3Cg%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+    display: block;
+    max-width: 1594px;
+    padding: 0 40px 80px;
+    scroll-margin-top: 100px;
+    color: #190a0a;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  jp-review-posts [hidden] { display: none !important; }
+  jp-review-posts h2 { margin: 0; border-bottom: 1px solid #dbdbdb; font: inherit; }
+  jp-review-posts h2 span { display: inline-block; height: 48px; line-height: 48px; border-bottom: 3px solid black; margin-bottom: -1px; }
+  jp-review-posts details { position: relative; width: max-content; max-width: 100%; min-width: 196px; margin: 29px 0 30px auto; }
+  jp-review-posts summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border: 1px solid #ebebeb;
+    border-radius: 4px;
+    padding: 8px 12px 8px 9px;
+    line-height: 26px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  jp-review-posts summary::-webkit-details-marker { display: none; }
+  jp-review-posts details[open] summary svg, jp-review-posts [aria-expanded="true"] svg { transform: rotate(180deg); }
+  .jp-post-options {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    width: 100%;
+    background: white;
+    padding: 16px 12px;
+    box-shadow: 0 4px 4px #eedede40;
+    border-bottom: 1px solid #ebebeb;
+    line-height: 26px;
+    max-height: 50vh;
+    overflow: auto;
+  }
+  .jp-post-options label { display: flex; align-items: center; gap: 12px; cursor: pointer; margin-top: 16px; font-size: 14px; line-height: 20px; }
+  .jp-post-options input[type=checkbox] { appearance: none; margin: 0; width: 20px; height: 20px; background: var(--post-box) center no-repeat; cursor: pointer; }
+  .jp-post-options input:checked { appearance: auto; accent-color: black; }
+  .jp-post-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  /* Reserve three rows of 4:5 cards, including grid gaps, while the JSON loads. */
+  jp-review-posts[aria-busy="true"] .jp-post-grid:empty { padding-top: calc(62.5% - 4.5px); }
+  jp-review-posts[aria-busy="true"] nav:empty { min-height: var(--page-size); }
+  .jp-post-grid button { aspect-ratio: 4 / 5; overflow: hidden; background: #ebebeb; position: relative; }
+  .jp-post-grid :is(img,video) { 
+    position: absolute; inset: 0; width: 100%; 
+    height: 100%;
+    object-fit: cover;
+   }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .jp-post-grid button :is(img, video) { transition: transform 350ms ease-out; }
+    .jp-post-grid button:hover :is(img, video) { transform: scale(1.05); }
+  }
+  jp-review-posts nav {
+    --page-size: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 60px;
+    color: black;
+    font-size: 18px;
+    font-weight: 400;
+  }
+  jp-review-posts nav :is(button,span) { min-width: var(--page-size); height: var(--page-size); display: grid; place-items: center; }
+  jp-review-posts nav [aria-current] { background: var(--post-current) center no-repeat; color: white; }
+  jp-review-posts nav [data-dir] { display: flex; gap: 10px; font-size: 16px; align-items: center; }
+  jp-review-posts nav [data-dir]::after { content: ''; width: 7px; height: 10px; background: var(--post-next) center no-repeat; }
+  jp-review-posts nav [data-dir=prev] { flex-direction: row-reverse; }
+  jp-review-posts nav [data-dir=prev]::after { transform: rotate(180deg); }
+
+  html:has(jp-review-posts dialog[open]) { overflow: hidden; }
+  jp-review-posts dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: none;
+    padding: 0;
+    width: min(785px, 100% - 40px);
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    overflow: visible;
+    color: black;
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: .36px;
+    font-weight: 400;
+  }
+  jp-review-posts dialog::backdrop { background: rgb(0 0 0 / 80%); }
+  jp-review-posts .jp-post-icon-pc { display: block; }
+  jp-review-posts .jp-post-icon-mobile { display: none; }
+  .jp-post-close { position: absolute; right: -12px; top: -14px; z-index: 1; }
+  .jp-post-body { display: grid; grid-template-columns: 1fr 335px; height: min(600px, 100dvh - 48px); background: white; }
+  .jp-post-stage { position: relative; background: #111; min-height: 0; }
+  .jp-post-stage [data-media], .jp-post-stage :is([data-media] img,video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .jp-post-stage [data-dots] { display: none; }
+  .jp-post-stage button { position: absolute; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; }
+  @keyframes jp-step-in { from { opacity: 0; } to { opacity: 1; } }
+  .jp-post-stage [data-step] { top: 50%; transform: translateY(-50%); }
+  .jp-post-stage [data-step]:not([hidden]) { animation: jp-step-in 200ms ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    .jp-post-stage [data-step]:not([hidden]) { animation: none; }
+  }
+  .jp-post-stage [data-step="1"] { right: 14px; }
+  .jp-post-stage [data-step="-1"] { left: 14px; }
+  .jp-post-stage [data-step="-1"] svg { transform: scaleX(-1); }
+  .jp-post-stage [data-step] svg { pointer-events: none; }
+  .jp-post-stage [data-sound] { bottom: 8px; right: 8px; color: white; border-radius: 50%; background: radial-gradient(circle, #0009 55%, transparent 58%); }
+  .jp-post-stage [aria-pressed="false"] [data-audible],
+  .jp-post-stage [aria-pressed="true"] [data-silent] { display: none; }
+  .jp-post-panel { display: flex; flex-direction: column; min-height: 0; }
+  .jp-post-copy { flex: 1; display: grid; grid-template-columns: 32px 1fr; gap: 8px; padding: 25px 15px; overflow: auto; overflow-wrap: anywhere; }
+  .jp-post-copy [data-avatar] { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+  .jp-post-copy strong { font-weight: 500; }
+  .jp-post-copy [data-caption] { white-space: pre-wrap; margin-top: 7px; }
+  .jp-post-copy [data-toggle], .jp-post-copy [aria-expanded="false"] span:nth-child(2), .jp-post-copy [aria-expanded="true"] span:first-child { display: none; }
+  .jp-post-product { display: flex; padding: 16px; border-top: 1px solid #0003; gap: 10px; align-items: center; font-weight: 500; }
+  .jp-post-product > img { width: 94px; height: 94px; object-fit: contain; background: #f5f5f5; }
+  .jp-post-product > span { display: grid; gap: 7px; overflow-wrap: anywhere; }
+  .jp-post-buy { display: flex; width: fit-content; align-items: center; gap: 7px; color: #e0004d; border-bottom: 1px solid; font-size: 10px; }
+
+  @media (max-width: 740px) {
+    jp-review-posts.container { padding: 0 16px 20px; }
+    jp-review-posts details { min-width: 178px; margin: 37px 0 20px auto; font-size: 14px; }
+    .jp-post-options { font-size: 16px; }
+    jp-review-posts[aria-busy="true"] .jp-post-grid:empty { padding-top: calc(125% - .75px); }
+    .jp-post-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; }
+    jp-review-posts nav { --page-size: 27.5px; gap: 5.73px; margin-top: 20px; font-size: 10px; }
+    jp-review-posts nav [aria-current] { background-image: var(--post-current-m); }
+    jp-review-posts nav [data-dir] { font-size: 10px; gap: 5px; }
+    jp-review-posts nav [data-dir]::after { width: 4px; background-image: var(--post-next-m); }
+    jp-review-posts dialog { max-width: 420px; }
+    .jp-post-body { display: block; height: auto; max-height: calc(100dvh - 40px); overflow: auto; overscroll-behavior: contain; }
+    .jp-post-stage { aspect-ratio: 3 / 4; }
+    .jp-post-stage [data-media] { touch-action: pan-y pinch-zoom; }
+    .jp-post-stage [data-dots] {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 3px;
+      filter: drop-shadow(0 1px 2px #0004);
+      pointer-events: none;
+    }
+    .jp-post-stage [data-dots] span {
+      width: 4.47px;
+      height: 4.47px;
+      background: var(--post-dots) left center no-repeat;
+      opacity: .6;
+    }
+    .jp-post-stage [data-dots] [aria-current] { opacity: 1; }
+    jp-review-posts .jp-post-icon-pc { display: none; }
+    jp-review-posts .jp-post-icon-mobile { display: block; }
+    .jp-post-copy { flex: auto; overflow: visible; padding-inline: 14px; }
+    .jp-post-copy [data-caption]:not(.expanded) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    .jp-post-copy [data-toggle] { display: flex; align-items: center; gap: 10px; margin-top: 15px; opacity: .6; }
+  }
+  @media (max-width: 360px) {
+    jp-review-posts nav { gap: 3px; }
+  }
+  @media (max-width: 410px) {
+    jp-review-posts nav:has([data-dir=prev]) [data-dir] { font-size: 0; gap: 0; min-width: 22px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  if (!customElements.get('jp-review-posts')) {
+    class ReviewPosts extends HTMLElement {
+      connectedCallback() {
+        this.controller = new AbortController();
+        const { signal } = this.controller;
+        const find = (selector) => this.querySelector(selector);
+        this.mobile = matchMedia('(max-width: 740px)');
+        this.grid = find('.jp-post-grid');
+        this.pages = find('nav');
+        this.filter = find('details');
+        this.dialog = find('dialog');
+        this.media = find('[data-media]');
+        this.sound = find('[data-sound]');
+        this.sound.addEventListener('click', () => {
+          const video = this.media.querySelector('video');
+          if (video) {
+            video.muted = !video.muted;
+            this.sound.setAttribute('aria-pressed', String(!video.muted));
+            if (video.paused) {
+              video.play().catch(() => {});
+            }
+          }
+        }, { signal });
+        this.dots = find('[data-dots]');
+        let startTouch;
+        this.media.addEventListener('touchstart', (event) => {
+          startTouch = event.touches.length === 1 ? event.touches[0] : null;
+        }, { passive: true, signal });
+        this.media.addEventListener('touchend', (event) => {
+          if (!startTouch) {
+            return;
+          }
+          const end = event.changedTouches[0];
+          const dx = end.clientX - startTouch.clientX;
+          const dy = end.clientY - startTouch.clientY;
+          startTouch = null;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+            this.showFile(this.index - Math.sign(dx));
+          }
+        }, { passive: true, signal });
+        this.steps = [...this.querySelectorAll('[data-step]')];
+        this.toggle = find('[data-toggle]');
+        this.caption = find('[data-caption]');
+        this.start = 0;
+        this.groups = [];
+        this.entries = [];
+        this.preloaded = new Set();
+        this.filter.open = false;
+        document.addEventListener('click', (event) => {
+          if (!this.filter.contains(event.target)) {
+            this.filter.open = false;
+          }
+        }, { signal });
+        this.filter.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            this.filter.open = false;
+            find('summary').focus();
+          }
+        }, { signal });
+        this.filter.addEventListener('change', () => this.applyFilter(), { signal });
+        this.mobile.addEventListener('change', () => {
+          this.renderPage(Math.floor(this.start / this.pageSize) + 1);
+          if (this.dialog.open) {
+            this.collapse();
+          }
+        }, { signal });
+        this.toggle.addEventListener('click', () => {
+          const expanded = this.caption.classList.toggle('expanded');
+          this.toggle.setAttribute('aria-expanded', String(expanded));
+          if (!expanded) {
+            this.dialog.querySelector('.jp-post-body').scrollTop = 0;
+          }
+        }, { signal });
+        find('.jp-post-close').addEventListener('click', () => this.dialog.close(), { signal });
+        this.dialog.addEventListener('click', (event) => {
+          if (event.target === this.dialog) {
+            this.dialog.close();
+          }
+        }, { signal });
+        this.dialog.addEventListener('close', () => {
+          if (!this.dialog.open) {
+            this.clearMedia();
+          }
+        }, { signal });
+        this.steps.forEach((button) => {
+          button.addEventListener('click', () => this.showFile(this.index + Number(button.dataset.step)), { signal });
+        });
+        this.dialog.addEventListener('keydown', (event) => {
+          if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+            event.preventDefault();
+            this.showFile(this.index + (event.key === 'ArrowRight' ? 1 : -1));
+          }
+        }, { signal });
+        const load = () => {
+          this.observer?.disconnect();
+          this.loadPosts(signal);
+        };
+        if ('IntersectionObserver' in window && !window.Shopify?.designMode) {
+          this.observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              load();
+            }
+          }, { rootMargin: '800px 0px' });
+          this.observer.observe(this);
+        } else {
+          load();
+        }
+      }
+
+      disconnectedCallback() {
+        this.observer?.disconnect();
+        this.controller.abort();
+        this.dialog.close();
+        this.clearMedia();
+      }
+
+      clearMedia() {
+        clearTimeout(this.stepTimer);
+        this.pendingImage = null;
+        this.displayedIndex = undefined;
+        this.steps.forEach((button) => {
+          button.hidden = true;
+        });
+        this.stopVideo();
+        this.media.replaceChildren();
+      }
+
+      stopVideo() {
+        const video = this.media.querySelector('video');
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        }
+      }
+
+      async loadPosts(signal) {
+        const status = this.querySelector('[role=status]');
+        try {
+          const response = await fetch(this.dataset.src, { signal });
+          if (!response.ok) {
+            throw new Error(response.statusText);
+          }
+          const data = await response.json();
+          if (signal.aborted) {
+            return;
+          }
+          const templates = new Map([...this.querySelectorAll('template')].map((node) => [node.dataset.key, node]));
+          const keys = new Set([...templates.keys(), ...Object.keys(data)]);
+          const options = this.querySelector('[data-options]');
+          options.replaceChildren();
+          this.groups = [];
+          keys.forEach((key) => {
+            if (!Array.isArray(data[key])) {
+              return;
+            }
+            const template = templates.get(key);
+            const posts = data[key].flatMap((post) => {
+              const files = Array.isArray(post?.files) ? post.files.filter((url) => /^https:\/\//i.test(url)) : [];
+              return files.length ? [{ ...post, files, template }] : [];
+            });
+            if (!posts.length) {
+              return;
+            }
+            const label = template?.dataset.label || key;
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.checked = !this.groups.length;
+            const row = document.createElement('label');
+            row.append(input, label);
+            options.append(row);
+            this.groups.push({ label, input, posts });
+          });
+          status.hidden = Boolean(this.groups.length);
+          this.applyFilter();
+        } catch (error) {
+          if (!signal.aborted) {
+            status.hidden = false;
+            console.error('Review posts', error);
+          }
+        } finally {
+          if (!signal.aborted) {
+            this.removeAttribute('aria-busy');
+          }
+        }
+      }
+
+      applyFilter() {
+        const checked = this.groups.filter(({ input }) => input.checked);
+        this.querySelector('[data-selection]').textContent = checked.map(({ label }) => label).join('、');
+        this.entries = (checked.length ? checked : this.groups).flatMap(({ posts }) => posts);
+        this.renderPage(1);
+      }
+
+      get pageSize() {
+        return this.mobile.matches ? 16 : 18;
+      }
+
+      createMedia(url, name, preview) {
+        const video = /\.mp4([?#]|$)/i.test(url);
+        const node = document.createElement(video ? 'video' : 'img');
+        if (video) {
+          node.playsInline = true;
+          node.defaultMuted = true;
+          node.muted = true;
+          node.controls = false;
+          node.autoplay = !preview;
+          node.loop = !preview;
+          node.preload = 'metadata';
+          node.src = preview ? url + '#t=0.1' : url;
+        } else {
+          node.alt = name;
+          node.loading = preview ? 'lazy' : 'eager';
+          const src = new URL(url, document.baseURI);
+          if (preview) {
+            node.decoding = 'async';
+          }
+          if (preview && src.hostname === 'cdn.shopify.com' && src.pathname.includes('/files/')) {
+            node.sizes = 'auto, (max-width: 740px) calc(25vw - 9px), (max-width: 1594px) calc((100vw - 100px) / 6), 249px';
+            node.srcset = [128, 192, 256, 320, 400, 500, 640].map((width) => {
+              src.searchParams.set('width', width);
+              return src.href + ' ' + width + 'w';
+            }).join(', ');
+            src.searchParams.set('width', 320);
+          }
+          node.src = src.href;
+        }
+        return node;
+      }
+
+      renderPage(page) {
+        this.start = (page - 1) * this.pageSize;
+        const posts = this.entries.slice(this.start, this.start + this.pageSize);
+        this.grid.replaceChildren(...posts.map((post) => {
+          const card = document.createElement('button');
+          card.setAttribute('aria-label', post.name + ' の投稿');
+          card.setAttribute('aria-haspopup', 'dialog');
+          card.append(this.createMedia(post.files[0], post.name, true));
+          card.addEventListener('click', () => this.openPost(post));
+          return card;
+        }));
+        const count = Math.ceil(this.entries.length / this.pageSize);
+        this.pages.replaceChildren();
+        this.pages.hidden = count <= 1;
+        const addPage = (number, direction) => {
+          const button = document.createElement('button');
+          button.textContent = direction ? this.dataset[direction] : number;
+          if (direction) {
+            button.dataset.dir = direction;
+          }
+          if (number === page) {
+            button.setAttribute('aria-current', 'page');
+          } else {
+            button.addEventListener('click', () => {
+              this.renderPage(number);
+              this.grid.firstElementChild.focus({ preventScroll: true });
+              this.scrollIntoView({ block: 'start' });
+            });
+          }
+          this.pages.append(button);
+        };
+        if (page > 1) {
+          addPage(page - 1, 'prev');
+        }
+        let skipped = false;
+        for (let number = 1; number <= count; number += 1) {
+          if (number === 1 || number === count || Math.abs(number - page) <= 1
+            || (page === 1 && number === 3) || (page === count && number === count - 2)) {
+            addPage(number);
+            skipped = false;
+          } else if (!skipped) {
+            const dots = document.createElement('span');
+            dots.textContent = '…';
+            this.pages.append(dots);
+            skipped = true;
+          }
+        }
+        if (page < count) {
+          addPage(page + 1, 'next');
+        }
+      }
+
+      openPost(post) {
+        this.clearMedia();
+        this.post = post;
+        const avatar = this.dialog.querySelector('[data-avatar]');
+        avatar.hidden = !post.logo;
+        if (post.logo) {
+          const logo = new URL(post.logo, document.baseURI);
+          if (logo.hostname === 'cdn.shopify.com') {
+            logo.searchParams.set('width', 96);
+          }
+          avatar.src = logo.href;
+        }
+        this.dialog.querySelector('[data-name]').textContent = post.name;
+        this.caption.textContent = post.content || '';
+        const product = this.dialog.querySelector('[data-product]');
+        product.replaceChildren();
+        if (post.template) {
+          product.append(post.template.content.cloneNode(true));
+        }
+        this.dots.replaceChildren();
+        if (post.files.length > 1) {
+          this.dots.append(...post.files.map(() => document.createElement('span')));
+        }
+        this.dialog.showModal();
+        this.showFile(0);
+        this.dialog.querySelector('.jp-post-body').scrollTop = 0;
+        this.dialog.querySelector('.jp-post-copy').scrollTop = 0;
+        this.collapse();
+      }
+
+      collapse() {
+        this.caption.classList.remove('expanded');
+        this.toggle.setAttribute('aria-expanded', 'false');
+        this.toggle.hidden = this.caption.scrollHeight <= this.caption.clientHeight;
+      }
+
+      async showFile(index) {
+        const { files, name } = this.post;
+        if (index < 0 || index >= files.length) {
+          return;
+        }
+        const initial = !this.media.firstElementChild;
+        this.pendingImage = null;
+        this.index = index;
+        if (index === this.displayedIndex) {
+          this.updateNavigation(index);
+          this.media.querySelector('video')?.play().catch(() => {});
+          return;
+        }
+        const node = this.createMedia(files[index], name, false);
+        if (node.tagName === 'IMG' && !initial) {
+          // Keep the current frame until the latest requested image is ready to paint.
+          this.pendingImage = node;
+          const video = this.media.querySelector('video');
+          video?.pause();
+          try {
+            await node.decode();
+          } catch {
+            if (this.pendingImage === node && this.dialog.open) {
+              this.pendingImage = null;
+              this.index = this.displayedIndex;
+              this.updateNavigation(this.displayedIndex);
+              video?.play().catch(() => {});
+            }
+            return;
+          }
+          if (this.pendingImage !== node || !this.dialog.open) {
+            return;
+          }
+          this.pendingImage = null;
+        }
+        this.stopVideo();
+        this.media.replaceChildren(node);
+        this.displayedIndex = index;
+        this.sound.hidden = node.tagName !== 'VIDEO';
+        this.sound.setAttribute('aria-pressed', 'false');
+        this.preloadAdjacent(index);
+        if (initial) {
+          this.dots.querySelector('[aria-current]')?.removeAttribute('aria-current');
+          this.dots.children[index]?.setAttribute('aria-current', 'true');
+          this.revealSteps(node, index);
+        } else {
+          this.updateNavigation(index);
+        }
+      }
+
+      async revealSteps(node, index) {
+        clearTimeout(this.stepTimer);
+        if (node.tagName === 'IMG') {
+          await node.decode().catch(() => {});
+        } else {
+          await new Promise((resolve) => {
+            if (node.readyState >= 2) {
+              resolve();
+              return;
+            }
+            const done = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+            const timer = setTimeout(done, 400);
+            node.addEventListener('loadeddata', done, { once: true });
+            node.addEventListener('error', done, { once: true });
+          });
+        }
+        if (!this.dialog.open || this.displayedIndex !== index || this.index !== index) {
+          return;
+        }
+        this.stepTimer = setTimeout(() => {
+          if (this.dialog.open && this.displayedIndex === index && this.index === index) {
+            this.updateNavigation(index);
+          }
+        }, 180);
+      }
+
+      preloadAdjacent(index) {
+        for (const offset of [1, -1]) {
+          const url = this.post?.files[index + offset];
+          if (url && !/\.mp4([?#]|$)/i.test(url) && !this.preloaded.has(url)) {
+            this.preloaded.add(url);
+            const image = new Image();
+            image.decoding = 'async';
+            image.src = url;
+          }
+        }
+      }
+
+      updateNavigation(index) {
+        clearTimeout(this.stepTimer);
+        this.dots.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        this.dots.children[index]?.setAttribute('aria-current', 'true');
+        const focusedStep = this.steps.find((button) => button === document.activeElement);
+        this.steps[0].hidden = index === 0;
+        this.steps[1].hidden = index === this.post.files.length - 1;
+        if (focusedStep?.hidden) {
+          this.steps.find((button) => !button.hidden)?.focus({ preventScroll: true });
+        }
+      }
+    }
+    customElements.define('jp-review-posts', ReviewPosts);
+  }
+{% endjavascript %}
