@@ -1177,7 +1177,7 @@
       const popupDelay = 4000;
       let timerEnded = false;
       let hasScrolled = false;
-      let popupShown = false;
+      let shownDate = '';
 
       function isSubscribed() {
         try {
@@ -1187,31 +1187,33 @@
         }
       }
 
-      // 显示弹窗
-      function showPopup() {
-        if (popupShown) return;
-        popupShown = true;
-        trackPopupEvent('vip_impressions', 'show');
-        thatLogin.show();
-        window.removeEventListener('scroll', onUserScroll);
-      }
-
-      function checkAndShowPopup() {
-        if (popupShown) return;
-
+      function getLocalDate() {
         const now = new Date();
-        const today = [
+        return [
           now.getFullYear(),
           String(now.getMonth() + 1).padStart(2, '0'),
           String(now.getDate()).padStart(2, '0'),
         ].join('-');
+      }
+
+      function checkAndShowPopup() {
+        if (!timerEnded || !hasScrolled) return;
+        const today = getLocalDate();
+        if (shownDate === today || isSubscribed()) return;
+
         let popupData = {};
         try {
           popupData = JSON.parse(localStorage.getItem('ulike-popupData')) || {};
         } catch (error) {
           // Reset malformed popup data so it cannot block the modal.
         }
-        const sessionShown = sessionStorage.getItem('ulike-popupShown');
+        const sessionDate = sessionStorage.getItem('ulike-popupShown');
+        // 旧版本只记录 true，沿用当日已有的展示记录。
+        if (sessionDate === today || (sessionDate === 'true' && popupData.date === today)) {
+          shownDate = today;
+          sessionStorage.setItem('ulike-popupShown', today);
+          return;
+        }
 
         // 如果是新的一天，重置计数
         if (popupData.date !== today) {
@@ -1219,14 +1221,15 @@
           popupData.count = 0;
         }
 
-        // 如果当天弹出次数未超限制，且本 session 没弹过
-        if (popupData.count < 3 && !sessionShown && timerEnded && hasScrolled) {
-          showPopup();
+        if (popupData.count < 3 && !thatLogin.is(':visible')) {
+          shownDate = today;
+          trackPopupEvent('vip_impressions', 'show');
+          thatLogin.show();
 
           // 更新次数 & 标记 session 已弹出
           popupData.count += 1;
           localStorage.setItem('ulike-popupData', JSON.stringify(popupData));
-          sessionStorage.setItem('ulike-popupShown', 'true');
+          sessionStorage.setItem('ulike-popupShown', today);
         }
       }
 
@@ -1237,8 +1240,7 @@
       }
 
       $(document).on('click', '.g-floating-box', function () {
-        popupShown = true;
-        window.removeEventListener('scroll', onUserScroll);
+        shownDate = getLocalDate();
 
         const subscribed = isSubscribed();
         thatLogin.stop(true, true).toggle(!subscribed);
@@ -1248,7 +1250,7 @@
 
       function scheduleAutomaticPopup() {
         $('.g-floating-box').show();
-        if (popupShown || isSubscribed()) return;
+        if (isSubscribed()) return;
 
         setTimeout(() => {
           timerEnded = true;
