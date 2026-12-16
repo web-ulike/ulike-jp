@@ -879,18 +879,10 @@
 
       @media (max-width: 400px), (max-width: 768px) and (max-height: 700px) {
         #u-user-popup .popup-content {
-          max-height: calc(100vh - 24px);
-          max-height: calc(100dvh - 24px);
-        }
-
-        #u-user-popup .close-btn {
-          inset: 6px 6px auto auto;
-          transform: none;
-          background: rgba(0, 0, 0, .55);
-          border: none;
-          padding: 0;
-          width: 40px;
-          height: 40px;
+          /* Leave room for the centered close button 60px below the panel. */
+          max-height: calc(100vh - 84px);
+          max-height: calc(100dvh - 84px);
+          margin-bottom: 60px;
         }
 
         #u-user-popup .popup-container {
