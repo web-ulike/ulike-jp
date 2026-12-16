@@ -201,7 +201,7 @@
                   <button class="link" data-action="open-content">{{ message }}</button>
                 {%- endif -%}
               {%- elsif block.settings.link != blank -%}
-                <a href="{{ block.settings.link | escape }}">{{ message }}</a>
+                <a target="_blank" rel="noopener" href="{{ block.settings.link | escape }}">{{ message }}</a>
               {%- else -%}
                 <p>{{ message }}</p>
               {%- endif -%}
@@ -236,7 +236,7 @@
 
                           {%- if block.settings.button_text != blank -%}
                             <div class="button-wrapper">
-                              <a href="{{ block.settings.button_link }}" class="button button--primary">{{ block.settings.button_text | escape }}</a>
+                              <a target="_blank" rel="noopener" href="{{ block.settings.button_link }}" class="button button--primary">{{ block.settings.button_text | escape }}</a>
                             </div>
                           {%- endif -%}
                         </div>
@@ -249,6 +249,12 @@
           </announcement-bar-item>
         {%- endfor -%}
       </div>
+      <script>
+        document.currentScript.previousElementSibling.querySelectorAll('a[href]').forEach((link) => {
+          link.target = '_blank';
+          link.relList.add('noopener');
+        });
+      </script>
 
       {%- if section.blocks.size > 1 and section.settings.show_navigation -%}
         <button type="button" data-action="next" class="announcement-bar__arrow">
