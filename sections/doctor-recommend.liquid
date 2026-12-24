@@ -147,23 +147,21 @@ font-size: 20px;
 }
 }
 
-  {% if template.name == 'page' and template.suffix == 'luke_test' %}
-    @media (min-width: 769px) {
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-inner { gap: 3.6%; }
-      #shopify-section-{{ section.id }} .doctor-recommend h3 { font-size: 45px; }
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-list { flex: 1; }
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-tb { margin-bottom: 73px; }
-    }
-    @media (max-width: 768px) {
-      #shopify-section-{{ section.id }} .doctor-recommend h3 { font-size: 28px; line-height: 1.5; }
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-tb { margin-bottom: 29px; }
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-des,
-      #shopify-section-{{ section.id }} .doctor-recommend .doctor-des1 { line-height: 1.5; letter-spacing: 0; }
-    }
-  {% endif %}
+  @media (min-width: 769px) {
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-inner { gap: 3.6%; }
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale h3 { font-size: 45px; }
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-list { flex: 1; }
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-tb { margin-bottom: 73px; }
+  }
+  @media (max-width: 768px) {
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale h3 { font-size: 28px; line-height: 1.5; }
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-tb { margin-bottom: 29px; }
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-des,
+    #shopify-section-{{ section.id }} .doctor-recommend.new-year-sale .doctor-des1 { line-height: 1.5; letter-spacing: 0; }
+  }
 </style>
  <section class="section-{{ section.id }}-padding">
- <div class="doctor-recommend to-top">
+ <div class="doctor-recommend to-top{% if section.settings.custom_class != blank %} {{ section.settings.custom_class | strip | escape }}{% endif %}">
                 <div class="container">
                    <custom-swiper
               slides-per-view="1.2" 
@@ -250,6 +248,7 @@ font-size: 20px;
   "name": "doctor recommend",
   "class": "shopify-section--doctor-recommend", 
   "settings": [
+    { "type": "text", "id": "custom_class", "label": "自定义 CSS 类名", "info": "填写 new-year-sale 启用新年布局，留空使用默认布局。" },
            {
       "type": "text",
       "id": "tle",

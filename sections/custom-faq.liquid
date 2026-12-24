@@ -371,25 +371,23 @@ font-size: 13px;
 }
 }
 
-  {% if template.name == 'page' and template.suffix == 'luke_test' %}
-    @media (min-width: 1024px) {
-      #shopify-section-{{ section.id }} .faq-module .custom-h2 { font-size: 45px; }
-      #shopify-section-{{ section.id }} .faq-module .product-instruction-ul { margin-top: 86px; }
-      #shopify-section-{{ section.id }} .faq-module .instruction-list-top { padding: 50px 0; }
-      #shopify-section-{{ section.id }} .faq-module .instruction-list-tle { font-size: 22px; }
-      #shopify-section-{{ section.id }} .faq-module .more-link__button { margin-top: 66px; }
-    }
-    @media (max-width: 1023px) {
-      #shopify-section-{{ section.id }} .faq-module .custom-h2 { line-height: 1.5; }
-      #shopify-section-{{ section.id }} .faq-module .product-instruction-ul { margin-top: 56px; }
-      #shopify-section-{{ section.id }} .faq-module .instruction-list-top { padding: 21px 0; }
-      #shopify-section-{{ section.id }} .faq-module .instruction-list-tle { padding-right: 12px; line-height: 1.3; }
-    }
-  {% endif %}
+  @media (min-width: 1024px) {
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .custom-h2 { font-size: 45px; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .product-instruction-ul { margin-top: 86px; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .instruction-list-top { padding: 50px 0; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .instruction-list-tle { font-size: 22px; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .more-link__button { margin-top: 66px; }
+  }
+  @media (max-width: 1023px) {
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .custom-h2 { line-height: 1.5; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .product-instruction-ul { margin-top: 56px; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .instruction-list-top { padding: 21px 0; }
+    #shopify-section-{{ section.id }} .faq-module.new-year-sale .instruction-list-tle { padding-right: 12px; line-height: 1.3; }
+  }
 </style>
    <section>
     <!-- 產品使用說明模块 -->
-       <div class="product-instruction-module faq-module to-top media-{{ section.id }}-padding">
+       <div class="product-instruction-module faq-module to-top media-{{ section.id }}-padding{% if section.settings.custom_class != blank %} {{ section.settings.custom_class | strip | escape }}{% endif %}">
         <div class="product-instruction-wrapper">
           <div class="container">
 
@@ -477,6 +475,7 @@ font-size: 13px;
     }
   ],
   "settings": [
+    { "type": "text", "id": "custom_class", "label": "自定义 CSS 类名", "info": "填写 new-year-sale 启用新年布局，留空使用默认布局。" },
      {
           "type": "text",
           "id": "tle",

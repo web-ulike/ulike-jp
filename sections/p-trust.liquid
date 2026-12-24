@@ -166,19 +166,17 @@
      }
   }
 
-  {% if template.name == 'page' and template.suffix == 'luke_test' %}
-    @media (min-width: 750px) {
-      #shopify-section-{{ section.id }} .p-aps-trust__lead { font-size: clamp(26px,2.5vw,48px) !important; }
-      #shopify-section-{{ section.id }} .p-aps-trust__row { grid-template-columns: 33% 1fr !important; gap: 3% !important; }
-      #shopify-section-{{ section.id }} .p-aps-trust__num { font-size: min(4.7vw,90px) !important; }
-      #shopify-section-{{ section.id }} .p-aps-trust__label { font-size: min(1.65vw,32px) !important; }
-    }
-  {% endif %}
+  @media (min-width: 750px) {
+    #shopify-section-{{ section.id }} .p-aps-trust.new-year-sale .p-aps-trust__lead { font-size: clamp(26px,2.5vw,48px) !important; }
+    #shopify-section-{{ section.id }} .p-aps-trust.new-year-sale .p-aps-trust__row { grid-template-columns: 33% 1fr !important; gap: 3% !important; }
+    #shopify-section-{{ section.id }} .p-aps-trust.new-year-sale .p-aps-trust__num { font-size: min(4.7vw,90px) !important; }
+    #shopify-section-{{ section.id }} .p-aps-trust.new-year-sale .p-aps-trust__label { font-size: min(1.65vw,32px) !important; }
+  }
 </style>
 
 <section
   id="p-trust-{{ sid }}"
-  class="p-aps-trust"
+  class="p-aps-trust{% if section.settings.custom_class != blank %} {{ section.settings.custom_class | strip | escape }}{% endif %}"
   style="--p-trust-bg: {{ section.settings.background }}; --p-trust-text: {{ section.settings.text_color }};"
 >
   <div class="container">
@@ -237,6 +235,7 @@
   "name": "P Air Pro S 信赖背书",
   "max_blocks": 3,
   "settings": [
+    { "type": "text", "id": "custom_class", "label": "自定义 CSS 类名", "info": "填写 new-year-sale 启用新年布局，留空使用默认布局。" },
     { "type": "html", "id": "heading_pc", "label": "PC 标题 HTML", "default": "日本一だから、<br>安心して選べる。" },
     {
       "type": "html",
