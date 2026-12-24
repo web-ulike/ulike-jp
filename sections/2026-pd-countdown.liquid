@@ -172,6 +172,14 @@
       font-size: 11px;
     }
   }
+
+  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+    #shopify-section-{{ section.id }} .pd2026-countdown .pd2026-countdown__inner { min-height: 126px !important; padding: 39px 0 18px !important; }
+    @media (max-width: 767px) {
+      #shopify-section-{{ section.id }} .pd2026-countdown .pd2026-countdown__inner { min-height: 135px !important; padding: 38px 0 20px !important; flex-wrap: wrap; }
+      #shopify-section-{{ section.id }} .pd2026-countdown .pd2026-countdown__unit { gap: 12px; }
+    }
+  {% endif %}
 </style>
 
 <script>
