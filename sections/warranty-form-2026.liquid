@@ -1,0 +1,533 @@
+{% assign s = section.settings %}
+{% assign duplicate_message = s.duplicate | strip %}
+{% if duplicate_message == blank or duplicate_message == 'この注文番号はすでに登録されています。' or duplicate_message == 'この注文番号での延長保証はすでにお申し込み済みです。' %}
+  {% assign duplicate_message = 'この注文番号では、すでに延長保証の申請が行われています。重複して申請することはできません。' %}
+{% endif %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-form">
+  <div class="w26-wrap">
+    <div class="w-head to-top"><h2>{{ s.heading | escape | replace: '延長保証お申し込み', '延長保証<br class="w-mobile">お申し込み' }}</h2><p>{{ s.desc | escape | newline_to_br }}</p></div>
+    <form class="w-card to-top" style="transition-delay: .1s" method="post" action="#warranty-form" data-warranty-form novalidate>
+      <input type="hidden" name="plan" value="3">
+      <h3>{{ s.customer | escape }}</h3>
+      <div class="w-grid">
+        <label><span class="w-field-label">{{ s.name | escape }} <em>*</em></span>
+          <input type="text" name="name" aria-describedby="w26-name-{{ section.id }}" required>
+          <span id="w26-name-{{ section.id }}" class="w-field-error" role="alert" hidden>お名前を入力してください。</span>
+        </label>
+        <label><span class="w-field-label">{{ s.email | escape }} <em>*</em></span>
+          <input type="email" name="email" autocomplete="email" required aria-describedby="w-email-{{ section.id }}">
+          <span id="w-email-{{ section.id }}" class="w-field-error" data-email-error role="alert" hidden>{{ s.email_invalid | escape }}</span>
+        </label>
+        <div class="w-phone-field">
+          <label class="w-field-label" for="w-phone-{{ section.id }}">{{ s.phone | escape }}</label>
+          <div class="w-phone-row">
+            <button type="button" data-dial aria-expanded="false" aria-controls="w-countries-{{ section.id }}" aria-label="日本 +81"><svg class="w-dial-flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>+81</button>
+            <input type="tel" id="w-phone-{{ section.id }}" name="phone" autocomplete="tel" aria-describedby="w-phone-error-{{ section.id }}">
+            <div class="w-countries" id="w-countries-{{ section.id }}" hidden>
+              <input type="search" placeholder="国名・国番号で検索" aria-label="国名・国番号で検索">
+              <div data-country-list></div>
+            </div>
+          </div>
+          <span class="w-field-error" id="w-phone-error-{{ section.id }}" data-phone-error hidden>{{ s.phone_invalid | escape }}</span>
+        </div>
+        <label><span class="w-field-label">{{ s.date | escape }} <em>*</em><span class="w-hint w-pc">{{ s.date_hint | escape }}</span></span>
+          <input type="date" name="date" aria-describedby="w26-date-{{ section.id }}" required>
+          <span id="w26-date-{{ section.id }}" class="w-field-error" role="alert" hidden>ご購入日を正しく入力してください。</span>
+          <span class="w-hint w-mobile">{{ s.date_hint | escape }}</span>
+        </label>
+      </div>
+      <h3>{{ s.product | escape }}</h3>
+      <div class="w-grid">
+        <div class="w-dropdown"><label for="w26-models-input-{{ section.id }}" class="w-field-label">{{ s.model | escape }} <em>*</em></label>
+          {% assign options = s.models | newline_to_br | split: '<br />' %}
+          <select id="w26-models-input-{{ section.id }}" name="models" aria-describedby="w26-models-{{ section.id }}" required>
+            <option value="">{{ s.placeholder | escape }}</option>
+            {% for option in options %}
+              {% assign parts = option | strip | split: '|' %}
+              <option value="{{ parts | first | escape }}">{{ parts | last | escape }}</option>
+            {% endfor %}
+          </select>
+          <span id="w26-models-{{ section.id }}" class="w-field-error" role="alert" hidden>ご購入製品を選択してください。</span>
+        </div>
+        <div class="w-dropdown"><label for="w26-channels-input-{{ section.id }}" class="w-field-label">{{ s.channel | escape }} <em>*</em></label>
+          {% assign options = s.channels | newline_to_br | split: '<br />' %}
+          <select id="w26-channels-input-{{ section.id }}" name="channels" aria-describedby="w26-channels-{{ section.id }}" required>
+            <option value="">{{ s.placeholder | escape }}</option>
+            {% for option in options %}
+              {% assign parts = option | strip | split: '|' %}
+              <option value="{{ parts | first | escape }}">{{ parts | last | escape }}</option>
+            {% endfor %}
+          </select>
+          <span id="w26-channels-{{ section.id }}" class="w-field-error" role="alert" hidden>ご購入先を選択してください。</span>
+        </div>
+        <label><span class="w-field-label">{{ s.order | escape }} <em data-required>*</em><span class="w-hint">{{ s.order_hint | escape }}</span></span>
+          <input type="text" name="order" aria-describedby="w26-order-{{ section.id }}" required data-offline-placeholder="実店舗で購入した場合は入力不要です">
+          <span id="w26-order-{{ section.id }}" class="w-field-error" role="alert" hidden>{{ s.order_invalid | escape }}</span>
+        </label>
+        <div class="w-serial-field">
+          <div class="w-serial-head">
+            <label for="w26-serial-{{ section.id }}"><span class="w-field-label">{{ s.serial | escape }} <em>*</em></span></label>
+            <details class="w-sn-help"><summary>{{ s.help | escape }}</summary><div class="w-sn-pop"><p>{{ s.help_text | escape | newline_to_br }}</p>
+              {% if s.sn_image != blank %}
+                <picture>
+                  <img
+                    src="{{ s.sn_image | image_url: width: 1000 }}"
+                    srcset="{% render 'image-attributes', image: s.sn_image, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                    sizes="(max-width: 768px) 90vw, 360px"
+                    width="{{ s.sn_image.width }}"
+                    height="{{ s.sn_image.height }}"
+                    alt="{{ s.sn_image.alt | escape }}"
+                    loading="lazy"
+                  >
+                </picture>
+              {% endif %}
+            </div></details>
+          </div>
+          <input id="w26-serial-{{ section.id }}" type="text" name="serial" required aria-describedby="w26-sn-error-{{ section.id }}">
+          <span id="w26-sn-error-{{ section.id }}" class="w-field-error" data-sn-error role="alert" hidden>{{ s.sn_invalid | escape }}</span>
+        </div>
+      </div>
+      <label class="w-file"><span class="w-field-label">{{ s.proof | escape }} <em>*</em></span>
+        <span class="w-upload-box"><input type="file" name="proof" aria-describedby="w26-proof-{{ section.id }}" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" required><b><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13.5V4M10 4L6.25 7.75M10 4L13.75 7.75M3.5 13.5V15C3.5 15.83 4.17 16.5 5 16.5H15C15.83 16.5 16.5 15.83 16.5 15V13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ s.upload | escape }}</span></b></span>
+      </label>
+      <div class="w-proofs" aria-live="polite"></div>
+      <p id="w26-proof-{{ section.id }}" class="w-field-error" data-proof-error role="alert" hidden></p>
+      <div class="w-consent-area">
+        <label class="w-check"><input type="checkbox" required name="consent" aria-describedby="w26-consent-{{ section.id }}"><span>{{ s.consent | escape | newline_to_br }}<em>{{ s.required | escape }}</em></span></label>
+        <span id="w26-consent-{{ section.id }}" class="w-field-error" role="alert" hidden>保証規約およびプライバシーポリシーに同意してください。</span>
+        <div class="w-links">
+          <a href="{{ s.terms_url | default: '/pages/warranty-policy' | escape }}" target="_blank" rel="noopener">{{ s.terms | escape }}</a>
+          <a href="{{ s.privacy_url | default: '/policies/privacy-policy' | escape }}" target="_blank" rel="noopener">{{ s.privacy | escape }}</a>
+        </div>
+        <label class="w-check"><input type="checkbox" name="newsletter"><span>{{ s.newsletter | escape | newline_to_br }}</span></label>
+        <p class="w-note">{{ s.note | escape | newline_to_br }}</p>
+        <button type="submit" class="w-btn w-dark" disabled>{{ s.submit | escape }}</button>
+        <p role="status"
+          data-order-invalid="{{ s.order_invalid | escape }}"
+          data-duplicate="{{ duplicate_message | escape }}"
+          data-order-status="{{ s.order_status | escape }}"
+          data-expired="{{ s.expired | escape }}"
+          data-sn-invalid="{{ s.sn_invalid | escape }}"
+          data-phone-invalid="{{ s.phone_invalid | escape }}"
+          data-limit="{{ s.limit | escape }}"
+          data-upload-error="{{ s.upload_error | escape }}"
+          data-busy="{{ s.busy | escape }}"
+          data-error="{{ s.error | escape }}" data-success="{{ s.success | escape }}" data-file="{{ s.invalid | escape }}"></p>
+      </div>
+    </form>
+    <dialog class="w-result">
+      <p>{{ s.success | escape }}</p>
+      <form method="dialog"><button type="submit" class="w-btn w-dark">{{ s.close | escape }}</button></form>
+    </dialog>
+  </div>
+</section>
+<script src="{{ 'warranty-phone-2026.js' | asset_url }}" defer></script>
+<script src="{{ 'warranty-flags-2026.js' | asset_url }}" defer></script>
+<script src="{{ 'warranty-form-2026.js' | asset_url }}" defer></script>
+{% stylesheet %}
+.w26-section.w26-form .w26 { background:var(--soft); padding-top:40px}
+.w26-section.w26-form form.w-card { padding:40px; font-size:15px; border-color:var(--line)}
+.w26-section.w26-form form > h3:first-of-type { margin-top:0; padding-top:0; border-top:0}
+.w26-section.w26-form h3 { margin:28px 0 16px; padding-top:28px; border-top:1px solid var(--line)}
+.w26-section.w26-form label { display:block; min-width:0}
+.w26-section.w26-form .w-field-label { display:block; font-size:16px; font-weight:500; color:#252525; line-height:1.5}
+.w26-section.w26-form .w-hint:not(.w-mobile) { display:inline-block; font-size:12px; font-weight:400; color:#78777d; margin-left:8px; line-height:1.5; vertical-align:middle}
+.w26-section.w26-form .w-grid { gap:16px 24px}
+.w26-section.w26-form input,.w26-section.w26-form select { accent-color:var(--red)}
+.w26-section.w26-form input[type=checkbox] { appearance:auto; width:18px; height:18px; margin:0; flex-shrink:0}
+.w26-section.w26-form .w-grid input,.w26-section.w26-form select { display:block; appearance:auto; width:100%; min-width:0; background:white; color:#252525; height:42px; margin-top:8px; border:1px solid var(--line); border-radius:4px; padding:6px 14px; font-size:15px}
+.w26-section.w26-form .w-grid input:disabled { background:#f4f4f6; color:#78777d; cursor:not-allowed}
+.w26-section.w26-form .w-serial-field { position:relative; min-width:0}
+.w26-section.w26-form .w-serial-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+.w26-section.w26-form .w-sn-help summary { color:#252525; font-size:14px; font-weight:500; text-decoration:underline; text-underline-offset:3px}
+.w26-section.w26-form .w-sn-help[open] { width:100%}
+.w26-section.w26-form .w-sn-pop { margin-top:8px; padding:12px 14px; background:var(--soft); border:1px solid var(--line); border-radius:4px; font-size:13px; color:#555559}
+.w26-section.w26-form .w-sn-pop picture { max-width:320px; margin-top:8px}
+.w26-section.w26-form .w-file { margin:16px 0 0}
+.w26-section.w26-form .w-upload-box { position:relative; display:flex; align-items:center; justify-content:center; min-height:72px; padding:16px; text-align:center; border:1px dashed var(--line); border-radius:4px; background:#f4f4f6; margin-top:8px; overflow-wrap:anywhere}
+.w26-section.w26-form .w-upload-box b { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:500; color:#252525}
+.w26-section.w26-form .w-upload-box:focus-within { outline:2px solid}
+.w26-section.w26-form .w-file input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer}
+.w26-section.w26-form .w-consent-area { margin-top:28px; padding-top:28px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:14px}
+.w26-section.w26-form .w-check { display:flex; align-items:flex-start; gap:12px; font-size:15px; color:#252525; line-height:1.5; cursor:pointer}
+.w26-section.w26-form .w-check input { margin-top:2px}
+.w26-section.w26-form .w-links { display:flex; flex-wrap:wrap; gap:20px; color:#d1195a; font-size:14px; font-weight:500; padding-left:30px}
+.w26-section.w26-form .w-links a { text-decoration:underline; text-underline-offset:3px}
+.w26-section.w26-form .w-note { margin:0; font-size:13px; color:#6e6e6e}
+.w26-section.w26-form .w-btn { width:360px; max-width:100%; min-height:56px; margin-top:4px}
+.w26-section.w26-form [role=status] { color:var(--red); margin:0}
+.w26-section.w26-form [role=status]:empty { display:none}
+.w26-section.w26-form .w-dropdown { min-width:0 }
+.w26-form .w-picker { position:relative; margin-top:8px }
+.w26-section.w26-form .w-picker button {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%;
+  padding:8px 14px; color:#252525; background:white; text-align:left; font-size:15px;
+  line-height:1.5; overflow-wrap:anywhere; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.w26-section.w26-form .w-picker .w-trigger {
+  min-height:42px; border:1px solid var(--line); border-radius:4px; transition:border-color .18s;
+}
+.w26-section.w26-form .w-picker .w-trigger.is-placeholder { color:#76767c }
+.w26-form :is(.w-trigger,[data-dial])::after {
+  content:""; flex:none; width:20px; height:20px; background:#252525;
+  -webkit-mask:var(--w-chevron) center/contain no-repeat;
+  mask:var(--w-chevron) center/contain no-repeat;
+  --w-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9L12 15L18 9'/%3E%3C/svg%3E");
+  transition:transform .18s;
+}
+.w26-form [data-dial]::after { width:16px; height:16px }
+.w26-form :is(.w-trigger,[data-dial])[aria-expanded="true"]::after { transform:rotate(180deg); background:var(--red) }
+.w26-section.w26-form .w-picker .w-trigger:is([aria-expanded="true"],[aria-invalid="true"]) { border-color:var(--red) }
+.w26-section.w26-form .w-choices {
+  position:absolute; z-index:10; inset:calc(100% + 6px) 0 auto; padding:4px;
+  max-height:min(272px,40vh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  background:white; border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 18px #0001;
+  scroll-margin-bottom:12px;
+}
+.w26-form .w-picker.opens-up .w-choices { top:auto; bottom:calc(100% + 6px) }
+.w26-section.w26-form .w-choices button { min-height:44px; padding:8px 10px; border-radius:4px }
+.w26-section.w26-form .w-choices button:is(:hover,:focus-visible) { background:var(--soft) }
+.w26-section.w26-form .w-choices button[aria-pressed="true"] { color:var(--red); background:var(--pink); font-weight:500 }
+.w26-section.w26-form .w-choices button:focus-visible { outline:2px solid #252525; outline-offset:-2px }
+.w26-form .w-choices button[aria-pressed="true"]::after {
+  content:""; flex:none; width:12px; height:7px; border:solid currentColor;
+  border-width:0 0 1.6px 1.6px; transform:translateY(-2px) rotate(-45deg); margin-right:4px;
+}
+.w26-section.w26-form .w-dropdown [hidden] { display:none }
+@media (max-width: 768px) {
+  .w26-section.w26-form .w26 { background:#f5f5f7; padding:28px 0 40px }
+  .w26-section.w26-form form.w-card { padding:20px 16px; font-size:14px; border:0 }
+  .w26-section.w26-form h3 { font-size:18px; margin:20px 0 16px; padding-top:20px }
+  .w26-section.w26-form .w-grid { gap:16px }
+  .w26-section.w26-form .w-field-label { font-size:14px }
+  .w26-section.w26-form .w-hint:not(.w-mobile) { font-size:11px; margin-left:4px }
+  .w26-section.w26-form .w-hint.w-mobile { font-size:11px; margin:6px 0 0; color:#78777d; line-height:16px }
+  .w26-section.w26-form .w-grid :is(input,select) { font-size:16px; height:48px; margin-top:6px }
+  .w26-section.w26-form .w-sn-help summary { font-size:12px }
+  .w26-section.w26-form .w-file { margin:16px 0 0 }
+  .w26-section.w26-form .w-upload-box { min-height:56px; padding:12px }
+  .w26-section.w26-form .w-upload-box b { font-size:13px; gap:8px }
+  .w26-section.w26-form .w-consent-area { margin-top:20px; padding-top:20px; gap:12px }
+  .w26-section.w26-form .w-check { gap:10px; font-size:13px; line-height:21px }
+  .w26-section.w26-form input[type=checkbox] { width:20px; height:20px }
+  .w26-section.w26-form .w-links { flex-direction:column; padding:0; gap:4px; font-size:13px }
+  .w26-section.w26-form .w-links a { padding:6px 0; text-decoration:none }
+  .w26-section.w26-form .w-links a:after { content:'  ›' }
+  .w26-section.w26-form .w-note { font-size:11px; line-height:18px }
+  .w26-section.w26-form .w-btn { width:100%; min-height:48px }
+}
+.w26-section.w26-form .w-result { margin:auto; width:min(420px,90vw); padding:28px; border:0; border-radius:6px; text-align:center }
+.w26-section.w26-form .w-result::backdrop { background:rgba(0,0,0,.4) }
+.w26-section.w26-form .w-result .w-btn { margin:18px auto 0; width:100% }
+.w26-section.w26-form .w-file[hidden] { display:none }
+.w26-section.w26-form .w-upload-box b { overflow-wrap:anywhere; min-width:0 }
+.w26-section.w26-form [role=status].is-success { color:var(--green) }
+.w26-section.w26-form .w-field-error { color:var(--red); font-size:13px; margin:6px 0 0 }
+.w26-section.w26-form .w-field-error:not([hidden]) { display:block }
+.w26-section.w26-form :is(input,select)[aria-invalid="true"] { border-color:var(--red) }
+.w26-section.w26-form .w-proofs:not(:empty) { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px }
+.w26-section.w26-form .w-proof { position:relative; width:96px; padding:6px; border:1px solid var(--line); border-radius:4px; text-align:center }
+.w26-section.w26-form .w-proof img { display:block; height:72px; object-fit:contain; line-height:72px; background:var(--soft) }
+.w26-section.w26-form .w-proof span { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-size:12px }
+.w26-section.w26-form .w-proof button { position:absolute; right:-5px; top:-5px; width:28px; height:28px; padding:0; border-radius:50%; background:#252525; color:white; font-size:20px; line-height:1; text-align:center; cursor:pointer }
+.w26-form .w-phone-field { min-width:0 }
+.w26-form .w-phone-row { position:relative; display:flex; margin-top:8px }
+.w26-section.w26-form .w-phone-row input { margin:0 }
+.w26-section.w26-form .w-phone-row input[type=tel] { flex:1; border-radius:0 4px 4px 0 }
+.w26-form .w-phone-row button { display:flex; align-items:center; gap:8px; padding:0 12px; font-size:14px; color:inherit; cursor:pointer; background:white }
+.w26-section.w26-form .w-dial-flag { flex:none; width:24px; height:16px; border-radius:2px; outline:1px solid #0002 }
+.w26-form [data-dial] { border:1px solid var(--line); border-right:0; border-radius:4px 0 0 4px; white-space:nowrap }
+
+.w26-form .w-countries { position:absolute; z-index:10; top:calc(100% + 6px); left:0; width:min(340px,100%); padding:10px; background:white; border:1px solid var(--line); border-radius:4px; box-shadow:0 6px 18px #0001 }
+.w26-form [data-country-list] { max-height:min(220px,35vh); overflow:auto; margin-top:6px }
+.w26-form [data-country-list] button { width:100%; min-height:40px; text-align:left }
+.w26-form [data-country-list] button:is(:hover,:focus-visible,[aria-pressed=true]) { background:var(--soft) }
+@media (max-width:768px) {
+  .w26-form .w-phone-row, .w26-form .w-picker { margin-top:6px }
+  .w26-section.w26-form .w-picker button { font-size:16px }
+  .w26-section.w26-form .w-picker .w-trigger { min-height:48px }
+  .w26-form .w-phone-row button { padding:0 8px; font-size:13px }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-登记表单-2026",
+  "class": "w26-section w26-form",
+  "settings": [
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "下拉提示",
+      "default": "選択してください"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "製品登録・延長保証お申し込みフォーム"
+    },
+    {
+      "type": "textarea",
+      "id": "desc",
+      "label": "说明",
+      "default": "お申し込みを受け付けた後、確認結果をメールまたはLINEでお知らせします。"
+    },
+    {
+      "type": "text",
+      "id": "customer",
+      "label": "个人信息",
+      "default": "お客様情報"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "label": "姓名",
+      "default": "お名前"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "邮箱",
+      "default": "メールアドレス"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "电话",
+      "default": "電話番号"
+    },
+    {
+      "type": "text",
+      "id": "date",
+      "label": "购买日",
+      "default": "ご購入日"
+    },
+    {
+      "type": "text",
+      "id": "date_hint",
+      "label": "购买日提示",
+      "default": "無料3年保証は、ご購入日から90日以内にご登録ください"
+    },
+    {
+      "type": "text",
+      "id": "product",
+      "label": "产品信息",
+      "default": "製品情報（本体のみ対象）"
+    },
+    {
+      "type": "text",
+      "id": "model",
+      "label": "产品型号",
+      "default": "ご購入製品"
+    },
+    {
+      "type": "textarea",
+      "id": "models",
+      "label": "产品选项（每行一个）",
+      "default": "Air 10 Max\nX Max\nAirPro S\nMe\nAir 10 / Pro\nX+ / X"
+    },
+    {
+      "type": "text",
+      "id": "channel",
+      "label": "渠道",
+      "default": "ご購入先（販売店・ECサイト）"
+    },
+    {
+      "type": "textarea",
+      "id": "channels",
+      "label": "渠道 代码|名称选项（每行一个）",
+      "default": "Shopify|Ulike公式サイト\nAmazon|アマゾン\nRakuten|楽天市場\nYahoo|ヤフー\nQoo10|Qoo10\nTiktok|Tiktok\nJDLFD|家電量販店"
+    },
+    {
+      "type": "text",
+      "id": "order",
+      "label": "订单",
+      "default": "注文番号"
+    },
+    {
+      "type": "text",
+      "id": "order_hint",
+      "label": "订单提示",
+      "default": "公式サイト・Amazonでの購入時のみ必須"
+    },
+    {
+      "type": "text",
+      "id": "help",
+      "label": "SN 提示",
+      "default": "SN番号の確認方法"
+    },
+    {
+      "type": "textarea",
+      "id": "help_text",
+      "label": "SN 说明",
+      "default": "※本体の側面、コードとの接続部分付近に印刷されている「SN:」で始まる番号です。"
+    },
+    {
+      "type": "image_picker",
+      "id": "sn_image",
+      "label": "SN 说明图（选填）"
+    },
+    {
+      "type": "text",
+      "id": "serial",
+      "label": "序列号",
+      "default": "本体シリアル番号（SN）"
+    },
+    {
+      "type": "text",
+      "id": "proof",
+      "label": "购买凭证",
+      "default": "購入証明書（レシート・領収書・注文履歴のスクリーンショット）"
+    },
+    {
+      "type": "text",
+      "id": "upload",
+      "label": "上传按钮",
+      "default": "ファイルを選択（JPG / JPEG / PNG）"
+    },
+    {
+      "type": "textarea",
+      "id": "consent",
+      "label": "同意声明",
+      "default": "保証の対象範囲を確認し、延長保証規約およびプライバシーポリシーに同意します。"
+    },
+    {
+      "type": "text",
+      "id": "required",
+      "label": "必选",
+      "default": "（必須）"
+    },
+    {
+      "type": "url",
+      "id": "terms_url",
+      "label": "条款链接"
+    },
+    {
+      "type": "text",
+      "id": "terms",
+      "label": "条款",
+      "default": "延長保証規約を確認する"
+    },
+    {
+      "type": "url",
+      "id": "privacy_url",
+      "label": "隐私链接"
+    },
+    {
+      "type": "text",
+      "id": "privacy",
+      "label": "隐私",
+      "default": "プライバシーポリシーを確認する"
+    },
+    {
+      "type": "textarea",
+      "id": "newsletter",
+      "label": "订阅声明",
+      "default": "キャンペーン・新製品・限定クーポンなどのメールマガジンの配信を希望する（任意）"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "备注",
+      "default": "※ ご入力いただいた個人情報は、保証サービスの提供および関連するご案内のためにのみ利用いたします。"
+    },
+    {
+      "type": "text",
+      "id": "submit",
+      "label": "提交",
+      "default": "同意して申し込む"
+    },
+    {
+      "type": "text",
+      "id": "error",
+      "label": "错误提示",
+      "default": "送信できませんでした。時間をおいて再度お試しください。"
+    },
+    {
+      "type": "text",
+      "id": "success",
+      "label": "成功提示",
+      "default": "お申し込みを受け付けました。"
+    },
+    {
+      "type": "text",
+      "id": "email_invalid",
+      "label": "邮箱格式提示",
+      "default": "正しい形式のメールアドレスを入力してください。"
+    },
+    {
+      "type": "text",
+      "id": "invalid",
+      "label": "文件提示",
+      "default": "JPG・JPEG・PNG形式のファイルを選択してください。"
+    },
+    {
+      "id": "order_invalid",
+      "type": "text",
+      "label": "订单无效",
+      "default": "有効な注文番号を入力してください。"
+    },
+    {
+      "id": "duplicate",
+      "type": "text",
+      "label": "重复申请",
+      "default": "この注文番号では、すでに延長保証の申請が行われています。重複して申請することはできません。"
+    },
+    {
+      "id": "order_status",
+      "type": "text",
+      "label": "订单状态",
+      "default": "この注文は現在、延長保証の対象外です。"
+    },
+    {
+      "id": "expired",
+      "type": "text",
+      "label": "逾期",
+      "default": "この注文の登録期限が過ぎています。"
+    },
+    {
+      "id": "sn_invalid",
+      "type": "text",
+      "label": "序列号错误",
+      "default": "正しいシリアル番号（半角英数字8〜30文字）を入力してください。"
+    },
+    {
+      "id": "phone_invalid",
+      "type": "text",
+      "label": "电话错误",
+      "default": "電話番号の形式が正しくありません。もう一度入力してください。"
+    },
+    {
+      "id": "limit",
+      "type": "text",
+      "label": "上传限制",
+      "default": "ファイルは1件につき10MBまで、最大5件です。"
+    },
+    {
+      "id": "upload_error",
+      "type": "text",
+      "label": "上传失败",
+      "default": "ファイルのアップロードに失敗しました。もう一度お試しください。"
+    },
+    {
+      "id": "busy",
+      "type": "text",
+      "label": "提交中",
+      "default": "送信中…"
+    },
+    {
+      "id": "close",
+      "type": "text",
+      "label": "关闭按钮",
+      "default": "閉じる"
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-登记表单-2026"
+    }
+  ]
+}
+{% endschema %}

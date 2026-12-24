@@ -1,0 +1,637 @@
+{% liquid
+  assign cfg = section.settings
+  assign signup_id = 'NewYearSignup-' | append: section.id
+  assign gifts = section.blocks | where: 'type', 'gift'
+  assign prizes = section.blocks | where: 'type', 'prize'
+%}
+{% # image-attributes supplies intrinsic width and height for all images below. %}
+{% # theme-check-disable ImgWidthAndHeight %}
+<section class="ny-benefits" id="Benefits-{{ section.id }}" style="background:{{ cfg.background }}; color:{{ cfg.text_color }}">
+  {% assign main_image = cfg.stars | default: cfg.stars_mobile %}
+  {% if main_image != blank %}
+    <picture class="ny-backdrop">
+      {% if cfg.stars_mobile != blank %}<source media="(max-width: 767px)" srcset="{{ cfg.stars_mobile | image_url: width: cfg.stars_mobile.width }}">{% endif %}
+      <img {% render 'image-attributes', image: main_image, sizes: '480,768,1100,1440,1920,2200,2880,3840', native: true %}>
+    </picture>
+  {% endif %}
+  <div class="ny-benefits__inner">
+    {% if cfg.heading != blank or cfg.heading_mobile != blank %}
+      <h2 class="to-top" style="transition-delay: 0.1s;"><span>{{ cfg.heading }}</span><span>{{ cfg.heading_mobile | default: cfg.heading }}</span></h2>
+    {% endif %}
+    {% for block in gifts %}
+      <div class="ny-gift to-top" style="transition-delay: 0.{{ forloop.index }}s;" {{ block.shopify_attributes }}>
+        {% assign main_image = cfg.card | default: cfg.card_mobile %}
+        {% if main_image != blank %}
+          <picture class="ny-backdrop">
+            {% if cfg.card_mobile != blank %}<source media="(max-width: 767px)" srcset="{{ cfg.card_mobile | image_url: width: cfg.card_mobile.width }}">{% endif %}
+            <img {% render 'image-attributes', image: main_image, sizes: '480,768,1100,1440,1920,2200,2880,3840', native: true %}>
+          </picture>
+        {% endif %}
+        <div class="ny-gift__layout">
+          {% assign gift = block.settings.image | default: block.settings.image_mobile %}
+          {% if gift != blank %}
+            <picture class="ny-gift__image">
+              {% if block.settings.image_mobile != blank %}
+                <source media="(max-width: 767px)" srcset="{{ block.settings.image_mobile | image_url: width: block.settings.image_mobile.width }}">
+              {% endif %}
+              <img {% render 'image-attributes', image: gift, native: true %}>
+            </picture>
+          {% endif %}
+          <div class="ny-gift__copy">
+            <span class="ny-number">0{{ forloop.index }}</span>
+            {{ block.settings.description }}
+            {% if block.settings.note != blank %}<small>{{ block.settings.note }}</small>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+    {% if prizes.size > 0 %}
+      <div class="ny-cashback">
+        <span class="ny-number to-top" style="transition-delay: 0.1s;">0{{ gifts.size | plus: 1 }}</span>
+        <div class="to-top" style="transition-delay: 0.15s;">{{ cfg.cashback_heading }}</div>
+        <div class="ny-cashback__prizes">
+          {% for block in prizes %}
+            <div class="ny-coupon to-top" style="transition-delay: 0.{{ forloop.index | plus: 1 }}s;" {{ block.shopify_attributes }}>
+              {% assign main_image = cfg.coupon | default: cfg.coupon_mobile %}
+              {% if main_image != blank %}
+                <picture class="ny-backdrop">
+                  {% if cfg.coupon_mobile != blank %}<source media="(max-width: 767px)" srcset="{{ cfg.coupon_mobile | image_url: width: cfg.coupon_mobile.width }}">{% endif %}
+                  <img {% render 'image-attributes', image: main_image, sizes: '480,768,1100,1440,1920,2200,2880,3840', native: true %}>
+                </picture>
+              {% endif %}
+              <div>{{ block.settings.label }}<strong>{{ block.settings.amount }}<small>円</small></strong></div>
+              <div>{{ cfg.prize_type }}<b>{{ block.settings.winners }}</b></div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+    <div class="ny-benefits__notes to-top" style="transition-delay: 0.1s;">{{ cfg.notes }}</div>
+    {% if cfg.signup_title != blank %}
+      <div class="ny-signup to-top" style="transition-delay: 0.1s;">
+        {% assign main_image = cfg.register | default: cfg.register_mobile %}
+        {% if main_image != blank %}
+          <picture class="ny-backdrop">
+            {% if cfg.register_mobile != blank %}<source media="(max-width: 767px)" srcset="{{ cfg.register_mobile | image_url: width: cfg.register_mobile.width }}">{% endif %}
+            <img {% render 'image-attributes', image: main_image, sizes: '480,768,1100,1440,1920,2200,2880,3840', native: true %}>
+          </picture>
+        {% endif %}
+        <div class="ny-signup__inner">
+          <h3>{{ cfg.signup_title }}</h3>
+          {{ cfg.signup_list }}
+          <form id="{{ signup_id }}" class="ny-signup__form" method="post" novalidate
+            data-empty="{{ cfg.email_empty | escape }}"
+            data-invalid="{{ cfg.email_invalid | escape }}"
+            data-consent="{{ cfg.consent_error | escape }}"
+            data-repeat="{{ cfg.email_repeat | escape }}"
+            data-failure="{{ cfg.signup_error | escape }}"
+            data-success="{{ cfg.signup_success | escape }}">
+            <div class="ny-signup__fields">
+              <input type="email" name="email" aria-describedby="{{ signup_id }}-message" autocomplete="email" aria-label="メールアドレス" placeholder="{{ cfg.placeholder | escape }}" required>
+              <button type="submit">{{ cfg.button }}</button>
+            </div>
+            {% if cfg.consent != blank %}
+              <label>
+                <input type="checkbox" name="consent" aria-describedby="{{ signup_id }}-message" value="yes" required>
+                <div>{{ cfg.consent }}</div>
+              </label>
+            {% endif %}
+            <div id="{{ signup_id }}-message" class="ny-signup__message" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% # theme-check-enable ImgWidthAndHeight %}
+<style>
+  #Benefits-{{ section.id }} {
+    --ny-fallback:{{ cfg.card_background }};
+    --ny-text:{{ cfg.card_color }};
+    --ny-heading:{{ cfg.heading_fill }};
+    --ny-size:{{ cfg.heading_size }}px;
+    --ny-size-m:{{ cfg.heading_size_mobile }}px;
+    --ny-gap:{{ cfg.gift_gap }}px;
+    --ny-gap-m:{{ cfg.gift_gap_m }}px;
+    --ny-top:{{ cfg.padding_top }}px;
+    --ny-bottom:{{ cfg.padding_bottom }}px;
+    --ny-top-m:{{ cfg.mobile_padding_top }}px;
+    --ny-bottom-m:{{ cfg.mobile_padding_bottom }}px;
+    --ny-winners:{{ cfg.winner_background }};
+    --ny-winners-text:{{ cfg.winner_color }};
+    --ny-btn:{{ cfg.button_background }};
+    --ny-btn-text:{{ cfg.button_color }};
+  }
+  .ny-benefits { position:relative; isolation:isolate; padding:min(10vw,var(--ny-top)) 20px min(16vw,var(--ny-bottom)); text-align:center; line-height:1.3; }
+  .ny-benefits__inner { max-width:1100px; margin:auto; }
+  .ny-benefits :is(h2,h3,p,ul,li,form) { margin:0; color:inherit; }
+  .ny-benefits picture, .ny-benefits img { display:block; }
+  .ny-benefits img { width:100%; height:auto; }
+  .ny-benefits > .ny-backdrop { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+  .ny-benefits > .ny-backdrop img, .ny-gift .ny-backdrop img, .ny-signup .ny-backdrop img { height:100%; object-fit:cover; }
+  .ny-gift, .ny-signup { display:grid; grid-template-columns:100%; align-items:center; }
+  .ny-gift > *, .ny-signup > * { grid-area:1/1; }
+  .ny-benefits__inner .ny-backdrop { z-index:-1; pointer-events:none; }
+  .ny-benefits h2 { margin-bottom:min(7vw,83px); font-family:'Noto Serif JP',var(--heading-font-family); font-size:var(--ny-size); line-height:1.3; font-weight:700; background:var(--ny-heading); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.1em; }
+  .ny-benefits h2 span:last-child { display:none; }
+  .ny-gift, .ny-signup, .ny-coupon { position:relative; isolation:isolate; color:var(--ny-text); }
+  .ny-gift__layout { display:grid; grid-template-columns:1fr 1fr; align-items:center; justify-items:center; padding:12px 0; }
+  .ny-gift + .ny-gift { margin-top:var(--ny-gap); }
+  .ny-gift__image { max-width:78%; }
+  .ny-gift__image img { max-height:min(283px,25vw); object-fit:contain; width:auto; margin:auto; }
+  .ny-gift__copy { width:64%; text-align:left; font-size:clamp(15px,1.8vw,20px); }
+  .ny-gift:nth-of-type(even) .ny-gift__image { order:1; }
+  .ny-gift:nth-of-type(even) .ny-gift__copy { padding-left:36px; width:77%; }
+  .ny-number { display:block; font-size:36px; letter-spacing:.1em; margin-bottom:16px; }
+  .ny-gift small { display:block; font-size:10px; margin-top:20px; }
+  .ny-cashback { margin-top:57px; font-size:20px; }
+  .ny-cashback .ny-number { margin-bottom:13px; letter-spacing:0; }
+  .ny-cashback__prizes { display:flex; gap:10.3%; margin-top:46px; }
+  .ny-coupon { flex:1; display:grid; grid-template-columns:53% 47%; align-items:center; container-type:inline-size; }
+  .ny-coupon picture { grid-area:1/1/2/3; }
+  .ny-coupon div { grid-area:1/1; font-size:5.3cqw; line-height:1; font-weight:500; }
+  .ny-coupon div:last-child { grid-area:1/2; font-size:4cqw; }
+  .ny-coupon strong { display:block; margin-top:2cqw; font-size:10cqw; font-weight:500; }
+  .ny-coupon small { font-size:6cqw; }
+  .ny-coupon b { display:block; font-weight:500; font-size:4.1cqw; background:var(--ny-winners); color:var(--ny-winners-text); width:25cqw; border-radius:2em; padding:.8cqw; margin:3cqw auto 0; }
+  .ny-benefits__notes { font-size:10px; font-weight:400; color:rgba(255,255,255,.5); text-align:left; max-width:518px; margin:98px 0 109px; }
+  .ny-gift:not(:has(.ny-backdrop)), .ny-signup:not(:has(.ny-backdrop)), .ny-coupon:not(:has(.ny-backdrop)) { background:var(--ny-fallback); padding-block:20px; }
+  .ny-gift__layout:not(:has(.ny-gift__image)) { grid-template-columns:1fr; }
+  .ny-signup { overflow:hidden; border-radius:10px; text-align:left; }
+  .ny-signup__inner { margin:12px 5% 12px 56%; min-width:0; }
+  .ny-signup h3 { font-size:clamp(16px,2.04vw,24px); font-weight:400; line-height:1.3; }
+  .ny-signup ul { display:flex; flex-wrap:wrap; gap:4px 14px; list-style:disc; padding:0; font-size:12px; margin:10px 0 24px; }
+  .ny-signup li { margin-left:1.3em; }
+  .ny-signup__fields { display:flex; padding:3px; max-width:350px; background:white; border:1px solid #969696; border-radius:2px; }
+  .ny-signup__fields input { flex:1; width:0; padding:0 10px; font-size:14px; border:0; background:white; color:var(--ny-text); }
+  .ny-signup button { background:var(--ny-btn); color:var(--ny-btn-text); padding:5px 16px; font-size:14px; border-radius:2px; }
+  .ny-signup label { display:flex; align-items:flex-start; gap:6px; font-size:10px; color:#555; margin-top:15px; }
+  .ny-signup label input { margin:0; flex:none; appearance:auto; }
+  .ny-signup label p { display:inline; }
+  .ny-signup button:disabled { opacity:.65; cursor:wait; }
+  .ny-signup__message:not(:empty) { margin-top:6px; font-size:12px; line-height:1.35; color:#a01428; }
+  .ny-signup__message.is-success { color:#15562f; }
+  .ny-signup a { text-decoration:underline; }
+  @media(max-width:767px) {
+    .ny-benefits { padding:var(--ny-top-m) 20px var(--ny-bottom-m); }
+    .ny-benefits__inner { max-width:440px; }
+    .ny-benefits h2 { margin:0 auto 40px; font-size:min(6.4vw,var(--ny-size-m)); font-weight:500; letter-spacing:0; }
+    .ny-benefits h2 span:first-child { display:none; }
+    .ny-benefits h2 span:last-child { display:inline; }
+    .ny-gift__layout { display:flex; flex-direction:column-reverse; padding:7% 8%; }
+    .ny-gift:first-of-type .ny-gift__layout { transform:translateY(-8px); }
+    .ny-gift + .ny-gift { margin-top:var(--ny-gap-m); }
+    .ny-gift .ny-gift__image, .ny-gift:nth-of-type(even) .ny-gift__image { order:0; margin-top:7%; max-width:95%; }
+    .ny-gift__image img { max-height:min(53.3vw,250px); }
+    .ny-gift .ny-gift__copy, .ny-gift:nth-of-type(even) .ny-gift__copy { width:100%; padding:0; text-align:center; font-size:14px; }
+    .ny-gift small { margin-top:5px; }
+
+    .ny-number { margin-bottom:12px; font-size:32px; }
+    .ny-cashback { margin-top:48px; font-size:14px; }
+    .ny-cashback > div:first-of-type { max-width:19em; margin:auto; }
+    .ny-cashback__prizes { flex-direction:column; gap:20px; margin-top:38px; }
+    .ny-coupon { flex:none; width:100%; }
+    .ny-benefits__notes { font-size:8px; line-height:1.3; max-width:none; margin:30px 0; }
+    .ny-signup { align-items:start; }
+    .ny-signup__inner { margin:9% 5% 0; }
+    .ny-signup h3 { font-size:min(4.83vw,21px); letter-spacing:-.025em; }
+    .ny-signup ul { font-size:14px; gap:4px; margin:12px 0 18px; }
+    .ny-signup li:nth-child(2) { order:-1; }
+    .ny-signup__fields input { font-size:12px; }
+    .ny-signup button { font-size:10px; padding:6px 16px; }
+  }
+  @media(max-width:360px) {
+    .ny-signup ul { font-size:12px; margin:8px 0; }
+    .ny-signup label { margin-top:7px; }
+    .ny-signup__inner { margin-top:6%; }
+    .ny-gift .ny-gift__copy, .ny-gift:nth-of-type(even) .ny-gift__copy { font-size:13px; }
+  }
+</style>
+
+{% javascript %}
+  // Use the same subscription API and tag as the JP signup popup.
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!form.matches('.ny-signup__form')) return;
+    event.preventDefault();
+    const { email, consent } = form.elements;
+    const button = form.querySelector('button[type="submit"]');
+    if (button.disabled) return;
+
+    const messages = form.dataset;
+    const status = form.querySelector('.ny-signup__message');
+    const feedback = (message, field) => {
+      status.textContent = message;
+      if (field) {
+        field.setAttribute('aria-invalid', 'true');
+        field.focus();
+      }
+    };
+    const apiError = (response) => {
+      const message = response?.message;
+      if (message === 'user_subscribe_email_repeat') return feedback(messages.repeat, email);
+      feedback(typeof message === 'string' && /[ぁ-んァ-ン]/.test(message) ? message : messages.failure);
+    };
+
+    status.classList.remove('is-success');
+    feedback('');
+    email.removeAttribute('aria-invalid');
+    consent?.removeAttribute('aria-invalid');
+    email.value = email.value.trim();
+    if (!email.value) return feedback(messages.empty, email);
+    const api = window.UlikeCommon;
+    if (!email.validity.valid || !(api?.validateEmail?.(email.value) ?? /@[^@\s]+\.[^@\s]+$/.test(email.value))) {
+      return feedback(messages.invalid, email);
+    }
+    if (consent && !consent.checked) return feedback(messages.consent, consent);
+
+    let timer;
+    const controls = Array.from(form.elements);
+    controls.forEach(control => control.disabled = true);
+    try {
+      const raw = await Promise.race([
+        api.sendUlikeApi('/user/userSubscribe', {
+          userEmail: email.value,
+          since: 'USER_SUBSCRIBE',
+          tags: ['pop_up_subscribe']
+        }),
+        new Promise((_, reject) => { timer = setTimeout(reject, 15000); })
+      ]);
+      const response = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (String(response?.code) !== '0') return apiError(response);
+      form.reset();
+      status.classList.add('is-success');
+      feedback(messages.success);
+      try {
+        localStorage.setItem('ulike-subscribed', 'true');
+      } catch {
+        // Storage may be blocked even after a successful subscription.
+      }
+    } catch (error) {
+      apiError(error?.xhr?.responseJSON);
+    } finally {
+      clearTimeout(timer);
+      controls.forEach(control => control.disabled = false);
+      form.querySelector('[aria-invalid="true"]')?.focus();
+    }
+  });
+
+  document.addEventListener('input', (event) => {
+    const form = event.target.form;
+    if (!form?.matches('.ny-signup__form')) return;
+    event.target.removeAttribute('aria-invalid');
+    form.querySelector('.ny-signup__message').textContent = '';
+  });
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "新年特典・新規登録",
+  "settings": [
+    {
+      "type": "header",
+      "content": "整体与背景"
+    },
+    {
+      "type": "color_background",
+      "id": "background",
+      "label": "背景色",
+      "default": "#320a03"
+    },
+    {
+      "type": "image_picker",
+      "id": "stars",
+      "label": "PC 星空背景"
+    },
+    {
+      "type": "image_picker",
+      "id": "stars_mobile",
+      "label": "M 星空背景"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color_background",
+      "id": "card_background",
+      "label": "无底图时卡片背景",
+      "default": "#fff4e0"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "卡片文字",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "活动标题"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题"
+    },
+    {
+      "type": "html",
+      "id": "heading_mobile",
+      "label": "M 标题（选填）"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_fill",
+      "label": "标题颜色",
+      "default": "#ffebcf"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "PC 标题字号",
+      "default": 45,
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "M 标题字号",
+      "default": 24,
+      "min": 14,
+      "max": 42,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "礼品卡片"
+    },
+    {
+      "type": "image_picker",
+      "id": "card",
+      "label": "PC 礼品底框"
+    },
+    {
+      "type": "image_picker",
+      "id": "card_mobile",
+      "label": "M 礼品底框"
+    },
+    {
+      "type": "range",
+      "id": "gift_gap",
+      "label": "PC 卡片间距",
+      "default": 65,
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gift_gap_m",
+      "label": "M 卡片间距",
+      "default": 20,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "返现区"
+    },
+    {
+      "type": "html",
+      "id": "cashback_heading",
+      "label": "返现标题"
+    },
+    {
+      "type": "html",
+      "id": "prize_type",
+      "label": "返现说明"
+    },
+    {
+      "type": "image_picker",
+      "id": "coupon",
+      "label": "PC 返现券底图"
+    },
+    {
+      "type": "image_picker",
+      "id": "coupon_mobile",
+      "label": "M 返现券底图"
+    },
+    {
+      "type": "color_background",
+      "id": "winner_background",
+      "label": "人数底色",
+      "default": "#6f1a0b"
+    },
+    {
+      "type": "color",
+      "id": "winner_color",
+      "label": "人数文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "html",
+      "id": "notes",
+      "label": "活动细则"
+    },
+    {
+      "type": "header",
+      "content": "订阅区"
+    },
+    {
+      "type": "image_picker",
+      "id": "register",
+      "label": "PC 注册背景"
+    },
+    {
+      "type": "image_picker",
+      "id": "register_mobile",
+      "label": "M 注册背景"
+    },
+    {
+      "type": "html",
+      "id": "signup_title",
+      "label": "注册标题"
+    },
+    {
+      "type": "html",
+      "id": "signup_list",
+      "label": "注册权益"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "邮箱提示"
+    },
+    {
+      "type": "html",
+      "id": "button",
+      "label": "注册按钮"
+    },
+    {
+      "type": "color_background",
+      "id": "button_background",
+      "label": "按钮背景",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "按钮文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "html",
+      "id": "consent",
+      "label": "同意条款"
+    },
+    {
+      "type": "header",
+      "content": "订阅反馈"
+    },
+    {
+      "type": "text",
+      "id": "email_empty",
+      "label": "邮箱为空",
+      "default": "メールアドレスを入力してください"
+    },
+    {
+      "type": "text",
+      "id": "email_invalid",
+      "label": "邮箱格式错误",
+      "default": "有効なメールアドレスを入力してください！"
+    },
+    {
+      "type": "text",
+      "id": "consent_error",
+      "label": "未同意条款",
+      "default": "プライバシーポリシーと利用規約に同意してください。"
+    },
+    {
+      "type": "text",
+      "id": "email_repeat",
+      "label": "重复订阅",
+      "default": "このメールアドレスは既に登録されています。別のメールアドレスをご利用ください。"
+    },
+    {
+      "type": "text",
+      "id": "signup_error",
+      "label": "请求失败或超时",
+      "default": "システム異常です。しばらくしてからもう一度お試しください。"
+    },
+    {
+      "type": "text",
+      "id": "signup_success",
+      "label": "订阅成功",
+      "default": "メルマガの登録が完了しました。ご登録ありがとうございます。"
+    },
+    {
+      "type": "header",
+      "content": "间距"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "PC 上间距",
+      "default": 100,
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "PC 下间距",
+      "default": 100,
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "M 上间距",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "M 下间距",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "gift",
+      "name": "礼品",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "PC 礼品图"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "M 礼品图"
+        },
+        {
+          "type": "html",
+          "id": "description",
+          "label": "描述"
+        },
+        {
+          "type": "html",
+          "id": "note",
+          "label": "备注"
+        }
+      ]
+    },
+    {
+      "type": "prize",
+      "name": "返现券",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "html",
+          "id": "label",
+          "label": "奖项"
+        },
+        {
+          "type": "html",
+          "id": "amount",
+          "label": "金额"
+        },
+        {
+          "type": "html",
+          "id": "winners",
+          "label": "人数"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "新年特典・新規登録"
+    }
+  ]
+}
+{% endschema %}

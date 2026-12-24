@@ -1,0 +1,253 @@
+{%- liquid
+  assign cfg = section.settings
+  assign background = cfg.image | default: cfg.image_mobile
+  assign logo = cfg.logo | default: cfg.logo_mobile
+-%}
+{% # image-attributes supplies intrinsic width and height for all images below. %}
+{% # theme-check-disable ImgWidthAndHeight %}
+<section class="ny-hero" style="--ny-hero-bg:{{ cfg.background }}; --ny-x:{{ cfg.left }}%; --ny-y:{{ cfg.top }}%; --ny-width:{{ cfg.width }}%; --ny-m-x:{{ cfg.left_mobile }}%; --ny-m-y:{{ cfg.top_mobile }}%; --ny-m-width:{{ cfg.width_mobile }}%;">
+  {% if background %}
+    <picture>
+      {% if cfg.image_mobile %}
+        <source media="(max-width:767px)" sizes="100vw" srcset="{% render 'image-attributes', image: cfg.image_mobile, sizes: '375,550,750,1100,1500', sizes_only: true %}">
+      {% endif %}
+      <img fetchpriority="high" loading="eager" sizes="100vw" {% render 'image-attributes', image: background, sizes: '768,1100,1440,1920,2560,3200,3840', alt: cfg.alt %}>
+    </picture>
+  {% endif %}
+  {% if logo %}
+    <picture class="ny-hero__logo to-top{% unless cfg.logo_mobile %} ny-hero__logo--desktop{% endunless %}{% unless cfg.logo %} ny-hero__logo--mobile{% endunless %}" style="transition-delay: 0.1s;">
+      {% if cfg.logo_mobile %}
+        <source media="(max-width:767px)" srcset="{{ cfg.logo_mobile | image_url: width: cfg.logo_mobile.width }}">
+      {% endif %}
+      <img loading="eager" sizes="(max-width:767px) {{ cfg.width_mobile }}vw, {{ cfg.width }}vw" {% render 'image-attributes', image: logo %}>
+    </picture>
+  {% endif %}
+  {% if cfg.sparkle_trail %}<kv-sparkles aria-hidden="true"></kv-sparkles>{% endif %}
+</section>
+{% # theme-check-enable ImgWidthAndHeight %}
+
+<style>
+  .ny-hero { position:relative; overflow:hidden; background:var(--ny-hero-bg); }
+  .ny-hero picture, .ny-hero img { display:block; width:100%; height:auto; }
+  .ny-hero .ny-hero__logo { position:absolute; top:var(--ny-y); left:var(--ny-x); width:var(--ny-width); }
+  .ny-hero .ny-hero__logo--mobile { display:none; }
+  .ny-hero kv-sparkles, .ny-hero canvas { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  @media(max-width:767px) {
+    .ny-hero .ny-hero__logo { display:block; left:var(--ny-m-x); top:var(--ny-m-y); width:var(--ny-m-width); }
+    .ny-hero .ny-hero__logo--desktop { display:none; }
+  }
+</style>
+{% javascript %}
+  if (!customElements.get('kv-sparkles')) {
+    customElements.define('kv-sparkles', class extends HTMLElement {
+      connectedCallback() {
+        const canvas = document.createElement('canvas');
+        this.replaceChildren(canvas);
+        const ctx = canvas.getContext('2d');
+        const hero = this.parentElement;
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        const stars = [];
+        let last, frame, width, height;
+
+        // Cache a soft glow and a four-point highlight for the entire trail.
+        const sprite = document.createElement('canvas');
+        sprite.width = sprite.height = 64;
+        const brush = sprite.getContext('2d');
+        const glow = brush.createRadialGradient(32,32,0,32,32,32);
+        glow.addColorStop(0,'#fff');
+        glow.addColorStop(.18,'rgba(255,246,219,.8)');
+        glow.addColorStop(1,'rgba(255,218,170,0)');
+        brush.fillStyle = glow;
+        brush.fillRect(0,0,64,64);
+        brush.fillStyle = '#fff';
+        brush.translate(32,32);
+        for (let i=0; i<4; i++) {
+          brush.beginPath();
+          brush.moveTo(-3,0);
+          brush.lineTo(0,-30);
+          brush.lineTo(3,0);
+          brush.fill();
+          brush.rotate(Math.PI/2);
+        }
+
+        function clear() {
+          cancelAnimationFrame(frame);
+          frame = last = null;
+          stars.length = 0;
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+        }
+        function draw(now) {
+          ctx.clearRect(0,0,width,height);
+          for (let i = stars.length - 1; i >= 0; i--) {
+            const star = stars[i];
+            const t = Math.max(0, (now - star.start) / star.life);
+            if (t >= 1) { stars.splice(i,1); continue; }
+            const size = star.size * (1 - t * .5);
+            ctx.globalAlpha = (1 - t) * (.76 + .24 * Math.cos(t * 14));
+            ctx.drawImage(sprite, star.x + star.dx * t - size/2, star.y + star.dy * t - size/2, size, size);
+          }
+          frame = stars.length ? requestAnimationFrame(draw) : null;
+        }
+        function move(event) {
+          if (event.pointerType !== 'mouse' || motion.matches) return;
+          const rect = hero.getBoundingClientRect();
+          if (rect.width !== width || rect.height !== height) {
+            width = rect.width;
+            height = rect.height;
+            const scale = Math.min(devicePixelRatio, 2);
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+            ctx.scale(scale,scale);
+          }
+          const x = event.clientX - rect.left, y = event.clientY - rect.top;
+          const from = last || {x,y};
+          const count = Math.min(36, 2 + Math.floor(Math.hypot(x-from.x,y-from.y)/2));
+          for (let i=1; i<=count; i++) {
+            stars.push({
+              x:from.x+(x-from.x)*i/count, y:from.y+(y-from.y)*i/count,
+              dx:(Math.random()-.5)*100, dy:(Math.random()-.45)*145,
+              size:3 + Math.random() ** 3 * 26, start:performance.now(), life:380+Math.random()*620
+            });
+          }
+          if (stars.length > 320) stars.splice(0, stars.length - 320);
+          last = {x,y};
+          if (!frame) frame = requestAnimationFrame(draw);
+        }
+        this.controller = new AbortController();
+        const options = {signal:this.controller.signal};
+        hero.addEventListener('pointermove', move, options);
+        hero.addEventListener('pointerleave', clear, options);
+        hero.addEventListener('pointercancel', clear, options);
+        window.addEventListener('blur', clear, options);
+        motion.addEventListener('change', clear, options);
+        this.clear = clear;
+      }
+      disconnectedCallback() {
+        this.controller.abort();
+        this.clear();
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "新年 KV",
+  "settings": [
+    {
+      "type": "header",
+      "content": "基础设置"
+    },
+    {
+      "type": "color_background",
+      "id": "background",
+      "label": "背景色",
+      "default": "#320a03"
+    },
+    {
+      "type": "text",
+      "id": "alt",
+      "label": "主视觉替代文字"
+    },
+    {
+      "type": "checkbox",
+      "id": "sparkle_trail",
+      "label": "鼠标移动星光",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "PC 图片与位置"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "背景图"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo 图片"
+    },
+    {
+      "type": "range",
+      "id": "left",
+      "label": "Logo 左侧位置",
+      "default": 19,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "top",
+      "label": "Logo 顶部位置",
+      "default": 23,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Logo 宽度",
+      "default": 19,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "M 图片与位置"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "背景图"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_mobile",
+      "label": "Logo 图片"
+    },
+    {
+      "type": "range",
+      "id": "left_mobile",
+      "label": "Logo 左侧位置",
+      "default": 19,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "top_mobile",
+      "label": "Logo 顶部位置",
+      "default": 13,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "width_mobile",
+      "label": "Logo 宽度",
+      "default": 60,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    }
+  ],
+  "presets": [
+    {
+      "name": "新年 KV"
+    }
+  ]
+}
+{% endschema %}

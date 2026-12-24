@@ -1,0 +1,38 @@
+{% liquid
+  assign info = block.settings
+  assign item = info.product
+  assign title = info.title | default: item.title
+  assign link = info.link | default: item.url
+  assign filename = info.slot | append: '.png'
+  if info.slot == 'air10'
+    assign filename = 'air10.jpg'
+  endif
+  assign picture = info.image | default: images[filename] | default: item.featured_image
+%}
+<div hidden tabindex="-1" class="iq-card iq-long iq-result" data-step="{{ info.slot }}" data-product="{{ item.id }}" {{ block.shopify_attributes }}>
+  <div class="iq-byline">
+    {% if portrait %}{{ portrait | image_url: width: 128 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+    {{ cfg.byline | escape }}
+  </div>
+  <h2>{{ title | escape }}</h2>
+  <h3>{{ info.reason | escape }}</h3>
+  <div class="iq-product">
+    {% render 'ipl-quiz-picture', desktop: picture, mobile: info.mobile %}
+    <div>
+      <h2>{{ title | escape }}</h2>
+      <h3>{{ info.feature | escape }}</h3>
+      {% if link != blank %}<a class="iq-btn" href="{{ link }}">{{ info.buy | escape }}</a>{% endif %}
+    </div>
+  </div>
+  <details open>
+    <summary>{{ title | escape }} おすすめ理由</summary>
+    <p>{{ info.details | escape | newline_to_br }}</p>
+  </details>
+  {% if info.offer != blank or info.coupon != blank %}
+    <div class="iq-offer"><b class="iq-mobile">スペシャルクーポン</b><span>{{ info.offer | escape }}</span>
+      {% if info.coupon != blank %}<br><span class="iq-desktop">スペシャル</span>クーポンコード：<strong>{{ info.coupon | escape }}</strong>{% endif %}
+    </div>
+  {% endif %}
+  {% if cfg.note != blank %}<div class="iq-note">{{ cfg.note | escape | newline_to_br }}</div>{% endif %}
+  {% render 'ipl-quiz-actions', cfg: cfg %}
+</div>

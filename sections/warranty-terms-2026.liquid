@@ -1,0 +1,256 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-terms">
+  <div class="w26-wrap">
+    <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading }}</h2>
+    <p class="to-top" style="transition-delay: .14s">{{ s.desc | escape }}</p>
+    <div class="w-requirements">
+      <div class="w-icons">
+        {% assign icon_index = 0 %}
+        {% for block in section.blocks %}
+          {% unless block.settings.mobile_only %}
+            {% assign short_lines = block.settings.short | newline_to_br | split: '<br />' %}
+            <div class="w-icon-item to-top" style="transition-delay: {{ icon_index | times: 80 }}ms" {{ block.shopify_attributes }}>
+              <div class="w-icon-bg">
+                {% if block.settings.icon != blank %}
+                  <picture>
+                    <img
+                      src="{{ block.settings.icon | image_url: width: 1000 }}"
+                      srcset="{% render 'image-attributes', image: block.settings.icon, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                      sizes="(max-width: 768px) 90vw, 360px"
+                      width="{{ block.settings.icon.width }}"
+                      height="{{ block.settings.icon.height }}"
+                      alt="{{ block.settings.icon.alt | escape }}"
+                      loading="lazy"
+                    >
+                  </picture>
+                {% endif %}
+              </div>
+              <b>{{ short_lines[0] | strip | escape }}</b>
+              {% if short_lines.size > 1 %}<span>{{ short_lines[1] | strip | escape }}</span>{% endif %}
+            </div>
+            {% assign icon_index = icon_index | plus: 1 %}
+          {% endunless %}
+        {% endfor %}
+      </div>
+      <details class="to-top" style="transition-delay: .16s" open>
+        <summary><span>{{ s.close | escape }} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>{{ s.open | escape }} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></b></summary>
+        <div class="w-card">
+          {% assign visible_total = 0 %}
+          {% for block in section.blocks %}
+            {% unless block.settings.mobile_only %}{% assign visible_total = visible_total | plus: 1 %}{% endunless %}
+          {% endfor %}
+          {% assign number = 0 %}
+          {% for block in section.blocks %}
+            {% unless block.settings.mobile_only %}
+              {% assign number = number | plus: 1 %}
+              <div class="w-row">
+                <div class="w-row-head"><em>{{ s.prefix | escape }} 0{{ number }}</em><b>{{ block.settings.title | default: block.settings.mobile | escape | replace: '90日以内に製品登録', '90日以内に<br class="w-mobile">製品登録' | replace: '正規販売店で新品', '正規販売店で<br class="w-mobile">新品' }}</b></div>
+                <div class="w-row-body">
+                  <p>{{ block.settings.detail | escape }}</p>
+                  {% if number == visible_total %}<a class="w-policy-link" href="#warranty-notice">{{ s.policy | escape }} <span>↓</span></a>{% endif %}
+                </div>
+              </div>
+            {% endunless %}
+          {% endfor %}
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-terms .w26 { background:var(--soft); text-align:center; padding-bottom:0}
+.w26-section.w26-terms .w-icons { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:22px; margin:29px 0 34px}
+.w26-section.w26-terms .w-icon-item { display:flex; flex-direction:column; align-items:center}
+.w26-section.w26-terms .w-icon-bg { background:white; border-radius:50%; width:84px; height:84px; padding:18px; margin:0 auto 14px; display:flex; align-items:center; justify-content:center}
+.w26-section.w26-terms .w-icon-item b { font-size:20px; font-weight:500; color:#242426; line-height:1.45}
+.w26-section.w26-terms .w-icon-item span { font-size:17px; font-weight:400; color:#66666d; line-height:1.45; margin-top:2px}
+.w26-section.w26-terms .w-requirements details { border-top:1px solid #e4e4e7}
+.w26-section.w26-terms .w-requirements summary { padding:17px 0; color:#66666d; font-size:16px}
+.w26-section.w26-terms .w-requirements summary span,.w26-section.w26-terms .w-requirements summary b { display:inline-flex; align-items:center; gap:10px; font-weight:500}
+.w26-section.w26-terms .w-requirements details[open] summary b,.w26-section.w26-terms .w-requirements details:not([open]) summary span { display:none}
+.w26-section.w26-terms .w-requirements .w-card { text-align:left; padding:0 28px; border-color:#e4e4e7}
+.w26-section.w26-terms .w-row { display:grid; grid-template-columns:minmax(300px,31.2%) 1fr; gap:28px; align-items:start; padding:17px 0; border-bottom:1px solid #e4e4e7; font-size:15px}
+.w26-section.w26-terms .w-row:last-child { border-bottom:0}
+.w26-section.w26-terms .w-row-head { display:flex; align-items:flex-start; gap:13px}
+.w26-section.w26-terms .w-row-head em { display:inline-block; background:#fbeaf1; color:var(--red); font-size:12px; font-weight:500; line-height:20px; padding:2px 9px; border-radius:4px; white-space:nowrap; flex-shrink:0}
+.w26-section.w26-terms .w-row-head b { font-size:16px; font-weight:500; color:#242426; line-height:1.55}
+.w26-section.w26-terms .w-row-body p { color:#66666d; font-size:15px; line-height:1.6}
+.w26-section.w26-terms .w-policy-link { display:inline-flex; align-items:center; gap:6px; margin-top:12px; color:var(--red); font-size:14px; font-weight:500; line-height:1.5}
+@media (max-width: 768px) {
+  .w26-section.w26-terms .w-icons { gap:2px; margin:20px 0 }
+  .w26-section.w26-terms .w-icon-bg { width:48px; height:48px; padding:12px; margin-bottom:6px }
+  .w26-section.w26-terms .w-icon-item :is(b,span) { font-size:min(2.9vw,11px); line-height:17px }
+  .w26-section.w26-terms .w-requirements summary { padding:15px 0; font-size:15px }
+  .w26-section.w26-terms .w-requirements .w-card { padding:0 16px; border:0 }
+  .w26-section.w26-terms .w-row { display:block; padding:16px 0 }
+  .w26-section.w26-terms .w-row-head { display:block }
+  .w26-section.w26-terms .w-row-head em { margin-bottom:8px; padding:2px 12px }
+  .w26-section.w26-terms .w-row-head b { display:block; font-size:14px; line-height:22px; margin-bottom:8px }
+  .w26-section.w26-terms .w-row-body p { font-size:13px; line-height:21px }
+  .w26-section.w26-terms .w-policy-link { display:flex; justify-content:center; min-height:40px }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-申请条件-2026",
+  "class": "w26-section w26-terms",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "APPLICATION REQUIREMENTS"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题",
+      "default": "延長保証のお申込み条件"
+    },
+    {
+      "type": "text",
+      "id": "desc",
+      "label": "说明",
+      "default": "以下の条件をすべて満たすお客様が対象となります"
+    },
+    {
+      "type": "text",
+      "id": "close",
+      "label": "展开状态",
+      "default": "お申込み条件の詳細を閉じる"
+    },
+    {
+      "type": "text",
+      "id": "open",
+      "label": "收起状态",
+      "default": "お申込み条件の詳細を見る"
+    },
+    {
+      "type": "text",
+      "id": "prefix",
+      "label": "条件前缀",
+      "default": "条件"
+    },
+    {
+      "type": "text",
+      "id": "policy",
+      "label": "条款链接",
+      "default": "ご注意事項・規約を見る"
+    },
+    {
+      "type": "text",
+      "id": "line",
+      "label": "LINE 标签",
+      "default": "｜LINE登録必須"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "rule",
+      "name": "申请条件",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "short",
+          "label": "简称"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "条件"
+        },
+        {
+          "type": "textarea",
+          "id": "detail",
+          "label": "说明"
+        },
+        {
+          "type": "text",
+          "id": "mobile",
+          "label": "条件为空时的备用文案"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "terms-icon1～5"
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile_only",
+          "label": "旧版手机专用（新版隐藏）"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-申请条件-2026",
+      "blocks": [
+        {
+          "type": "rule",
+          "settings": {
+            "short": "90日以内\n製品登録",
+            "title": "ご購入から90日以内に製品登録を完了していること",
+            "detail": "有効な購入証明と本体シリアル番号をご提出ください。",
+            "mobile": "ご購入から90日以内に製品登録を完了していること",
+            "mobile_only": false
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "short": "LINE登録\n友だち追加",
+            "title": "Ulike公式LINEアカウントを友だち追加し、保証ご利用時も継続していること",
+            "detail": "修理・交換のお申し込み時にLINEの友だち登録が確認できない場合、延長分（3年目）は適用されません。通常のメーカー保証2年間は、友だち登録の有無にかかわらず適用されます。",
+            "mobile": "Ulike LINE公式アカウントを友だち登録し、保証ご利用時まで継続していること",
+            "mobile_only": false
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "short": "正規販売店\nご購入",
+            "title": "公式ストア・正規販売店で新品を購入していること",
+            "detail": "Ulike公式ストアまたは正規販売店で新品として購入された製品が対象です。フリマ・オークション・中古品は対象外です。",
+            "mobile": "公式・認証販売店の新品購入であること",
+            "mobile_only": false
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "short": "購入者本人\nお申し込み",
+            "title": "お申し込み者がご購入者本人であること",
+            "detail": "Ulike公式ストアおよび公式認証販売店でご購入いただいた光美容器の本体が対象です。",
+            "mobile": "対象は「脱毛器本体」のみであること",
+            "mobile_only": true
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "short": "購入者本人\nお申し込み",
+            "title": "お申し込み者がご購入者本人であること",
+            "detail": "ご家庭用として利用される個人のお客様（初回購入者）に限ります。法人・業務用利用および第三者への譲渡品は対象外です。",
+            "mobile": "ご家庭用・ご購入者ご本人様であること",
+            "mobile_only": false
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "short": "規約への同意\n利用条件",
+            "title": "延長保証規約・個人情報の取扱いへの同意",
+            "detail": "お申込みにあたっては、当社所定の「Ulike 延長保証規約」および「プライバシーポリシー（個人情報の取扱い）」にご同意いただく必要があります。",
+            "mobile": "延長保証規約・個人情報の取扱いへの同意",
+            "mobile_only": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

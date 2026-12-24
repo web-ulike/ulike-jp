@@ -1,0 +1,11 @@
+{% assign main_image = desktop | default: mobile %}
+{% if main_image %}
+  <picture>
+    {% if mobile %}<source media="(max-width: 740px)" srcset="{{ mobile | image_url: width: 900 }}">{% endif %}
+    {% if eager %}
+      {{ main_image | image_url: width: 1920 | image_tag: widths: '750,1200,1600,1920', loading: 'eager', alt: '' }}
+    {% else %}
+      {{ main_image | image_url: width: 960 | image_tag: widths: '320,480,720,960', sizes: '(max-width: 740px) 80vw, 420px', loading: 'lazy' }}
+    {% endif %}
+  </picture>
+{% endif %}

@@ -1,0 +1,173 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-steps">
+  <div class="w26-wrap">
+    <h3 class="w-pc to-top">{{ s.heading | escape }}</h3>
+    <h3 class="w-mobile to-top">{{ s.heading_m | escape }}</h3>
+    <div class="w-steps-row">
+      {% for block in section.blocks %}
+        <article class="w-card to-top" style="transition-delay: {{ forloop.index0 | times: 120 | plus: 80 }}ms" {{ block.shopify_attributes }}>
+          <div class="w-step-copy">
+            <em>{{ block.settings.number | escape }}</em>
+            {% if block.settings.link != blank %}
+              <h4><a href="{{ block.settings.link | escape }}" target="_blank" rel="noopener">{{ block.settings.title | escape }}<svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M12.5 4.5H17.5V9.5M17.5 4.5L10 12M15.5 12.5V16.5C15.5 17.05 15.05 17.5 14.5 17.5H5.5C4.95 17.5 4.5 17.05 4.5 16.5V7.5C4.5 6.95 4.95 6.5 5.5 6.5H9.5" stroke="#e0004d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h4>
+            {% else %}
+              <h4>{{ block.settings.title | escape }}</h4>
+            {% endif %}
+            <p>{{ block.settings.copy | escape }}</p>
+          </div>
+          <div class="w-step-img">
+            {% if block.settings.photo != blank %}
+              <picture>
+                <img
+                  src="{{ block.settings.photo | image_url: width: 1000 }}"
+                  srcset="{% render 'image-attributes', image: block.settings.photo, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                  sizes="(max-width: 768px) 90vw, 360px"
+                  width="{{ block.settings.photo.width }}"
+                  height="{{ block.settings.photo.height }}"
+                  alt="{{ block.settings.photo.alt | escape }}"
+                  loading="lazy"
+                >
+              </picture>
+            {% endif %}
+          </div>
+        </article>
+        {% unless forloop.last %}
+          <div class="w-pc w-step-arrow to-top" style="transition-delay: {{ forloop.index0 | times: 120 | plus: 140 }}ms" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M9 5L16 12L9 19" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-steps .w26 { background:var(--soft); padding-bottom:0}
+.w26-section.w26-steps h3 { font-size:26px; margin-bottom:24px; border-left:4px solid var(--red); padding-left:14px; line-height:1.45}
+.w26-section.w26-steps .w-steps-row { display:grid; grid-template-columns:1fr 40px 1fr 40px 1fr; align-items:stretch}
+.w26-section.w26-steps .w-step-arrow { display:flex; align-items:center; justify-content:center}
+.w26-section.w26-steps .w-card { display:grid; grid-template-columns:1fr 37%; gap:16px; align-items:center; border:0; padding:26px 17px 16px 28px}
+.w26-section.w26-steps .w-step-copy { align-self:start}
+.w26-section.w26-steps em { display:inline-block; background:#fff3f7; border-radius:19px; padding:2px 14px; font-size:24px; font-weight:500; line-height:34px}
+.w26-section.w26-steps h4 { font-size:22px; color:#252525; margin:15px 0 7px; line-height:1.5}
+.w26-section.w26-steps h4 a { display:inline-flex; align-items:center; gap:8px}
+.w26-section.w26-steps h4 a:hover { color:var(--red)}
+.w26-section.w26-steps p { font-size:15px; color:#4d4d4d; line-height:1.55}
+.w26-section.w26-steps .w-step-img img { max-height:208px; width:100%; object-fit:contain}
+@media (min-width: 769px) and (max-width: 1280px) {
+  .w26-section.w26-steps .w-steps-row { grid-template-columns:1fr 24px 1fr 24px 1fr }
+  .w26-section.w26-steps .w-card { padding:18px 14px; grid-template-columns:1fr 34%; gap:10px }
+  .w26-section.w26-steps em { font-size:18px; line-height:28px; padding:2px 10px }
+  .w26-section.w26-steps h4 { font-size:17px }
+  .w26-section.w26-steps p { font-size:13px }
+}
+@media (min-width:1281px) and (max-width:1600px) {
+  .w26-section.w26-steps h4 { font-size:clamp(17px,1.32vw,21px) }
+  .w26-section.w26-steps h4 a { gap:4px }
+}
+@media (min-width:769px) {
+  .w26-section.w26-steps .w-step-img { overflow:hidden; margin:0 -8px }
+  .w26-section.w26-steps .w-step-img img { transform:scale(1.45) }
+  .w26-section.w26-steps .w-card:nth-of-type(2) img { transform:scale(1.32) }
+}
+@media (max-width: 768px) {
+  .w26-section.w26-steps .w26 { padding:36px 0 10px; background:#f5f5f7 }
+  .w26-section.w26-steps .w-steps-row { grid-template-columns:minmax(0,1fr); gap:12px }
+  .w26-section.w26-steps .w-card { padding:16px; grid-template-columns:minmax(0,1fr) min(35%,145px); gap:10px }
+  .w26-section.w26-steps h3 { font-size:min(4.8vw,18px); padding-left:10px; margin-bottom:16px; line-height:28px }
+  .w26-section.w26-steps em { padding:0 10px; font-size:16px; line-height:26px }
+  .w26-section.w26-steps h4 { font-size:17px; margin:10px 0 8px }
+  .w26-section.w26-steps h4 a { gap:4px }
+  .w26-section.w26-steps p { font-size:13px; line-height:21px; color:#6e6e6e }
+  .w26-section.w26-steps .w-card:not(:has(img)) { grid-template-columns:1fr }
+  .w26-section.w26-steps .w-step-img:not(:has(img)) { display:none }
+  .w26-section.w26-steps .w-step-img { display:flex; justify-content:center; align-items:center; overflow:hidden; height:134px; margin:0 -4px }
+  .w26-section.w26-steps .w-step-img picture { flex:none; width:min(170%,190px); max-width:none }
+  .w26-section.w26-steps .w-card:nth-of-type(2) picture { width:min(150%,166px) }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-登记流程-2026",
+  "class": "w26-section w26-steps",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "かんたん3ステップで延長保証を登録"
+    },
+    {
+      "type": "text",
+      "id": "heading_m",
+      "label": "手机标题",
+      "default": "かんたん3ステップで延長保証を登録"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "步骤",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "步骤编号"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "标题"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "标题外链（选填）"
+        },
+        {
+          "type": "textarea",
+          "id": "copy",
+          "label": "描述"
+        },
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "steps-one / two / three"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-登记流程-2026",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "number": "STEP 01",
+            "title": "LINEで友だち追加",
+            "link": "https://page.line.me/303wdqtk?oat_referrer=PROFILE&openQrModal=true",
+            "copy": "Ulike公式LINEアカウントを友だち追加し、トーク画面下部のメニュー「延長保証登録」から登録ページを開きます。"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "number": "STEP 02",
+            "title": "登録フォームに入力",
+            "copy": "お客様情報と、注文番号・シリアル番号（SN）・購入証明などの製品情報を入力します。"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "number": "STEP 03",
+            "title": "申し込み完了",
+            "copy": "事務局での確認後、保証延長の完了通知と各特典のご案内をメールまたはLINEにてお届けします。"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

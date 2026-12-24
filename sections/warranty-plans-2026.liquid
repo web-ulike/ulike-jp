@@ -1,0 +1,352 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-plans">
+  <div class="w26-wrap">
+    <div class="w-head to-top">
+      <div><small>{{ s.tag | escape }}</small><h2>{{ s.heading | replace: 'で、4年間', 'で、<br class="w-mobile">4年間' }}</h2></div>
+      <p>{{ s.desc | escape | newline_to_br }}</p>
+    </div>
+    <div class="w-chart to-top" style="transition-delay: .1s">
+      <div class="w-head">
+        <div><h3>{{ s.compare | escape }}</h3><p>{{ s.hint | escape }}</p></div>
+        <div class="w-legend"><span>{{ s.standard | escape }}</span><span>{{ s.free | escape }}</span><span>{{ s.paid | escape }}</span></div>
+      </div>
+      <div class="w-line"><b>{{ s.plan | escape }}</b><div>{% for year in (1..5) %}<span>{{ year }}{{ s.unit | escape }}</span>{% endfor %}</div></div>
+      <div class="w-line"><b>{{ s.manufacturer | escape }}<small>合計 2{{ s.duration | escape }}</small></b><div><span class="w-standard">{{ s.two | escape }}</span></div></div>
+      {% for block in section.blocks %}
+        {% assign b = block.settings %}
+        <a class="w-line{% if b.years == '4' %} featured-row{% endif %}" href="#warranty-form" data-warranty-plan="{{ b.years }}">
+          <b><span class="w-plan-title">{{ b.label | escape }}</span> <em>{{ b.badge | escape }}</em><small>合計 {{ b.years }}{{ s.duration | escape }}（{% unless b.years == '3' %}+{% endunless %}{{ b.price | escape }}）</small></b>
+          <div><span class="w-standard">{{ s.two | escape }}</span><span class="w-free">{{ s.gift | escape }}</span>
+            {% unless b.years == '3' %}<span class="w-paid" style="grid-column: 4 / span {{ b.years | minus: 3 }}">{{ b.extra | escape }}</span>{% endunless %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+    <div class="w-three">
+      {% for block in section.blocks %}
+        {% assign b = block.settings %}
+        {% assign year_prefix = b.years | append: '年間' %}
+        <article class="w-card{% if b.years == '4' %} featured{% endif %} to-top" style="transition-delay: {{ forloop.index0 | times: 100 | plus: 100 }}ms" {{ block.shopify_attributes }}>
+          <div class="w-card-top">
+            <b>{{ b.tag | escape }}</b>
+            {% if b.qualifier != blank %}<span class="w-qualifier">{{ b.qualifier | escape }}</span>{% endif %}
+          </div>
+          <h3>{% if b.years != '3' and b.title contains year_prefix %}<em>{{ year_prefix }}</em>{{ b.title | remove_first: year_prefix | escape }}{% else %}{{ b.title | escape }}{% endif %}</h3>
+          <p>{{ b.desc | escape }}</p>
+          <div class="w-price"><strong>{{ b.price | escape }}</strong><span>{{ b.tax | escape }}</span></div>
+          {% assign features = b.features | newline_to_br | split: '<br />' %}
+          <ul>{% for feature in features %}<li>{{ feature | strip | escape }}</li>{% endfor %}</ul>
+          <a class="w-btn" href="{{ b.button_url | default: '#warranty-form' | escape }}"{% if b.button_url == blank or b.button_url == '#warranty-form' %} data-warranty-plan="{{ b.years }}"{% endif %}>{{ b.button | escape }}</a>
+        </article>
+      {% endfor %}
+    </div>
+    <p class="w-note to-top" style="transition-delay: .2s">{{ s.note | escape | newline_to_br }}</p>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-plans h2 { font-weight:500}
+.w26-section.w26-plans .w-chart { background:var(--soft); padding:32px 48px 28px; margin:32px 0; border-radius:4px}
+.w26-section.w26-plans .w-chart .w-head { margin-bottom:20px}
+.w26-section.w26-plans .w-chart .w-head p { font-size:14px; margin-top:4px}
+.w26-section.w26-plans .w-legend { display:flex; gap:24px; font-size:13px; color:#6e6e6e}
+.w26-section.w26-plans .w-legend span { display:inline-flex; align-items:center}
+.w26-section.w26-plans .w-legend span:before { content:''; display:inline-block; width:15px; height:6px; background:#c5c5cc; margin-right:8px}
+.w26-section.w26-plans .w-legend span:nth-child(2):before { background:var(--red)}
+.w26-section.w26-plans .w-legend span:last-child:before { background:#252525}
+.w26-section.w26-plans .w-line { display:grid; grid-template-columns:27% 1fr; align-items:center; padding:12px 0; border-bottom:1px solid var(--line)}
+.w26-section.w26-plans .w-line.featured-row { background:var(--pink); margin:0 -12px; padding:12px}
+.w26-section.w26-plans .w-line>div { display:grid; grid-template-columns:repeat(5,1fr); text-align:center; font-size:13px; line-height:28px; background:#ebebef; border-radius:3px; overflow:hidden}
+.w26-section.w26-plans .w-line:nth-child(2)>div { background:transparent; color:#6e6e6e; font-size:14px}
+.w26-section.w26-plans .w-line b { font-weight:400; color:#252525}
+.w26-section.w26-plans .w-line:nth-child(2) b,.w26-section.w26-plans .w-line:nth-child(3) b { font-weight:500}
+.w26-section.w26-plans .w-line small { margin:2px 0 0; font-size:13px; letter-spacing:normal; color:#6e6e6e }
+.w26-section.w26-plans .w-line:hover .w-standard { background:#b6b6c1 }
+.w26-section.w26-plans .w-standard { grid-column:span 2; background:#c5c5cc; color:#252525; font-weight:500}
+.w26-section.w26-plans .w-free { background:var(--red); color:white; font-weight:500}
+.w26-section.w26-plans .w-paid { background:linear-gradient(90deg,#252525,var(--red)); color:white; font-weight:500}
+.w26-section.w26-plans .w-line em { display:inline-block; background:#f4f4f6; color:#252525; padding:4px 10px; border-radius:2px; font-size:13px; font-weight:500; line-height:1.4; margin-left:6px; vertical-align:middle}
+.w26-section.w26-plans .w-line.featured-row em { background:var(--red); color:white}
+.w26-section.w26-plans .w-card { display:flex; flex-direction:column; gap:16px; padding:26px; border-color:var(--line)}
+.w26-section.w26-plans .w-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px}
+.w26-section.w26-plans .w-card-top b { background:#f4f4f6; color:#252525; padding:4px 10px; border-radius:2px; width:fit-content; font-size:13px; font-weight:500; line-height:1.5}
+.w26-section.w26-plans .w-qualifier { font-size:13px; color:#6e6e6e; white-space:nowrap}
+.w26-section.w26-plans .featured { border-color:var(--red)}
+.w26-section.w26-plans .featured .w-card-top b { background:var(--red); color:white}
+.w26-section.w26-plans .featured .w-btn,.w26-section.w26-plans .w-btn:hover { color:white; background:#252525; border-color:#252525}
+.w26-section.w26-plans .w-price { display:flex; align-items:baseline; gap:8px; color:#6e6e6e; font-size:14px}
+.w26-section.w26-plans strong { font-size:44px; font-weight:300; line-height:1.3; color:#252525}
+.w26-section.w26-plans ul { margin:0; padding:16px 0 0; list-style:none; border-top:1px solid var(--line); font-size:14px; color:#252525}
+.w26-section.w26-plans li { display:flex; align-items:flex-start; gap:8px; margin-bottom:9px; line-height:1.5}
+.w26-section.w26-plans li:last-child { margin-bottom:0}
+.w26-section.w26-plans li:before { content:'✓'; color:#252525; flex-shrink:0}
+.w26-section.w26-plans .w-btn { margin-top:auto; border-radius:3px}
+.w26-section.w26-plans .w-three { gap:24px}
+@media (max-width: 768px) {
+  .w26-section.w26-plans .w-head h2 { font-size:min(6vw,23px); margin-bottom:12px }
+  .w26-section.w26-plans .w-chart { background:#f5f5f7; padding:16px; margin:20px 0 }
+  .w26-section.w26-plans .w-chart .w-head { margin-bottom:0 }
+  .w26-section.w26-plans .w-chart .w-head p { font-size:13px; margin:12px 0 }
+  .w26-section.w26-plans .w-legend { display:grid; gap:6px; font-size:12px }
+  .w26-section.w26-plans .w-line { display:block; padding:13px 0; font-size:13px; border-color:#e4e4e7 }
+  .w26-section.w26-plans .w-line.featured-row { background:none; margin:0; padding:12px 0 }
+  .w26-section.w26-plans .w-line:last-child { border:0; padding-bottom:0 }
+  .w26-section.w26-plans .w-line>div { font-size:clamp(9px,2.9vw,11px); line-height:26px; margin-top:10px }
+  .w26-section.w26-plans .w-line:nth-child(2)>div { margin:0; font-size:12px }
+  .w26-section.w26-plans .w-line:nth-child(2) b { display:none }
+  .w26-section.w26-plans .w-line b { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font-weight:500 }
+  .w26-section.w26-plans .w-line em { display:none }
+  .w26-section.w26-plans .w-line small { font-size:11px; margin:0 0 0 auto; font-weight:400 }
+  .w26-section.w26-plans .w-paid { background:#252525 }
+  .w26-section.w26-plans .w-three { gap:16px }
+  .w26-section.w26-plans .w-card { padding:16px; gap:12px }
+  .w26-section.w26-plans .w-card-top { flex-wrap:wrap }
+  .w26-section.w26-plans .w-card-top b { font-size:12px; padding:5px 12px }
+  .w26-section.w26-plans .w-qualifier { font-size:11px; white-space:normal }
+  .w26-section.w26-plans .w-card h3 { font-size:22px }
+  .w26-section.w26-plans .w-card p { margin-top:-6px }
+  .w26-section.w26-plans strong { font-size:36px }
+  .w26-section.w26-plans .w-price { font-size:12px }
+  .w26-section.w26-plans ul { font-size:13px; padding-top:12px }
+  .w26-section.w26-plans li:before { color:var(--red) }
+  .w26-section.w26-plans .w-note { font-size:11px; line-height:18px; margin-top:20px }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-保障套餐-2026",
+  "class": "w26-section w26-plans",
+  "settings": [
+    {
+      "type": "text",
+      "id": "duration", "label": "保障期限单位", "default": "年間"
+    },
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "WARRANTY PLANS & DURATION"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题",
+      "default": "製品登録で<em>3年間無料保証</em>。<br>追加<em>3,000円</em>で、4年間ずっと安心。"
+    },
+    {
+      "type": "textarea",
+      "id": "desc",
+      "label": "说明",
+      "default": "製品登録をしていただいたお客様に、3年間の無料保証をご提供します。さらに長くお使いいただきたい方には、有償の延長保証プランもご用意しております。"
+    },
+    {
+      "type": "text",
+      "id": "compare",
+      "label": "对比标题",
+      "default": "保証期間の比較"
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "提示",
+      "default": "プランを選択すると、下のお申し込みフォームに反映されます。"
+    },
+    {
+      "type": "text",
+      "id": "standard",
+      "label": "标准",
+      "default": "通常保証"
+    },
+    {
+      "type": "text",
+      "id": "free",
+      "label": "免费",
+      "default": "登録特典（+1年無料）"
+    },
+    {
+      "type": "text",
+      "id": "paid",
+      "label": "付费",
+      "default": "有償延長（+1〜2年）"
+    },
+    {
+      "type": "text",
+      "id": "plan",
+      "label": "表头",
+      "default": "保証プラン"
+    },
+    {
+      "type": "text",
+      "id": "unit",
+      "label": "年份单位",
+      "default": "年目"
+    },
+    {
+      "type": "text",
+      "id": "manufacturer",
+      "label": "基础保障",
+      "default": "メーカー保証（2年間）"
+    },
+    {
+      "type": "text",
+      "id": "two",
+      "label": "标准期限",
+      "default": "2年"
+    },
+    {
+      "type": "text",
+      "id": "gift",
+      "label": "免费期限",
+      "default": "+1年無料"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "备注",
+      "default": "※ 有償延長保証サービスをご購入いただいた場合も、保証適用には製品登録が必要です。\n※ クーポン・割引は適用対象外となります。"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "plan",
+      "name": "套餐",
+      "settings": [
+        {
+          "type": "select",
+          "id": "years",
+          "label": "总年数",
+          "options": [
+            {
+              "value": "3",
+              "label": "3年"
+            },
+            {
+              "value": "4",
+              "label": "4年"
+            },
+            {
+              "value": "5",
+              "label": "5年"
+            }
+          ],
+          "default": "3"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "表格标题"
+        },
+        {
+          "type": "text",
+          "id": "qualifier",
+          "label": "卡片右侧说明"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "标签"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "套餐名"
+        },
+        {
+          "type": "text",
+          "id": "desc",
+          "label": "介绍"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "价格"
+        },
+        {
+          "type": "text",
+          "id": "tax",
+          "label": "价格备注"
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "权益（每行一条）"
+        },
+        {"type": "url", "id": "button_url", "label": "选择按钮链接（默认选中方案并跳至表单）"},
+        {
+          "type": "text",
+          "id": "button",
+          "label": "选择按钮"
+        },
+        {
+          "type": "text",
+          "id": "extra",
+          "label": "付费条文案"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "表格标签"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-保障套餐-2026",
+      "blocks": [
+        {
+          "type": "plan",
+          "settings": {
+            "years": "3",
+            "label": "3年保証プラン",
+            "tag": "製品登録で全員無料",
+            "title": "3年間 無料保証",
+            "desc": "標準2年保証 ＋ 登録特典1年",
+            "price": "¥0",
+            "tax": "（完全無料）",
+            "features": "ご購入日から合計3年間保証\n通常使用の不具合を無料点検・交換\n対象：光美容器本体のみ",
+            "button": "無料プランを選択",
+            "extra": "",
+            "badge": "無料"
+          }
+        },
+        {
+          "type": "plan",
+          "settings": {
+            "years": "4",
+            "label": "4年保証プラン",
+            "tag": "おすすめプラン",
+            "qualifier": "3年間無料保証＋1年間延長",
+            "title": "4年間 延長保証プラン",
+            "desc": "たった3,000円で計4年間ずっと安心",
+            "price": "¥3,000",
+            "tax": "（税込） 1日約8円",
+            "features": "合計4年間の長期メーカー保証\n修理・交換＆返送送料すべて無料\n対象：光美容器本体のみ（付属品除く）",
+            "button": "4年プラン（¥3,000）を選ぶ",
+            "extra": "+1年有償",
+            "badge": "おすすめプラン"
+          }
+        },
+        {
+          "type": "plan",
+          "settings": {
+            "years": "5",
+            "label": "5年保証プラン",
+            "tag": "ご家族シェアにも",
+            "title": "5年間 延長保証プラン",
+            "desc": "無料3年保証 ＋ さらに2年延長",
+            "price": "¥5,480",
+            "tax": "（税込）",
+            "features": "合計5年間の最長安心サポート\n修理・交換＆返送送料すべて無料\n対象：光美容器本体のみ（付属品除く）",
+            "button": "5年プラン（¥5,480）を選ぶ",
+            "extra": "+2年有償（計5年）",
+            "badge": "最長5年間"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

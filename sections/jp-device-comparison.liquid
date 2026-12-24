@@ -61,7 +61,7 @@
           {% for field in fields %}
             {% assign label = 'label_' | append: field %}
             {%- liquid
-              assign category = blank
+              assign category = ''
               case field
                 when 'slogan'
                   assign category = '効果'
@@ -79,9 +79,15 @@
                   assign category = 'コスパ'
               endcase
             -%}
+            {% if category != blank %}
+              {% unless forloop.first %}</div>{% endunless %}
+              <div class="jdc__group">
+            {% endif %}
             <div class="jdc__row jdc__metric" data-field="{{ field }}">
               {% if category != blank %}
-                <h2 class="jdc__category">{{ category }}</h2>
+                <div class="jdc__category-column">
+                  <h2 class="jdc__category">{{ category }}</h2>
+                </div>
               {% else %}
                 <div class="jdc__category jdc__category--empty"></div>
               {% endif %}
@@ -123,6 +129,7 @@
               {% endfor %}
             </div>
           {% endfor %}
+          </div>
         </div>
       </div>
       {% if section.blocks.size > 2 %}
@@ -181,6 +188,9 @@
       mobile.addEventListener('change', updateTrack, options);
       table.addEventListener('scroll', updateTrack, options);
       const sizes = new ResizeObserver(() => {
+        if (!mobile.matches) {
+          table.style.setProperty('--jdc-header-height', header.getBoundingClientRect().height + 'px');
+        }
         scheduleHeader();
         updateTrack();
       });
@@ -258,19 +268,23 @@
   }
   .jdc__table {
     container-type: inline-size;
-  }
-  .jdc__sticky {
     --jdc-sticky-top: calc(
       var(--header-height, 0px) * var(--enable-sticky-header, 0) + var(--announcement-bar-height, 0px) *
         var(--enable-sticky-announcement-bar, 0)
     );
+  }
+  .jdc__sticky {
     position: sticky;
     top: var(--jdc-sticky-top);
     z-index: 2;
     background: #fff;
   }
-  body:has(.header-2026--scroll-hidden) .jdc__sticky {
+  body:has(.header-2026--scroll-hidden) .jdc__table {
     --jdc-sticky-top: calc(var(--announcement-bar-height, 0px) * var(--enable-sticky-announcement-bar, 0));
+  }
+  .jdc__group,
+  .jdc__category-column {
+    display: contents;
   }
   .jdc__row {
     display: grid;
@@ -337,7 +351,7 @@
   .jdc__value {
     border-top: 1px solid #ebebeb;
   }
-  .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+  .jdc__group:last-child .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
     border-bottom: 1px solid #ebebeb;
   }
   .jdc__value {
@@ -395,6 +409,24 @@
     display: none;
   }
   @media (min-width: 750px) {
+    .jdc__group {
+      display: block;
+      position: relative;
+    }
+    /* The first column spans the group so the next heading pushes this one out. */
+    .jdc__category-column {
+      display: block;
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: max(66px, 11.2%);
+    }
+    .jdc__category:not(.jdc__category--empty) {
+      position: sticky;
+      top: calc(var(--jdc-sticky-top) + var(--jdc-header-height, 0px));
+    }
+    .jdc__label {
+      grid-column: 2;
+    }
     .jdc__metric:is([data-field="ushr"], [data-field="sensor"], [data-field="ice"], [data-field="app"]) .jdc__value {
       min-height: clamp(58px, 5.21vw, 100px);
     }
@@ -510,7 +542,7 @@
       font-size: clamp(11px, 3.47vw, 13px);
       line-height: 1.35;
     }
-    .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
+    .jdc__group:last-child .jdc__metric:last-child :is(.jdc__label, .jdc__value) {
       border-bottom: 0;
     }
     .jdc__copy {

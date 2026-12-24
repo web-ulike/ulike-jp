@@ -1,0 +1,18 @@
+<div hidden tabindex="-1" class="iq-card iq-email" data-step="email">
+  {% if illustration %}{{ illustration | image_url: width: 320 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+  <h2>{{ cfg.email_title | escape }}</h2>
+  <form novalidate>
+    <input type="email" autocomplete="email" maxlength="254" required placeholder="{{ cfg.placeholder | escape }}" aria-label="{{ cfg.placeholder | escape }}">
+    <div role="alert" class="iq-error"></div>
+    <label><input type="checkbox" required data-consent><span>{{ cfg.consent | escape | newline_to_br }}</span></label>
+    <div class="iq-policies">
+      <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}" target="_blank" rel="noopener">利用規約</a>
+      <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}" target="_blank" rel="noopener">プライバシーポリシー</a>
+    </div>
+    <label><input type="checkbox" data-subscribe>{{ cfg.subscribe | escape }}</label>
+    <div class="iq-actions">
+      <button type="button" class="iq-btn iq-outline" data-action="back">{{ cfg.back | escape }}</button>
+      <button type="submit" class="iq-btn">{{ cfg.submit | escape }}</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,242 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-hero">
+  <div class="w26-wrap">
+    <div class="w-bg">
+      {% assign hero_image = s.photo | default: s.photo_m %}
+      {% if hero_image != blank %}
+        <picture>
+          {% if s.photo_m != blank %}
+            <source
+              media="(max-width: 768px)"
+              srcset="{% render 'image-attributes', image: s.photo_m, sizes: '375,480,640,750', sizes_only: true %}"
+              sizes="100vw"
+              width="{{ s.photo_m.width }}"
+              height="{{ s.photo_m.height }}"
+            >
+          {% endif %}
+          <img
+            src="{{ hero_image | image_url: width: 2400 }}"
+            srcset="{% render 'image-attributes', image: hero_image, sizes: '750,1280,1600,1920,2400', sizes_only: true %}"
+            sizes="100vw"
+            width="{{ hero_image.width }}"
+            height="{{ hero_image.height }}"
+            alt="{{ hero_image.alt | escape }}"
+            fetchpriority="high"
+            loading="eager"
+          >
+        </picture>
+      {% endif %}
+    </div>
+    <div class="w-intro">
+      <div class="w-badges to-top">
+        {% assign badge_keys = 'award,two,ninety' | split: ',' %}
+        {% for key in badge_keys %}
+          {% assign badge = s[key] %}
+          {% if badge != blank %}
+            <picture>
+              <img
+                src="{{ badge | image_url: width: 1000 }}"
+                srcset="{% render 'image-attributes', image: badge, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                sizes="(max-width: 768px) 90vw, 360px"
+                width="{{ badge.width }}"
+                height="{{ badge.height }}"
+                alt="{{ badge.alt | escape }}"
+                loading="lazy"
+              >
+            </picture>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="w-pc">
+        <h3 class="to-top" style="transition-delay: .08s">{{ s.kicker | escape }}</h3>
+        <h1 class="to-top" style="transition-delay: .14s">{{ s.title }}</h1>
+        <p class="to-top" style="transition-delay: .2s">{{ s.desc | escape | newline_to_br }}</p>
+        <div class="w-actions to-top" style="transition-delay: .26s"><a class="w-btn w-dark" href="{{ s.cta_url | default: '#warranty-form' | escape }}"{% if s.cta_url == blank or s.cta_url == '#warranty-form' %} data-warranty-plan="3"{% endif %}>{{ s.cta | escape }}</a><a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }} <span>↓</span></a></div>
+        <div class="w-tags to-top" style="transition-delay: .32s"><span>{{ s.tag1 | escape }}</span><span>{{ s.tag2 | escape }}</span></div>
+        <p class="w-note to-top" style="transition-delay: .38s">{{ s.note | escape | newline_to_br }}</p>
+      </div>
+      <div class="w-mobile">
+        <h3 class="to-top">{{ s.kicker | escape }}</h3>
+        <h1 class="to-top" style="transition-delay: .08s">{{ s.title_m }}</h1>
+        <p class="to-top" style="transition-delay: .14s">{{ s.desc_m | escape | newline_to_br }}</p>
+        <div class="w-actions to-top" style="transition-delay: .2s">
+          <a class="w-btn w-dark" href="{{ s.cta_url | default: '#warranty-form' | escape }}"{% if s.cta_url == blank or s.cta_url == '#warranty-form' %} data-warranty-plan="3"{% endif %}>{{ s.cta_m | escape }}</a>
+          <a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }} <span>↓</span></a>
+        </div>
+        <div class="w-tags"><span>{{ s.tag1 | escape }}</span><span>{{ s.tag2 | escape }}</span></div>
+        <p class="w-note to-top" style="transition-delay: .26s">{{ s.note_m | escape | newline_to_br }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-hero .w26 { position:relative; background:#f6f5f2; padding:0}
+.w26-section.w26-hero .w26-wrap { width:79.17%; min-height:37vw; display:flex; align-items:center}
+.w26-section.w26-hero .w-bg { position:absolute; inset:0}
+.w26-section.w26-hero .w-bg picture,.w26-section.w26-hero .w-bg img { height:100%; object-fit:cover; object-position:68% center}
+.w26-section.w26-hero .w-intro { position:relative; width:48%; padding:3.5vw 0}
+.w26-section.w26-hero .w-badges picture { width:7.92vw; margin-bottom:1.1vw}
+.w26-section.w26-hero .w-badges picture+picture { display:none}
+.w26-section.w26-hero h1 { font-size:clamp(25px,2.4vw,46px); margin:.65vw 0 1vw}
+.w26-section.w26-hero .w-intro h3 { font-size:clamp(18px,1.35vw,26px)}
+.w26-section.w26-hero p { font-size:clamp(13px,.94vw,18px)}
+.w26-section.w26-hero .w-actions,.w26-section.w26-hero .w-tags { display:flex; gap:16px; margin-top:1.35vw}
+.w26-section.w26-hero .w-tags { gap:12px; margin-top:1.05vw}
+.w26-section.w26-hero .w-actions .w-btn { font-size:clamp(12px,.84vw,16px); min-height:clamp(46px,3vw,58px); padding:.7vw 1.75vw}
+.w26-section.w26-hero .w-actions .w-dark { background:#141416; border-color:#141416}
+.w26-section.w26-hero .w-actions a+a { background:white; border-color:#141416; color:#141416; gap:10px}
+.w26-section.w26-hero .w-tags span { background:#f9f7f4; border:1px solid #e4dac9; color:#745d3b; padding:5px 12px; border-radius:4px; font-size:13px; font-weight:500; line-height:1.6}
+.w26-section.w26-hero .w-intro .w-note { font-size:12px; color:#555559; line-height:1.6; margin-top:1.15vw}
+@media (min-width: 769px) and (max-width: 1199px) {
+  .w26-section.w26-hero .w26-wrap { width:92% }
+  .w26-section.w26-hero .w-intro { width:48%; padding:20px 0 }
+  .w26-section.w26-hero .w-bg img { object-position:55% center }
+  .w26-section.w26-hero .w-actions,.w26-section.w26-hero .w-tags { gap:8px; flex-wrap:wrap }
+  .w26-section.w26-hero .w-actions .w-btn,.w26-section.w26-hero .w-tags span { padding:6px 10px; font-size:11px }
+  .w26-section.w26-hero .w-intro .w-note { font-size:10px }
+}
+@media (min-width: 769px) and (max-width: 980px) {
+  .w26-section.w26-hero .w-intro { width:50%; padding:16px 0 }
+  .w26-section.w26-hero .w-bg img { object-position:60% center }
+  .w26-section.w26-hero .w-actions .w-btn,.w26-section.w26-hero .w-tags span { padding:5px 6px; font-size:10px }
+  .w26-section.w26-hero .w-intro p { font-size:11px }
+  .w26-section.w26-hero .w-intro h1 { font-size:22px }
+  .w26-section.w26-hero .w-intro .w-note { font-size:10px; margin-top:10px }
+}
+@media (max-width: 768px) {
+  .w26-section.w26-hero .w26 { background:white }
+  .w26-section.w26-hero .w26-wrap { display:block; width:100% }
+  .w26-section.w26-hero .w-bg { position:static }
+  .w26-section.w26-hero .w-bg img { aspect-ratio:375 / 270; height:auto; object-position:center }
+  .w26-section.w26-hero .w-intro { position:static; width:auto; padding:24px 16px }
+  .w26-section.w26-hero .w-badges { position:absolute; top:10px; left:10px }
+  .w26-section.w26-hero .w-badges picture { width:70px; margin:0 }
+  .w26-section.w26-hero .w-intro h3 { font-size:15px; line-height:22px }
+  .w26-section.w26-hero h1 { margin:6px 0 14px; font-size:min(6.4vw,24px); font-weight:700; line-height:1.5 }
+  .w26-section.w26-hero p { font-size:13px; line-height:21px }
+  .w26-section.w26-hero .w-actions { flex-direction:column; gap:8px; margin-top:14px }
+  .w26-section.w26-hero .w-actions .w-btn { font-size:14px; min-height:48px; padding:10px }
+  .w26-section.w26-hero .w-actions .w-dark { background:#252525 }
+  .w26-section.w26-hero .w-tags { margin-top:14px; gap:8px }
+  .w26-section.w26-hero .w-tags span { flex:1; padding:7px 2px; border:0; font-size:11px; text-align:center; line-height:18px }
+  .w26-section.w26-hero .w-intro .w-note { margin-top:14px; font-size:11px; line-height:18px; color:#6e6e6e }
+}
+@media (max-width: 768px) {
+  body:has(#main > .w26-hero) .u-fixed-side-tools { display:none !important }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-首屏-2026",
+  "class": "w26-section w26-hero",
+  "settings": [
+    {"type": "url", "id": "cta_url", "label": "登记按钮链接（默认跳至表单）"},
+    {"type": "url", "id": "plans_url", "label": "套餐按钮链接（默认跳至方案）"},
+    {
+      "type": "image_picker",
+      "id": "photo",
+      "label": "hero-pc"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo_m",
+      "label": "hero-mobile"
+    },
+    {
+      "type": "image_picker",
+      "id": "award",
+      "label": "hero-no1"
+    },
+    {
+      "type": "image_picker",
+      "id": "two",
+      "label": "hero-two"
+    },
+    {
+      "type": "image_picker",
+      "id": "ninety",
+      "label": "hero-ninety"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "引导语",
+      "default": "購入後も、ずっと安心。"
+    },
+    {
+      "type": "html",
+      "id": "title",
+      "label": "PC 标题",
+      "default": "製品登録で、メーカー保証が<br><em>無料で3年間</em>に延長。"
+    },
+    {
+      "type": "textarea",
+      "id": "desc",
+      "label": "PC 说明",
+      "default": "通常の2年間メーカー保証に、製品登録でもう1年。\n追加3,000円で合計4年間に延長でき、5年プランも選べます。"
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "登记按钮",
+      "default": "今すぐ無料で3年保証を登録する"
+    },
+    {
+      "type": "text",
+      "id": "plans",
+      "label": "套餐按钮",
+      "default": "4年・5年プランを見る"
+    },
+    {
+      "type": "text",
+      "id": "tag1",
+      "label": "标签一",
+      "default": "90日間返品・返金保証*³"
+    },
+    {
+      "type": "text",
+      "id": "tag2",
+      "label": "标签二",
+      "default": "通常2年＋登録で無料3年"
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "PC 备注",
+      "default": "※ 無料3年保証の登録はご購入から90日以内にお手続きください。LINE友だち登録の継続が必要です。\n*¹ 富士経済『美肌・美髪ケア家電トレンドデータ 2026』に基づく。 *² 2026年7月時点の社内集計。\n*³ 返品・返金保証には所定の適用条件があります。"
+    },
+    {
+      "type": "html",
+      "id": "title_m",
+      "label": "手机标题",
+      "default": "製品登録で、メーカー保証が<br><em>無料で3年間</em>に延長。"
+    },
+    {
+      "type": "textarea",
+      "id": "desc_m",
+      "label": "手机说明",
+      "default": "通常の2年間メーカー保証に、製品登録でもう1年。\n追加3,000円で合計4年間に延長でき、\n5年プランも選べます。"
+    },
+    {
+      "type": "text",
+      "id": "cta_m",
+      "label": "手机按钮",
+      "default": "今すぐ無料で3年保証を登録する"
+    },
+    {
+      "type": "textarea",
+      "id": "note_m",
+      "label": "手机备注",
+      "default": "※ 無料3年保証の登録はご購入から90日以内にお手続きください。LINE友だち登録の継続が必要です。\n*¹ 富士経済『美肌・美髪ケア家電トレンドデータ 2026』に基づく。\n*² 2026年7月時点の社内集計。\n*³ 返品・返金保証には所定の適用条件があります。"
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-首屏-2026"
+    }
+  ]
+}
+{% endschema %}

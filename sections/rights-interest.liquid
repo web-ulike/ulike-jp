@@ -53,6 +53,16 @@ margin-top: 8px;
         }
       }
    /* 权益板块 end */
+
+  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+    @media (max-width: 991px) {
+      #shopify-section-{{ section.id }} .rights-interest-section .rights-interest-inner { gap: 14px 16px; }
+      #shopify-section-{{ section.id }} .rights-interest-section .rights-interest-item { align-items: flex-start !important; }
+      #shopify-section-{{ section.id }} .rights-interest-section .rights-interest-item:last-child { flex-basis: 100%; }
+      #shopify-section-{{ section.id }} .rights-interest-section img { width: 32px; }
+      #shopify-section-{{ section.id }} .rights-interest-section .rights-interest-txt { font-size: 14px; line-height: 1.3; letter-spacing: 0; }
+    }
+  {% endif %}
 </style>
   <section>
    <div class="rights-interest-section media-{{ section.id }}-padding">

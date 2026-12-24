@@ -165,6 +165,15 @@
       line-height: 1.5;
      }
   }
+
+  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+    @media (min-width: 750px) {
+      #shopify-section-{{ section.id }} .p-aps-trust__lead { font-size: clamp(26px,2.5vw,48px) !important; }
+      #shopify-section-{{ section.id }} .p-aps-trust__row { grid-template-columns: 33% 1fr !important; gap: 3% !important; }
+      #shopify-section-{{ section.id }} .p-aps-trust__num { font-size: min(4.7vw,90px) !important; }
+      #shopify-section-{{ section.id }} .p-aps-trust__label { font-size: min(1.65vw,32px) !important; }
+    }
+  {% endif %}
 </style>
 
 <section

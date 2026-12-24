@@ -1,0 +1,16 @@
+<div class="iq-services">
+  {% for i in (1..4) %}
+    {% liquid
+      assign key = 'service' | append: i
+      assign image_key = key | append: '_image'
+      assign filename = key | append: '.png'
+      assign icon = cfg[image_key] | default: images[filename]
+    %}
+    <div>
+      {% if icon %}
+        <div class="iq-icon">{{ icon | image_url: width: 216 | image_tag: loading: 'lazy', alt: '' }}</div>
+      {% endif %}
+      {{ cfg[key] | escape }}
+    </div>
+  {% endfor %}
+</div>

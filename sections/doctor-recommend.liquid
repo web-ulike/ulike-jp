@@ -146,6 +146,21 @@ font-size: 20px;
     flex: none;
 }
 }
+
+  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+    @media (min-width: 769px) {
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-inner { gap: 3.6%; }
+      #shopify-section-{{ section.id }} .doctor-recommend h3 { font-size: 45px; }
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-list { flex: 1; }
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-tb { margin-bottom: 73px; }
+    }
+    @media (max-width: 768px) {
+      #shopify-section-{{ section.id }} .doctor-recommend h3 { font-size: 28px; line-height: 1.5; }
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-tb { margin-bottom: 29px; }
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-des,
+      #shopify-section-{{ section.id }} .doctor-recommend .doctor-des1 { line-height: 1.5; letter-spacing: 0; }
+    }
+  {% endif %}
 </style>
  <section class="section-{{ section.id }}-padding">
  <div class="doctor-recommend to-top">

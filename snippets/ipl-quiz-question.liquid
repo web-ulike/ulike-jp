@@ -1,0 +1,37 @@
+<div hidden tabindex="-1" class="iq-card iq-question" data-step="{{ key }}" {{ block.shopify_attributes }}>
+  <div class="iq-side">
+    <div class="iq-progress"><span class="iq-name">{{ cfg.bio | newline_to_br | split: '<br />' | first | strip | escape }}</span><span>質問 {{ number }} / 7</span>
+      <progress value="{{ number }}" max="7" aria-label="診断の進捗"></progress>
+    </div>
+    {{ doctor }}
+  </div>
+  <div class="iq-body">
+    <h2 id="iq-{{ uid }}-{{ key }}">{{ block.settings.title | escape }}</h2>
+    <div class="iq-hint">{{ block.settings.hint | escape }}</div>
+    <div role="radiogroup" aria-labelledby="iq-{{ uid }}-{{ key }}" class="iq-options{% if key == 'skin' or key == 'hair' %} iq-tiles{% endif %}">
+      {% for i in (1..7) %}
+        {% liquid
+          assign option = 'option' | append: i
+          assign image_key = 'pic' | append: i
+          assign pic = block.settings[image_key]
+          if key == 'skin' or key == 'hair'
+            assign filename = key | append: i | append: '.png'
+            assign pic = pic | default: images[filename]
+          endif
+        %}
+        {% if block.settings[option] != blank %}
+          <label>
+            <input type="radio" name="iq-{{ uid }}-{{ key }}" value="v{{ i }}">
+            {% if pic %}{{ pic | image_url: width: 240 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+            <span>{{ block.settings[option] | escape }}</span>
+          </label>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="iq-error" role="alert" hidden>{{ cfg.required | escape }}</div>
+    <div class="iq-actions">
+      <button type="button" class="iq-btn iq-outline" data-action="back">{{ cfg.back | escape }}</button>
+      <button type="button" class="iq-btn" data-action="next">{{ cfg.next | escape }}</button>
+    </div>
+  </div>
+</div>

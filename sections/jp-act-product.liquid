@@ -1,0 +1,1036 @@
+{%- liquid
+  assign cfg = section.settings
+  assign swatch_config = settings.color_swatch_config | default: settings.swatch_config | newline_to_br | split: '<br />'
+  assign gift = cfg.gift_image | default: cfg.gift_mobile
+  assign offer = cfg.offer_image | default: cfg.offer_mobile
+  assign currency = cart.currency.iso_code | default: shop.currency
+-%}
+{% # image-attributes supplies intrinsic width and height for all images below. %}
+{% # theme-check-disable ImgWidthAndHeight %}
+<section class="act-products" id="Act-{{ section.id }}" style="--act-bg:{{ cfg.background }};--act-copy:{{ cfg.text_color }};--act-title:{{ cfg.heading_color }};--act-band:{{ cfg.heading_background }};--act-panel:{{ cfg.panel_background }};--act-accent:{{ cfg.accent }};--act-buy:{{ cfg.buy_background }};">
+  {% if cfg.heading != blank %}<h2 class="to-top" style="transition-delay: 0.1s;"><span>{{ cfg.heading }}</span></h2>{% endif %}
+  <div class="act-products__inner">
+    {% for product_block in section.blocks %}
+      {%- liquid
+        assign item = product_block.settings
+        assign product = item.product
+        if product == blank and request.design_mode == false
+          continue
+        endif
+        assign color_index = 0
+        for option in product.options_with_values
+          assign option_name = option.name | downcase
+          if option_name contains 'カラー' or option_name contains '色' or option_name contains 'color' or option_name contains 'colour'
+            assign color_index = forloop.index0
+            break
+          endif
+        endfor
+        assign color_option = product.options_with_values[color_index]
+        assign current = product.selected_or_first_available_variant
+        assign discount_code = item.discount_code | strip | default: product.metafields.custom.discount_code.value | strip
+        assign preferred_id = item.primary_variant | plus: 0
+        assign preferred = product.variants | where: 'id', preferred_id | first
+        unless preferred
+          assign preferred_id = product.variants.first.id
+        endunless
+        if preferred.available
+          assign current = preferred
+        endif
+        assign alternate_id = item.alternate_variant | plus: 0
+        assign cover = item.image | default: item.image_mobile | default: product.featured_image
+        assign mobile = item.image_mobile
+        if current.id == alternate_id and item.alternate_image != blank
+          assign cover = item.alternate_image
+          assign mobile = item.alternate_mobile
+        elsif current.id != preferred_id and current.featured_image
+          assign cover = current.featured_image
+          assign mobile = cover
+        endif
+        assign savings = current.compare_at_price | default: 0 | minus: current.price
+        assign title = item.title | default: product.title
+        assign image_alt = title | strip_html
+        assign form_id = 'ActForm-' | append: section.id | append: '-' | append: product_block.id
+        assign gallery = product.images
+        if item.image == blank and item.image_mobile == blank
+          assign gallery = gallery | slice: 1, 49
+        endif
+      -%}
+      <jp-act-product class="act-card{% if item.reverse %} act-card--reverse{% endif %}" {{ product_block.shopify_attributes }}>
+        <div class="act-gallery to-top" style="transition-delay: 0.1s;">
+          <div class="act-gallery__stage swiper">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                {% if cover %}
+                  <picture>
+                    <source media="(max-width:767px)" srcset="{{ mobile | default: cover | image_url: width: 900 }}">
+                    <img sizes="(max-width:767px) 100vw, 700px" {% render 'image-attributes', image: cover, alt: image_alt, native: true %}>
+                  </picture>
+                {% endif %}
+              </div>
+              {% for photo in gallery %}
+                <div class="swiper-slide">
+                  <img sizes="(max-width:767px) 100vw, 700px" {% render 'image-attributes', image: photo, native: true %}>
+                </div>
+              {% endfor %}
+            </div>
+            {% if gallery.size > 0 %}
+              <button type="button" class="act-prev" aria-label="前の画像">←</button>
+              <button type="button" class="act-next" aria-label="次の画像">→</button>
+            {% endif %}
+          </div>
+          {% if gallery.size > 0 %}
+            <div class="act-gallery__thumbs" aria-label="商品画像">
+              <button type="button" aria-label="商品画像 1" aria-current="true">
+                <img {% render 'image-attributes', image: cover, sizes: '140', native: true %}>
+              </button>
+              {% for photo in gallery %}
+                <button type="button" aria-label="商品画像 {{ forloop.index | plus: 1 }}">
+                  <img {% render 'image-attributes', image: photo, sizes: '140', native: true %}>
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="act-info to-top" style="transition-delay: 0.2s;">
+          {% if item.badge != blank %}<span class="act-badge">{{ item.badge }}</span>{% endif %}
+          <h3>{{ title }}</h3>
+          {% if item.subtitle != blank %}<p>{{ item.subtitle }}</p>{% endif %}
+          {% if product.metafields.judgeme.badge != blank %}
+            <div class="act-rating">
+              <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
+                {{ product.metafields.judgeme.badge }}
+              </div>
+            </div>
+          {% endif %}
+          {% if product != blank %}
+            <div class="act-prices" aria-live="polite">
+              <div class="act-prices__amounts">
+                <strong>
+                  {%- if currency == 'JPY' -%}
+                    <span class="act-prices__yen">¥</span><span data-price>{{ current.price | money_without_currency | strip_html }}</span>
+                  {%- else -%}
+                    <span data-price>{{ current.price | money | strip_html }}</span>
+                  {%- endif -%}
+                  <small>(税込)</small>
+                </strong>
+                <s {% unless savings > 0 %}hidden{% endunless %}>
+                  <span data-compare>{% if savings > 0 %}{{ current.compare_at_price | money | strip_html }}{% endif %}</span><small>(税込)</small>
+                </s>
+              </div>
+              {% if cfg.show_discount %}
+                <div class="act-offer"
+                  {% if item.offer_left != blank or item.offer_right != blank %}
+                    data-custom-offer
+                  {% elsif savings <= 0 %}
+                    hidden
+                  {% endif %}
+                >
+                  {% if offer and cfg.draw_coupon != true %}
+                    <picture>
+                      {% if cfg.offer_mobile %}<source media="(max-width:767px)" srcset="{{ cfg.offer_mobile | image_url: width: 720 }}">{% endif %}
+                      <img {% render 'image-attributes', image: offer, native: true %}>
+                    </picture>
+                  {% endif %}
+                  {% if item.offer_left != blank %}
+                    <b>{{ item.offer_left | escape }}</b>
+                  {% else %}
+                    <b data-percent>{% if savings > 0 %}{{ savings | times: 100.0 | divided_by: current.compare_at_price | round }}%OFF{% endif %}</b>
+                  {% endif %}
+                  {% if item.offer_right != blank %}
+                    <span>{{ item.offer_right | escape }}</span>
+                  {% else %}
+                    <span data-auto-saving {% unless savings > 0 %}hidden{% endunless %}>{{ cfg.discount_prefix }}<span data-saving>{% if savings > 0 %}{{ savings | money_without_currency | strip_html }}{% endif %}</span>{{ cfg.discount_suffix }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if item.description != blank %}<div class="act-description">{{ item.description }}</div>{% endif %}
+          {% if gift or cfg.gift_title != blank %}
+            <div class="act-gift">
+              {% if gift %}
+                <picture>
+                  {% if cfg.gift_mobile %}<source media="(max-width:767px)" srcset="{{ cfg.gift_mobile | image_url: width: 800 }}">{% endif %}
+                  <img {% render 'image-attributes', image: gift, native: true %}>
+                </picture>
+              {% endif %}
+              <div><strong>{{ cfg.gift_title }}</strong>{{ cfg.gift_text }}</div>
+            </div>
+          {% endif %}
+          {% if product != blank %}
+            {% form 'product', product, id: form_id %}
+              {% unless cfg.action_mode == 'cart' %}
+                <input type="hidden" name="return_to" value="/checkout{% if discount_code != blank %}?discount={{ discount_code | url_encode | escape }}{% endif %}">
+              {% endunless %}
+              <div class="act-options">
+                <fieldset>
+                  <legend>{{ cfg.variant_label }}</legend>
+                  {% for variant in product.variants %}
+                    {%- liquid
+                      assign color_name = variant.options[color_index] | default: variant.title | strip
+                      assign option_value = color_option.values | where: 'name', color_name | first
+                      assign fallback_color = ''
+                      if variant.id == preferred_id
+                        assign fallback_color = item.primary_color | default: ''
+                      elsif variant.id == alternate_id
+                        assign fallback_color = item.alternate_color | default: ''
+                      endif
+                      assign variant_photo = variant.featured_image | default: product.featured_image
+                      assign large = item.image | default: item.image_mobile | default: variant_photo
+                      assign small = item.image_mobile | default: large
+                      if variant.id == alternate_id and item.alternate_image != blank
+                        assign large = item.alternate_image
+                        assign small = item.alternate_mobile | default: large
+                      elsif variant.id != preferred_id and product.variants.size > 1
+                        assign large = variant_photo | default: large
+                        assign small = large
+                      endif
+                      assign saving = variant.compare_at_price | default: 0 | minus: variant.price
+                      assign percent = 0
+                      if saving > 0
+                        assign percent = saving | times: 100.0 | divided_by: variant.compare_at_price | round
+                      endif
+                    -%}
+                    <label title="{{ variant.title | escape }}">
+                      <input type="radio" name="id" value="{{ variant.id }}" aria-label="{{ variant.title | escape }}"
+                        {% if current.id == variant.id %}checked{% endif %} {% unless variant.available %}disabled{% endunless %}
+                        data-url="{{ variant.url | default: product.url | escape }}"
+                        data-price="{% if currency == 'JPY' %}{{ variant.price | money_without_currency | strip_html | escape }}{% else %}{{ variant.price | money | strip_html | escape }}{% endif %}"
+                        {% if saving > 0 %}
+                          data-compare="{{ variant.compare_at_price | money | strip_html | escape }}" data-percent="{{ percent }}"
+                          data-saving="{{ saving | money_without_currency | strip_html | escape }}"
+                        {% endif %}
+                        data-min="{{ variant.quantity_rule.min | default: 1 }}" data-step="{{ variant.quantity_rule.increment | default: 1 }}"
+                        data-max="{{ variant.quantity_rule.max }}"
+                        {% if large %}data-image="{{ large | image_url: width: 1400 }}" data-mobile="{{ small | image_url: width: 900 }}" data-thumb="{{ large | image_url: width: 140 }}"{% endif %}>
+                      {% capture swatch_style -%}
+                        {%- render 'color-swatch-style', value: color_name, color_swatch_config: swatch_config -%}
+                      {%- endcapture %}
+                      {% if swatch_style contains '#' or swatch_style contains 'url(' %}
+                        <span class="act-swatch" style="{{ swatch_style | escape }}"></span>
+                      {% elsif option_value.swatch.color or option_value.swatch.image %}
+                        <span class="act-swatch" style="{% render 'color-swatch-style', swatch: option_value.swatch %}"></span>
+                      {% elsif fallback_color != empty %}
+                        <span class="act-swatch" style="background:{{ fallback_color }}"></span>
+                      {% else %}
+                        {{ variant.title | escape }}
+                      {% endif %}
+                    </label>
+                  {% endfor %}
+                </fieldset>
+                <div>
+                  <label for="Qty-{{ form_id }}">{{ cfg.quantity_label }}</label>
+                  <div class="act-qty">
+                    <button type="button" data-minus aria-label="数量を減らす">−</button>
+                    <input id="Qty-{{ form_id }}" type="number" name="quantity" inputmode="numeric" min="1" value="1" required>
+                    <button type="button" data-plus aria-label="数量を増やす">+</button>
+                  </div>
+                </div>
+              </div>
+              <div class="act-actions">
+                {% unless cfg.action_mode == 'buy' or cfg.action_mode == blank %}
+                  <button type="submit" data-add-cart data-code="{{ discount_code | escape }}" {% unless current.available %}disabled{% endunless %}>
+                    <span>{% if current.available %}{{ cfg.cart_label }}{% else %}{{ 'product.form.sold_out' | t }}{% endif %}</span>
+                  </button>
+                {% endunless %}
+                {% unless cfg.action_mode == 'cart' %}
+                  <button type="submit" data-buy-now {% unless current.available %}disabled{% endunless %}>
+                    {% if current.available %}{{ cfg.buy_label }}{% else %}{{ 'product.form.sold_out' | t }}{% endif %}
+                  </button>
+                {% endunless %}
+                <a href="{{ item.link | default: current.url | default: product.url | escape }}" {% if item.link == blank %}data-details{% endif %}>{{ cfg.details_label }}</a>
+              </div>
+              <div class="act-feedback visually-hidden" role="status" aria-live="polite"></div>
+            {% endform %}
+          {% elsif request.design_mode %}
+            <p>商品を選択してください。</p>
+          {% endif %}
+        </div>
+      </jp-act-product>
+    {% endfor %}
+    {% if cfg.notes != blank %}<div class="act-products__notes to-top" style="transition-delay: 0.1s;">{{ cfg.notes }}</div>{% endif %}
+  </div>
+</section>
+{% # theme-check-enable ImgWidthAndHeight %}
+<style>
+  #Act-{{ section.id }} {
+    --act-heading: {{ cfg.heading_size }}px;
+    --act-heading-m: {{ cfg.heading_size_mobile }}px;
+    --act-name: {{ cfg.title_size }}px;
+    --act-name-m: {{ cfg.mobile_title_size }}px;
+    --act-body: {{ cfg.body_size }}px;
+    --act-body-m: {{ cfg.body_size_mobile }}px;
+    --act-price: {{ cfg.price_size }}px;
+    --act-price-m: {{ cfg.price_size_mobile }}px;
+    --act-discount: {{ cfg.discount_color }};
+    --act-muted: {{ cfg.muted }};
+    --act-badge: {{ cfg.badge_background }};
+    --act-badge-text: {{ cfg.badge_color }};
+    --act-gift-text: {{ cfg.gift_color }};
+    --act-buy-text: {{ cfg.buy_color }};
+    --act-gap: {{ cfg.gap }}px;
+    --act-gap-m: {{ cfg.gap_mobile }}px;
+    --act-top: {{ cfg.padding_top }}px;
+    --act-bottom: {{ cfg.padding_bottom }}px;
+    --act-top-m: {{ cfg.mobile_padding_top }}px;
+    --act-bottom-m: {{ cfg.mobile_padding_bottom }}px;
+  }
+  .act-products { color:var(--act-copy); background:var(--act-bg); line-height:1.3; }
+  .act-products h2 { margin:0; padding:clamp(56px,5.57vw,107px) 20px; background:var(--act-band); text-align:center; font-family:'Noto Serif JP',var(--heading-font-family); font-size:min(var(--act-heading),3.5vw); font-weight:500; line-height:1.3; letter-spacing:.2em; }
+  .act-products h2 span { background:var(--act-title); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .act-products__inner { width:calc(100% - 80px); max-width:1500px; margin:auto; padding:var(--act-top) 0 var(--act-bottom); }
+  .act-card { display:grid; grid-template-columns:minmax(0,8fr) minmax(0,7fr); align-items:center; }
+  .act-card + .act-card { margin-top:min(8vw,var(--act-gap)); }
+  .act-card--reverse { grid-template-columns:minmax(0,7fr) minmax(0,8fr); }
+  .act-card--reverse .act-gallery { order:1; grid-template-columns:minmax(0,10fr) minmax(0,1fr); }
+  .act-gallery { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,10fr); gap:3.75%; position:relative; min-width:0; }
+  .act-gallery__stage { width:100%; height:auto; grid-column:2; grid-row:1; }
+  .act-card--reverse .act-gallery__stage { grid-column:1; }
+  .act-gallery__stage:not(.swiper-initialized) .swiper-slide:not(:first-child) { display:none; }
+  .act-gallery__stage:only-child { grid-column:1/-1; max-width:87.5%; }
+  .act-gallery .swiper-slide { height:auto; }
+  .act-gallery img, .act-products picture { display:block; width:100%; height:auto; }
+  .act-gallery__stage button { position:absolute; top:50%; transform:translateY(-50%); z-index:2; color:#1d0802; font-size:32px; line-height:1; padding:12px; }
+  .act-prev { left:1%; }
+  .act-next { right:1%; }
+  .act-gallery__stage button:disabled { visibility:hidden; }
+  .act-gallery__thumbs { display:flex; flex-direction:column; gap:2.14%; height:100%; min-height:0; overflow:auto; scrollbar-width:none; position:absolute; width:8.75%; left:0; }
+  .act-card--reverse .act-gallery__thumbs { left:auto; right:0; }
+  .act-gallery__thumbs button { position:relative; width:100%; flex:none; }
+  .act-gallery__thumbs img { height:auto; }
+  .act-gallery__thumbs [aria-current=true]::after, .act-gallery__thumbs button:focus-visible::after { content:""; position:absolute; inset:0; border:2px solid var(--act-copy); }
+  .act-info { align-self:stretch; display:flex; flex-direction:column; justify-content:center; min-width:0; padding:5% 11%; background:var(--act-panel); font-size:14px; }
+  .act-info :is(h3,p,ul,li,form,fieldset,legend) { margin:0; padding:0; color:inherit; }
+  .act-info h3 { font-size:min(var(--act-name),2.1vw); font-weight:400; line-height:1.2; }
+  .act-info > p { color:var(--act-muted); margin-top:16px; }
+  .act-badge { align-self:flex-start; border-radius:80px; background:var(--act-badge); color:var(--act-badge-text); font-size:12px; padding:4px 10px; margin-bottom:14px; position:relative; overflow:hidden; }
+  @media(prefers-reduced-motion:no-preference) {
+    .act-badge::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,transparent 20%,#ffffffaa 50%,transparent 80%); animation:act-shine 3.6s linear infinite; }
+    @keyframes act-shine { 0% { transform:translateX(-110%); } 40%,100% { transform:translateX(110%); } }
+  }
+  .act-rating { margin-top:16px; }
+  .act-rating .jdgm-prev-badge__text { color:var(--act-muted) !important; }
+  .act-prices { display:flex; align-items:center; flex-wrap:wrap; gap:12px 3.8%; margin-top:14px; container-type:inline-size; }
+  .act-prices [hidden] { display:none; }
+  .act-prices__amounts { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; line-height:1.1; }
+  .act-prices :is(strong,s) { display:inline-flex; align-items:baseline; white-space:nowrap; }
+  .act-prices strong { font-size:min(var(--act-price),max(21px,4.8cqw)); font-weight:500; color:var(--act-accent); }
+  .act-prices__yen { font-size:.77em; }
+  .act-prices small { margin-left:2px; font-size:clamp(10px,2.2cqw,12px); }
+  .act-prices s { color:var(--act-muted); font-size:clamp(12px,2.6cqw,14px); font-weight:400; }
+  .act-offer, .act-gift { position:relative; isolation:isolate; }
+  .act-products :is(.act-gift,.act-offer) picture { grid-area:1/1/2/-1; z-index:-1; }
+  .act-products :is(.act-gift,.act-offer) img { width:100%; height:auto; display:block; }
+  /* The division on the two coupon images sits at different positions. */
+  .act-offer {
+    display:grid; grid-template-columns:36.45% 1fr; align-items:center;
+    flex:1 0 min(224px,100%); max-width:298px; container-type:inline-size;
+    text-align:center; line-height:1.2; font-weight:500; color:var(--act-discount);
+  }
+  .act-offer b { grid-area:1/1; font-size:6.72cqw; font-weight:inherit; white-space:nowrap; }
+  .act-offer > span { grid-area:1/2; padding-inline:2%; font-size:4.7cqw; overflow-wrap:anywhere; }
+  .act-offer [data-saving] { white-space:nowrap; }
+  /* Keep both notches, the perforation and the text columns on the same axis. */
+  .act-offer:not(:has(picture)) {
+    --split:39.8%;
+    grid-template-columns:var(--split) 1fr;
+    border-radius:4px;
+    background:var(--act-accent);
+    /* Full-size masks avoid a horizontal seam at fractional pixel heights. */
+    mask:radial-gradient(circle at var(--split) 0, transparent 1%, #000 1.2%),
+         radial-gradient(circle at var(--split) 100%, transparent 1%, #000 1.2%);
+    -webkit-mask-composite:source-in;
+    mask-composite:intersect;
+  }
+  .act-offer:not(:has(picture))::before {
+    content:"";
+    position:absolute;
+    left:var(--split);
+    inset-block:14%;
+    border-left:1px dashed currentColor;
+    transform:translateX(-50%);
+  }
+  .act-offer:not(:has(picture)) b { line-height:12.45cqw; }
+  .act-offer:not(:has(picture)) > span { font-size:4.45cqw; }
+  @container (max-width:435px) {
+    .act-offer { flex-basis:100%; max-width:334px; }
+  }
+  .act-description { margin:16px 0; color:var(--act-muted); font-size:var(--act-body); }
+  .act-description ul { padding-left:1.3em; list-style:disc; line-height:1.5; }
+  .act-gift { overflow:hidden; border-radius:6px; display:grid; grid-template-columns:100%; align-items:center; color:var(--act-gift-text); font-size:clamp(10px,.8vw,12px); }
+  .act-gift > div { grid-area:1/1; padding:4px 3% 4px 34%; }
+  .act-gift strong { display:block; margin-bottom:4px; font-size:clamp(13px,1.1vw,16px); font-weight:500; }
+  .act-options { display:flex; gap:36px; margin:24px 0; align-items:flex-start; }
+  .act-options fieldset { display:flex; flex-wrap:wrap; gap:12px; border:0; min-width:0; }
+  .act-options label, .act-options legend { display:block; font-size:12px; line-height:1.5; margin-bottom:8px; }
+  .act-options fieldset label { position:relative; margin:0; padding:3px; cursor:pointer; }
+  .act-options fieldset input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+  .act-swatch { display:block; width:28px; height:28px; border-radius:50%; background:center / cover no-repeat; }
+  .act-options fieldset label:has(:checked), .act-options fieldset label:focus-within { outline:1px solid currentColor; border-radius:40px; }
+  .act-options fieldset label:has(:disabled) { opacity:.4; }
+  .act-qty { display:flex; border:1px solid currentColor; border-radius:40px; }
+  .act-qty input, .act-qty button { height:34px; width:40px; text-align:center; padding:0; background:none; border:none; color:inherit; }
+  .act-qty input { appearance:textfield; border-inline:1px solid currentColor; }
+  .act-options fieldset input { width:100%; height:100%; margin:0; }
+  .act-qty input::-webkit-inner-spin-button { appearance:none; }
+  .act-actions { display:flex; gap:12px; }
+  .act-actions > * { display:grid; place-items:center; min-height:40px; flex:1; text-decoration:none; color:inherit; }
+  .act-actions a { background:var(--act-buy); color:var(--act-buy-text); }
+  .act-actions button { background:transparent; border:1px solid currentColor; }
+  .act-actions [data-add-cart][aria-busy="true"] { position:relative; cursor:wait; opacity:1; }
+  .act-actions [data-add-cart][aria-busy="true"] > span { opacity:0; }
+  .act-actions [data-add-cart][aria-busy="true"]::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    margin:auto;
+    width:18px;
+    height:18px;
+    border:2px solid currentColor;
+    border-right-color:transparent;
+    border-radius:50%;
+    animation:spinnerRotate .7s linear infinite;
+  }
+  .act-actions button:disabled { opacity:.5; }
+  .act-gift:not(:has(picture)) > div { padding-inline:0; color:var(--act-copy); }
+  .act-products__notes { color:rgba(255,255,255,.5); font-weight:400; font-size:12px; line-height:1.3; max-width:1041px; margin-top:var(--act-gap); text-align:justify; }
+  .act-products__notes p { margin:0; }
+  @media(min-width:1000px) and (max-width:1450px) {
+    .act-info { padding:24px 6%; font-size:13px; }
+    .act-info h3 { font-size:min(var(--act-name),2.04vw); }
+    .act-options { gap:22px; }
+    .act-description { font-size:min(var(--act-body),12px); }
+    .act-rating, .act-prices { margin-top:10px; }
+    .act-description, .act-options { margin:12px 0; }
+  }
+  @media(max-width:999px) {
+    .act-description { font-size:var(--act-body-m); }
+
+    .act-products h2 { font-size:var(--act-heading-m); padding:31px 0; letter-spacing:.1em; }
+    .act-products__inner { max-width:580px; width:calc(100% - 40px); padding:var(--act-top-m) 0 var(--act-bottom-m); }
+    .act-card, .act-gallery, .act-card--reverse .act-gallery { display:block; }
+    .act-card + .act-card { margin-top:var(--act-gap-m); }
+    .act-gallery__stage, .act-gallery__stage:only-child { max-width:none; }
+    .act-gallery__thumbs { width:100%; position:relative; flex-direction:row; gap:10px; margin-top:12px; height:auto; }
+    .act-gallery__thumbs button { width:52px; align-self:flex-start; }
+    .act-gallery__stage button { font-size:18px; }
+    .act-info { background:none; padding:32px 0 0; }
+    .act-badge { padding:3px 6px; margin-bottom:18px; }
+    .act-info h3 { font-size:min(var(--act-name-m),6.4vw); letter-spacing:0; }
+    .act-info > p { font-size:14px; margin-top:14px; }
+    .act-rating, .act-prices { margin-top:18px; }
+    .act-prices { flex-direction:column; align-items:flex-start; gap:24px; }
+    .act-description, .act-options { margin:18px 0; }
+    .act-prices strong { font-size:var(--act-price-m); }
+    .act-prices__yen { font-size:.714em; }
+    .act-prices strong small { font-size:12px; }
+    .act-prices s { font-size:16px; }
+    .act-prices s small { font-size:10px; }
+    .act-offer { flex:none; width:100%; max-width:390px; }
+    .act-gift { font-size:10px; }
+    .act-gift > div { padding-left:33.7%; padding-right:2%; }
+    .act-gift strong { font-size:14px; }
+    .act-actions { flex-direction:column; gap:10px; }
+    .act-actions > * { min-height:34px; font-size:12px; }
+    .act-products__notes { font-size:9px; line-height:1.5; max-width:none; margin-top:40px; }
+  }
+  @media(max-width:767px) {
+    .act-offer { grid-template-columns:32.3% 1fr; }
+    .act-offer:not(:has(picture)) { --split:36.1%; }
+    .act-offer:not(:has(picture)) > span { font-size:4.75cqw; }
+    .act-offer b { font-size:6.59cqw; }
+    .act-offer > span { font-size:4.79cqw; }
+  }
+</style>
+
+{% javascript %}
+  // Keep the gallery, variant and native Shopify form local to each product.
+  if (!customElements.get('jp-act-product')) {
+    customElements.define('jp-act-product', class extends HTMLElement {
+      connectedCallback() {
+        this.controller = new AbortController();
+        const options = {signal: this.controller.signal};
+        const thumbs = Array.from(this.querySelectorAll('.act-gallery__thumbs button'));
+        if (thumbs.length && window.Swiper) {
+          const rail = this.querySelector('.act-gallery__thumbs');
+          this.gallery = new window.Swiper(this.querySelector('.act-gallery__stage'), {
+            autoHeight: true,
+            navigation: {prevEl:this.querySelector('.act-prev'), nextEl:this.querySelector('.act-next')},
+            on: {
+              slideChange(swiper) {
+                thumbs.forEach((btn,i) => btn.setAttribute('aria-current', String(i === swiper.activeIndex)));
+                const active = thumbs[swiper.activeIndex];
+                rail.scrollTo({left:active.offsetLeft - (rail.clientWidth-active.offsetWidth)/2,
+                  top:active.offsetTop - (rail.clientHeight-active.offsetHeight)/2, behavior:'smooth'});
+              }
+            }
+          });
+          this.addEventListener('load', () => this.gallery.updateAutoHeight(), { ...options, capture: true });
+          thumbs.forEach((btn,i) => btn.addEventListener('click', () => this.gallery.slideTo(i), options));
+        }
+        const form = this.querySelector('form');
+        if (!form) return;
+        const qty = form.elements.quantity;
+        const add = form.querySelector('[data-add-cart]');
+        const buy = form.querySelector('[data-buy-now]');
+        const feedback = form.querySelector('.act-feedback');
+        // Keep native checkout for Buy now. Only intercept cart submissions.
+        if (add) form.addEventListener('submit', async event => {
+          if (buy && event.submitter === buy && !add.disabled) return;
+          event.preventDefault();
+          const variant = form.querySelector('input[name=id]:checked:not(:disabled)');
+          if (!variant || add.disabled) return;
+          add.disabled = true;
+          add.setAttribute('aria-busy', 'true');
+          if (buy) buy.disabled = true;
+          feedback.textContent = '';
+          try {
+            await window.UlikeCommon.addToCartPromise(variant.value, add.dataset.code, {}, qty.valueAsNumber);
+            feedback.textContent = 'カートに追加しました。';
+          } catch (error) {
+            feedback.textContent = error?.description || 'カートに追加できませんでした。もう一度お試しください。';
+          } finally {
+            add.removeAttribute('aria-busy');
+            add.disabled = false;
+            if (buy) buy.disabled = false;
+          }
+        }, options);
+        const update = (input, changeImage) => {
+          if (!input) return;
+          const data = input.dataset;
+          this.querySelector('.act-prices [data-price]').textContent = data.price;
+          this.querySelector('.act-prices [data-compare]').textContent = data.compare || '';
+          this.querySelector('.act-prices s').hidden = !data.compare;
+          const offer = this.querySelector('.act-offer');
+          if (offer) {
+            // 切换变体时仅更新未配置文案的一侧。
+            offer.hidden = !data.compare && !offer.hasAttribute('data-custom-offer');
+            const percent = offer.querySelector('[data-percent]');
+            const saving = offer.querySelector('[data-auto-saving]');
+            if (percent) percent.textContent = data.percent ? data.percent + '%OFF' : '';
+            if (saving) {
+              saving.hidden = !data.compare;
+              saving.querySelector('[data-saving]').textContent = data.saving || '';
+            }
+          }
+          const details = form.querySelector('[data-details]');
+          if (details) details.href = data.url;
+          qty.min = data.min;
+          qty.max = data.max;
+          qty.step = data.step;
+          if (!qty.validity.valid) qty.value = qty.min;
+          if (!changeImage || !data.image) return;
+          const picture = this.querySelector('.act-gallery__stage picture');
+          if (picture) {
+            picture.querySelector('source').srcset = data.mobile;
+            const img = picture.querySelector('img');
+            img.srcset = img.src = data.image;
+            if (thumbs.length) thumbs[0].querySelector('img').srcset = data.thumb;
+          }
+          this.gallery?.slideTo(0);
+        };
+        update(form.querySelector('input[name=id]:checked'), false);
+        form.addEventListener('change', e => {
+          if (e.target.name === 'id') update(e.target,true);
+        }, options);
+        form.querySelector('[data-minus]').addEventListener('click', () => qty.stepDown(), options);
+        form.querySelector('[data-plus]').addEventListener('click', () => qty.stepUp(), options);
+      }
+      disconnectedCallback() {
+        this.controller.abort();
+        this.gallery?.destroy(true,true);
+      }
+    });
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "jp-act-product",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "每个商品自动显示自己的 Judge.me 星级。"
+    },
+    {
+      "type": "header",
+      "content": "分组标题"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "分组标题"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "PC 标题字号",
+      "default": 45,
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "M 标题字号",
+      "default": 24,
+      "min": 14,
+      "max": 42,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_background",
+      "label": "标题背景",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color_background",
+      "id": "heading_color",
+      "label": "标题色",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "商品卡片"
+    },
+    {
+      "type": "color_background",
+      "id": "background",
+      "label": "背景",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color_background",
+      "id": "panel_background",
+      "label": "信息背景",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "正文字色",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "价格与默认折扣底色",
+      "default": "#e0004d"
+    },
+    {
+      "type": "color_background",
+      "id": "badge_background",
+      "label": "标签背景",
+      "default": "#e0004d"
+    },
+    {
+      "type": "color",
+      "id": "badge_color",
+      "label": "标签文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted",
+      "label": "副标题和原价",
+      "default": "#777777"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "PC 商品名字号",
+      "default": 32,
+      "min": 18,
+      "max": 50,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "M 商品名字号",
+      "default": 24,
+      "min": 16,
+      "max": 36,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "PC 卖点字号",
+      "default": 12,
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "body_size_mobile",
+      "label": "M 卖点字号",
+      "default": 12,
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "价格和优惠"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount",
+      "label": "按变体售价和划线价计算折扣",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "label": "PC 售价字号",
+      "default": 26,
+      "min": 18,
+      "max": 44,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "price_size_mobile",
+      "label": "M 售价字号",
+      "default": 28,
+      "min": 16,
+      "max": 40,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "discount_color",
+      "label": "折扣文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "draw_coupon",
+      "label": "使用主题强调色绘制折扣券（替代下方底图）",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "offer_image",
+      "label": "PC 折扣底图"
+    },
+    {
+      "type": "image_picker",
+      "id": "offer_mobile",
+      "label": "M 折扣底图"
+    },
+    {
+      "type": "html",
+      "id": "discount_prefix",
+      "label": "优惠金额前缀",
+      "default": "期間限定で"
+    },
+    {
+      "type": "html",
+      "id": "discount_suffix",
+      "label": "优惠金额后缀",
+      "default": "円OFF"
+    },
+    {
+      "type": "header",
+      "content": "赠品"
+    },
+    {
+      "type": "image_picker",
+      "id": "gift_image",
+      "label": "PC 赠品底图"
+    },
+    {
+      "type": "image_picker",
+      "id": "gift_mobile",
+      "label": "M 赠品底图"
+    },
+    {
+      "type": "html",
+      "id": "gift_title",
+      "label": "赠品标题"
+    },
+    {
+      "type": "html",
+      "id": "gift_text",
+      "label": "赠品说明"
+    },
+    {
+      "type": "color",
+      "id": "gift_color",
+      "label": "赠品文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "规格与操作"
+    },
+    {
+      "type": "html",
+      "id": "variant_label",
+      "label": "变体名称",
+      "default": "カラー："
+    },
+    {
+      "type": "html",
+      "id": "quantity_label",
+      "label": "数量名称",
+      "default": "数量："
+    },
+    {
+      "type": "select",
+      "id": "action_mode",
+      "label": "购买按钮显示方式",
+      "default": "buy",
+      "options": [
+        { "value": "buy", "label": "仅直接购买" },
+        { "value": "cart", "label": "仅加入购物车" },
+        { "value": "both", "label": "加购和直接购买" }
+      ]
+    },
+    {
+      "type": "html",
+      "id": "cart_label",
+      "label": "加购按钮文案",
+      "default": "カートに追加"
+    },
+    {
+      "type": "html",
+      "id": "details_label",
+      "label": "详情按钮",
+      "default": "詳しく見る"
+    },
+    {
+      "type": "html",
+      "id": "buy_label",
+      "label": "直接购买按钮文案",
+      "default": "今すぐ購入"
+    },
+    {
+      "type": "color_background",
+      "id": "buy_background",
+      "label": "详情按钮背景",
+      "default": "#e0004d"
+    },
+    {
+      "type": "color",
+      "id": "buy_color",
+      "label": "详情按钮文字",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "底部说明"
+    },
+    {
+      "type": "html",
+      "id": "notes",
+      "label": "底部注释"
+    },
+    {
+      "type": "header",
+      "content": "间距"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "PC 商品间距",
+      "default": 100,
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "label": "M 商品间距",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "PC 上间距",
+      "default": 100,
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "PC 下间距",
+      "default": 100,
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "M 上间距",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "M 下间距",
+      "default": 40,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "商品",
+      "settings": [
+        {
+          "type": "header",
+          "content": "商品"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "商品"
+        },
+        {
+          "type": "text",
+          "id": "discount_code",
+          "label": "优惠码",
+          "info": "留空时使用商品的 custom.discount_code"
+        },
+        {
+          "type": "text",
+          "id": "offer_left",
+          "label": "优惠券左侧文案",
+          "info": "例如 35%OFF。留空时按变体价格自动计算折扣比例。"
+        },
+        {
+          "type": "text",
+          "id": "offer_right",
+          "label": "优惠券右侧文案",
+          "info": "例如 期間限定で24,430円OFF。留空时自动计算优惠金额并使用模块前后缀。"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "详情链接（默认跟随所选变体）"
+        },
+        {
+          "type": "checkbox",
+          "id": "reverse",
+          "label": "PC 主图在右",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "活动主图"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "PC 活动主图"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "M 活动主图"
+        },
+        {
+          "type": "text",
+          "id": "primary_variant",
+          "label": "默认变体 ID（选填）"
+        },
+        {
+          "type": "color_background",
+          "id": "primary_color",
+          "label": "默认变体备用色（全局未匹配时）"
+        },
+        {
+          "type": "header",
+          "content": "其他颜色"
+        },
+        {
+          "type": "text",
+          "id": "alternate_variant",
+          "label": "第二套主图对应的变体 ID"
+        },
+        {
+          "type": "color_background",
+          "id": "alternate_color",
+          "label": "第二套变体备用色（全局未匹配时）"
+        },
+        {
+          "type": "image_picker",
+          "id": "alternate_image",
+          "label": "PC 第二套主图"
+        },
+        {
+          "type": "image_picker",
+          "id": "alternate_mobile",
+          "label": "M 第二套主图"
+        },
+        {
+          "type": "header",
+          "content": "商品文案"
+        },
+        {
+          "type": "html",
+          "id": "badge",
+          "label": "标签"
+        },
+        {
+          "type": "html",
+          "id": "title",
+          "label": "商品标题"
+        },
+        {
+          "type": "html",
+          "id": "subtitle",
+          "label": "副标题"
+        },
+        {
+          "type": "html",
+          "id": "description",
+          "label": "卖点"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "jp-act-product",
+      "blocks": [
+        {
+          "type": "product"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

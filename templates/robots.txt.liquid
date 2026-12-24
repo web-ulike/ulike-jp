@@ -1,0 +1,21 @@
+{% comment %} prettier-ignore {% endcomment %}
+{% capture robots_output -%}
+  {% for group in robots.default_groups -%}
+  {{ group.user_agent }}
+    {%- for rule in group.rules %}
+      {{ rule }}
+    {%- endfor %}
+    {%- if group.user_agent.value == '*' %}
+        # Shopify pixels, Atom feeds and uploaded videos
+        Disallow: /web-pixels*
+        Disallow: /wpm*
+        Disallow: /*.atom
+        Disallow: /upload/*.m3u8$
+        Disallow: /upload/*.webm$
+        Disallow: /upload/*.ogv$
+    {%- endif %}
+
+  {% endfor -%}
+  Sitemap: https://jp.ulike.com/sitemap.xml
+{% endcapture -%}
+{{ robots_output | strip }}

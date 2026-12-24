@@ -1,0 +1,1345 @@
+{{ 'ipl-quiz.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'ipl-quiz-rules.js' | asset_url }}" defer></script>
+<script src="{{ 'ipl-quiz.js' | asset_url }}" defer></script>
+{% liquid
+  assign cfg = section.settings
+  assign portrait = cfg.doctor | default: images['doctor.png']
+  assign illustration = cfg.email_image | default: images['email.png']
+  assign questions = 'age,gender,skin,hair,thickness,pregnancy,price' | split: ','
+  assign rules = section.blocks | where: 'type', 'rule'
+  assign results = section.blocks | where: 'type', 'result'
+  assign minor = section.blocks | where: 'type', 'minor' | first
+%}
+<ipl-quiz style="--iq-bg:{{ cfg.bg }};--iq-ink:{{ cfg.ink }}" data-editor="{{ request.design_mode }}" data-preview="{{ cfg.preview }}">
+  {% if cfg.background or cfg.background_m %}
+    <div class="iq-background">{% render 'ipl-quiz-picture', desktop: cfg.background, mobile: cfg.background_m, eager: true %}</div>
+  {% endif %}
+  {% for rule in rules %}
+    <div hidden data-rule="{{ rule.settings | json | escape }}" {{ rule.shopify_attributes }}></div>
+  {% endfor %}
+  {% capture doctor %}
+    <aside class="iq-doctor">
+      <div class="iq-bio">{% assign bio_lines = cfg.bio | newline_to_br | split: '<br />' %}{% for line in bio_lines %}<span>{{ line | strip | escape }}</span>{% endfor %}</div>
+      {% if portrait %}<div class="iq-portrait">{{ portrait | image_url: width: 720 | image_tag: loading: 'eager', alt: '' }}</div>{% endif %}
+    </aside>
+  {% endcapture %}
+  <div class="container iq-wrap">
+    <div class="iq-card iq-intro" data-step="intro" tabindex="-1">
+      <div>
+        <h1>{{ cfg.title | escape | newline_to_br }}</h1>
+        <button type="button" class="iq-btn" data-action="start">{{ cfg.start | escape }}</button>
+        <button type="button" class="iq-link" data-action="previous">{{ cfg.previous | escape }}</button>
+        <p role="status"></p>
+      </div>
+      {{ doctor }}
+    </div>
+    {% for key in questions %}
+      {% assign question = section.blocks | where: 'type', key | first %}
+      {% render 'ipl-quiz-question', block: question, key: key, number: forloop.index, cfg: cfg, doctor: doctor, uid: section.id %}
+    {% endfor %}
+    {% render 'ipl-quiz-email', illustration: illustration, cfg: cfg %}
+    {% for block in results %}
+      {% render 'ipl-quiz-result', portrait: portrait, block: block, cfg: cfg %}
+    {% endfor %}
+    {% render 'ipl-quiz-ineligible', block: minor, cfg: cfg %}
+    {% render 'ipl-quiz-faq', cfg: cfg, blocks: section.blocks %}
+    <div data-footer hidden>{% render 'ipl-quiz-footer', cfg: cfg %}</div>
+  </div>
+</ipl-quiz>
+{% schema %}
+{
+  "name": "IPL 匹配问卷",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "将素材按原文件名上传到 Shopify 文件。手动选图优先，清空后恢复同名图片。手机商品图留空时使用 PC 图。"
+    },
+    {
+      "type": "select",
+      "id": "preview",
+      "label": "编辑器预览（不影响前台）",
+      "default": "intro",
+      "options": [
+        {
+          "value": "intro",
+          "label": "入口"
+        },
+        {
+          "value": "age",
+          "label": "年龄"
+        },
+        {
+          "value": "gender",
+          "label": "性别"
+        },
+        {
+          "value": "skin",
+          "label": "肤色"
+        },
+        {
+          "value": "hair",
+          "label": "毛色"
+        },
+        {
+          "value": "thickness",
+          "label": "毛发粗细"
+        },
+        {
+          "value": "pregnancy",
+          "label": "孕哺情况"
+        },
+        {
+          "value": "price",
+          "label": "价格偏好"
+        },
+        {
+          "value": "email",
+          "label": "邮箱"
+        },
+        {
+          "value": "air10",
+          "label": "产品A"
+        },
+        {
+          "value": "xmax",
+          "label": "产品B"
+        },
+        {
+          "value": "pro",
+          "label": "产品C"
+        },
+        {
+          "value": "minor",
+          "label": "未满18岁"
+        },
+        {
+          "value": "unknown",
+          "label": "未匹配"
+        },
+        {
+          "value": "faq",
+          "label": "FAQ"
+        }
+      ]
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "入口标题",
+      "default": "自分に合った光美容器を、\n見つけよう"
+    },
+    {
+      "type": "text",
+      "id": "start",
+      "label": "开始",
+      "default": "診断を始める"
+    },
+    {
+      "type": "text",
+      "id": "previous",
+      "label": "查看本页上次结果",
+      "default": "診断結果を見る"
+    },
+    {
+      "type": "image_picker",
+      "id": "doctor",
+      "label": "医生 doctor.png"
+    },
+    {
+      "type": "textarea",
+      "id": "bio",
+      "label": "医生介绍",
+      "default": "宇井千穗先生\n皮膚科秋葉原院院院長\nやさしい美容皮膚科院長"
+    },
+    {
+      "type": "image_picker",
+      "id": "background",
+      "label": "PC 背景"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_m",
+      "label": "手机背景"
+    },
+    {
+      "type": "color",
+      "id": "bg",
+      "label": "背景颜色",
+      "default": "#f6f6f4"
+    },
+    {
+      "type": "color",
+      "id": "ink",
+      "label": "按钮颜色",
+      "default": "#000000"
+    },
+    {
+      "type": "text",
+      "id": "back",
+      "label": "上一步",
+      "default": "戻る"
+    },
+    {
+      "type": "text",
+      "id": "next",
+      "label": "下一步",
+      "default": "次へ"
+    },
+    {
+      "type": "text",
+      "id": "restart",
+      "label": "重新测试",
+      "default": "もう一度診断する"
+    },
+    {
+      "type": "text",
+      "id": "required",
+      "label": "未作答提示",
+      "default": "選択肢を1つ選んでください。"
+    },
+    {
+      "type": "image_picker",
+      "id": "email_image",
+      "label": "邮箱插图 email.png"
+    },
+    {
+      "type": "text",
+      "id": "email_title",
+      "label": "邮箱标题",
+      "default": "メールアドレスを入力して、診断結果をゲットしよう！"
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "邮箱提示",
+      "default": "メールアドレスを入力"
+    },
+    {
+      "type": "textarea",
+      "id": "consent",
+      "label": "同意文案",
+      "default": "続行することでUlikeの「利用規約」および「プライバシーポリシー」に同意したものとみなされます。また、お客様の個人データ（肌色、毛色、妊娠の有無などを含む）の収集及び処理に同意したものとみなします。当社はこれらの情報に基づき、お客様のニーズに合った光美容器をおすすめし、使用上の安全性を確保するために適正に利用することを約束します。"
+    },
+    {
+      "type": "text",
+      "id": "subscribe",
+      "label": "可选订阅文案",
+      "default": "Ulikeの最新情報やお得なメールを受け取る"
+    },
+    {
+      "type": "text",
+      "id": "submit",
+      "label": "提交按钮",
+      "default": "結果を受け取る"
+    },
+    {
+      "type": "text",
+      "id": "byline",
+      "label": "结果引导语",
+      "default": "宇井千穗先生から、あなたの診断結果："
+    },
+    {
+      "type": "textarea",
+      "id": "note",
+      "label": "使用提示",
+      "default": "【ご使用前に】\nまずすねの一部で低出力でテストすることをおすすめします。30分経過後、肌に異常がなければ出力を上げて、他の部位にも順番に照射してください。お肌に異常（赤み、腫れ、かゆみなど）を感じた場合、直ちにご使用を中止し、カスタマーサポートにお問い合わせください。"
+    },
+    {
+      "type": "text",
+      "id": "unknown",
+      "label": "未匹配提示",
+      "default": "ご回答の内容に合う製品をご案内できません。"
+    },
+    {
+      "type": "text",
+      "id": "faq",
+      "label": "FAQ 标题",
+      "default": "よくあるご質問"
+    },
+    {
+      "type": "text",
+      "id": "tab1",
+      "label": "分类一",
+      "default": "ご使用について"
+    },
+    {
+      "type": "text",
+      "id": "tab2",
+      "label": "分类二",
+      "default": "IPL・製品について"
+    },
+    {
+      "type": "text",
+      "id": "contact_text",
+      "label": "联系提示",
+      "default": "ご質問やご不明な点があれば、お気軽にお問い合わせください"
+    },
+    {
+      "type": "url",
+      "id": "contact",
+      "label": "联系链接"
+    },
+    {
+      "type": "image_picker",
+      "id": "service1_image",
+      "label": "保障 1 图标 · service1.png"
+    },
+    {
+      "type": "text",
+      "id": "service1",
+      "label": "保障 1",
+      "default": "送料無料"
+    },
+    {
+      "type": "image_picker",
+      "id": "service2_image",
+      "label": "保障 2 图标 · service2.png"
+    },
+    {
+      "type": "text",
+      "id": "service2",
+      "label": "保障 2",
+      "default": "100日間返金保証"
+    },
+    {
+      "type": "image_picker",
+      "id": "service3_image",
+      "label": "保障 3 图标 · service3.png"
+    },
+    {
+      "type": "text",
+      "id": "service3",
+      "label": "保障 3",
+      "default": "メーカー2年保証"
+    },
+    {
+      "type": "image_picker",
+      "id": "service4_image",
+      "label": "保障 4 图标 · service4.png"
+    },
+    {
+      "type": "text",
+      "id": "service4",
+      "label": "保障 4",
+      "default": "充実のサポート"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "age",
+      "name": "01 · 年龄",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "ご年齢を教えてください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "18歳未満"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "18-24歳"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "25-34歳"
+        },
+        {
+          "type": "text",
+          "id": "option4",
+          "label": "选项 4",
+          "default": "35-44歳"
+        },
+        {
+          "type": "text",
+          "id": "option5",
+          "label": "选项 5",
+          "default": "45-54歳"
+        },
+        {
+          "type": "text",
+          "id": "option6",
+          "label": "选项 6",
+          "default": "55歳以上"
+        }
+      ]
+    },
+    {
+      "type": "gender",
+      "name": "02 · 性别",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "あなたの性別を教えてください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "女性"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "男性"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "答えたくない"
+        }
+      ]
+    },
+    {
+      "type": "skin",
+      "name": "03 · 肤色",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "ご自身の肌色に一番近いと思う選択肢を選んでください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "明るめ"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic1",
+          "label": "skin1.png"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "やや明るめ"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic2",
+          "label": "skin2.png"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "中間的な明るさ"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic3",
+          "label": "skin3.png"
+        },
+        {
+          "type": "text",
+          "id": "option4",
+          "label": "选项 4",
+          "default": "やや濃いめ"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic4",
+          "label": "skin4.png"
+        },
+        {
+          "type": "text",
+          "id": "option5",
+          "label": "选项 5",
+          "default": "濃いめ"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic5",
+          "label": "skin5.png"
+        },
+        {
+          "type": "text",
+          "id": "option6",
+          "label": "选项 6",
+          "default": "特に濃い"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic6",
+          "label": "skin6.png"
+        }
+      ]
+    },
+    {
+      "type": "hair",
+      "name": "04 · 毛色",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "ご自身のムダ毛に一番近いと思う選択肢を選んでください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "黒"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic1",
+          "label": "hair1.png"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "ダークブラウン"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic2",
+          "label": "hair2.png"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "ブラウン"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic3",
+          "label": "hair3.png"
+        },
+        {
+          "type": "text",
+          "id": "option4",
+          "label": "选项 4",
+          "default": "ダークブロンド"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic4",
+          "label": "hair4.png"
+        },
+        {
+          "type": "text",
+          "id": "option5",
+          "label": "选项 5",
+          "default": "赤"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic5",
+          "label": "hair5.png"
+        },
+        {
+          "type": "text",
+          "id": "option6",
+          "label": "选项 6",
+          "default": "ライトブロンド"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic6",
+          "label": "hair6.png"
+        },
+        {
+          "type": "text",
+          "id": "option7",
+          "label": "选项 7",
+          "default": "グレー・白"
+        },
+        {
+          "type": "image_picker",
+          "id": "pic7",
+          "label": "hair7.png"
+        }
+      ]
+    },
+    {
+      "type": "thickness",
+      "name": "05 · 毛发粗细",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "ご自身のムダ毛の太さに一番近いと思う選択肢を選んでください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "細くてやわらかい"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "普通の太さ"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "太くて硬い"
+        }
+      ]
+    },
+    {
+      "type": "pregnancy",
+      "name": "06 · 孕哺情况",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "現在、妊娠中あるいは授乳中ですか？"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "はい"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "いいえ"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "答えたくない"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "07 · 价格偏好",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题",
+          "default": "商品選びにおいて最も当てはまるものを選んでください"
+        },
+        {
+          "type": "text",
+          "id": "hint",
+          "label": "提示",
+          "default": "1つだけ選ぶ"
+        },
+        {
+          "type": "text",
+          "id": "option1",
+          "label": "选项 1",
+          "default": "コスパ重視（予算内で価格に見合った品質を求める）"
+        },
+        {
+          "type": "text",
+          "id": "option2",
+          "label": "选项 2",
+          "default": "バランス重視（品質と価格、両方満足できるものを選ぶ）"
+        },
+        {
+          "type": "text",
+          "id": "option3",
+          "label": "选项 3",
+          "default": "品質重視（品質を重視し、それに合った高い値段も受け入れられる）"
+        }
+      ]
+    },
+    {
+      "type": "rule",
+      "name": "匹配规则",
+      "limit": 18,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "同一规则内的条件必须同时满足。不限会跳过该项，全选不限不会生效。选项编号与题目一致。未满18岁优先，其他按从上到下首个命中规则显示。"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "规则名"
+        },
+        {
+          "type": "checkbox",
+          "id": "enabled",
+          "label": "启用（至少指定一项，按规则顺序优先）",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "age",
+          "label": "年龄",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · 18歳未満"
+            },
+            {
+              "value": "v2",
+              "label": "2 · 18-24歳"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 25-34歳"
+            },
+            {
+              "value": "v4",
+              "label": "4 · 35-44歳"
+            },
+            {
+              "value": "v5",
+              "label": "5 · 45-54歳"
+            },
+            {
+              "value": "v6",
+              "label": "6 · 55歳以上"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "gender",
+          "label": "性别",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · 女性"
+            },
+            {
+              "value": "v2",
+              "label": "2 · 男性"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 答えたくない"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "skin",
+          "label": "肤色",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · 明るめ"
+            },
+            {
+              "value": "v2",
+              "label": "2 · やや明るめ"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 中間的な明るさ"
+            },
+            {
+              "value": "v4",
+              "label": "4 · やや濃いめ"
+            },
+            {
+              "value": "v5",
+              "label": "5 · 濃いめ"
+            },
+            {
+              "value": "v6",
+              "label": "6 · 特に濃い"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "hair",
+          "label": "毛色",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · 黒"
+            },
+            {
+              "value": "v2",
+              "label": "2 · ダークブラウン"
+            },
+            {
+              "value": "v3",
+              "label": "3 · ブラウン"
+            },
+            {
+              "value": "v4",
+              "label": "4 · ダークブロンド"
+            },
+            {
+              "value": "v5",
+              "label": "5 · 赤"
+            },
+            {
+              "value": "v6",
+              "label": "6 · ライトブロンド"
+            },
+            {
+              "value": "v7",
+              "label": "7 · グレー・白"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "thickness",
+          "label": "毛发粗细",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · 細くてやわらかい"
+            },
+            {
+              "value": "v2",
+              "label": "2 · 普通の太さ"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 太くて硬い"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "pregnancy",
+          "label": "孕哺情况",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · はい"
+            },
+            {
+              "value": "v2",
+              "label": "2 · いいえ"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 答えたくない"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "price",
+          "label": "价格偏好",
+          "default": "any",
+          "options": [
+            {
+              "value": "any",
+              "label": "不限"
+            },
+            {
+              "value": "v1",
+              "label": "1 · コスパ重視"
+            },
+            {
+              "value": "v2",
+              "label": "2 · バランス重視"
+            },
+            {
+              "value": "v3",
+              "label": "3 · 品質重視"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "target",
+          "label": "目标结果",
+          "default": "unknown",
+          "options": [
+            {
+              "value": "unknown",
+              "label": "不推荐"
+            },
+            {
+              "value": "air10",
+              "label": "A · Air 10 Max"
+            },
+            {
+              "value": "xmax",
+              "label": "B · X Max"
+            },
+            {
+              "value": "pro",
+              "label": "C · Air Pro S"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "result",
+      "name": "推荐产品",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "每个位置只配置一次。请选择商品，未绑定商品时仅可在编辑器预览。未手动选图时依次使用对应文件（A 为 air10.jpg、B 为 xmax.png、C 为 pro.png）和商品主图。"
+        },
+        {
+          "type": "select",
+          "id": "slot",
+          "label": "结果位置",
+          "default": "air10",
+          "options": [
+            {
+              "value": "air10",
+              "label": "A · Air 10 Max"
+            },
+            {
+              "value": "xmax",
+              "label": "B · X Max"
+            },
+            {
+              "value": "pro",
+              "label": "C · Air Pro S"
+            }
+          ]
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "商品"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "PC 图片"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile",
+          "label": "手机图片（选填）"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "标题（留空使用商品名）"
+        },
+        {
+          "type": "textarea",
+          "id": "reason",
+          "label": "匹配理由"
+        },
+        {
+          "type": "text",
+          "id": "feature",
+          "label": "产品卖点"
+        },
+        {
+          "type": "textarea",
+          "id": "details",
+          "label": "推荐理由"
+        },
+        {
+          "type": "text",
+          "id": "offer",
+          "label": "优惠说明"
+        },
+        {
+          "type": "text",
+          "id": "coupon",
+          "label": "优惠码"
+        },
+        {
+          "type": "text",
+          "id": "buy",
+          "label": "购买按钮",
+          "default": "今すぐ購入"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "自定义购买链接"
+        }
+      ]
+    },
+    {
+      "type": "minor",
+      "name": "未满 18 岁",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "label",
+          "label": "引导语",
+          "default": "あなたの診断結果"
+        },
+        {
+          "type": "textarea",
+          "id": "title",
+          "label": "标题",
+          "default": "18 歳未満の方には、安全性及び効果性の観点から、IPL光美容器のご使用をおすすめしません。"
+        },
+        {
+          "type": "textarea",
+          "id": "subtitle",
+          "label": "小标题",
+          "default": "おすすめしない理由"
+        },
+        {
+          "type": "textarea",
+          "id": "details",
+          "label": "说明",
+          "default": "18歳未満の方はホルモン変化が大きいため、脱毛効果が安定しにくく、IPL光美容器の効果が十分に発揮されない可能性があります。このため、ご使用をお勧めしておりません。 18歳以上の方は使用制限はございませんが、色素の薄い毛に対しては効果が出にくい傾向がございます。予めご了承ください。 お客様に最高の体験を提供するため、商品の特性に合わない場合にはお勧めしないことも、私たちのお客様への誠実な姿勢の一環です。"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "limit": 24,
+      "settings": [
+        {
+          "type": "select",
+          "id": "category",
+          "label": "分类",
+          "default": "one",
+          "options": [
+            {
+              "value": "one",
+              "label": "使用条件"
+            },
+            {
+              "value": "two",
+              "label": "IPL 与产品"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "问题"
+        },
+        {
+          "type": "checkbox",
+          "id": "chart",
+          "label": "移动端显示肤色及毛色对照图",
+          "default": false
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "回答"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "IPL 匹配问卷",
+      "blocks": [
+        {
+          "type": "age",
+          "settings": {}
+        },
+        {
+          "type": "gender",
+          "settings": {}
+        },
+        {
+          "type": "skin",
+          "settings": {}
+        },
+        {
+          "type": "hair",
+          "settings": {}
+        },
+        {
+          "type": "thickness",
+          "settings": {}
+        },
+        {
+          "type": "pregnancy",
+          "settings": {}
+        },
+        {
+          "type": "price",
+          "settings": {}
+        },
+        {
+          "type": "result",
+          "settings": {
+            "slot": "air10",
+            "title": "Ulike Air 10 Max",
+            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "feature": "たった2週間でムダ毛96%減少",
+            "details": "高性能と手頃な価格を両立したIPL光美容器。2週間で効果を実感でき、継続使用すると数か月にわたってなめらかな肌をキープできます。"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "slot": "xmax",
+            "title": "Ulike X Max",
+            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "feature": "たった2週間でムダ毛95%減少",
+            "details": "性能と技術を追及するあなたへ——Ulike X MAXは、確かな結果をもたらすために誕生しました。 特に剛毛や密集したムダ毛にお悩みの方（男性を含む）に最適で、短期間で目に見える効果を実現します。 照射の高精度、広範囲の出力、サファイア冷却技術——これらの特長が、家庭用脱毛器の中で Ulike X MAX の卓越した地位を確立しています。"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "slot": "pro",
+            "title": "Ulike Air Pro S",
+            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "feature": "",
+            "details": "手ごろのお値段でありながら、継続使用により3～12週間で確かな効果を実感できる、コスパ優れたモデルです。"
+          }
+        },
+        {
+          "type": "minor",
+          "settings": {}
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q.本製品を使用してはいけない人は？",
+            "answer": "A. 下記のいずれかに該当する場合、本製品のご使用に適しておりません。\n・既知の皮膚疾患を持つ方\n・アレルギー性皮膚炎、湿疹などの皮膚疾患を持つ方\n・光過敏性てんかんや光線過敏症の既往歴がある、または現在罹患している方\n・生理中、妊娠中、または授乳中の方\n・肌が極めて黒い方、または日焼けしている方（肌色チャートをご参照ください）\n・皮膚に傷がある、かさぶたがある、治りかけの傷がある、またがんや血管腫がある部位\n・エステティックの施術を受けた部位、プロテーゼ、または整形手術を受けた部位 \n・タトゥーがある部位"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q. 生理中にUlike光美容器を使用できますか？",
+            "answer": "A. 当社では、生理期間中のIPL光美容器のご使用はお控えいただくことをおすすめしております。この時期はお肌が特に敏感になり、刺激を感じやすい状態となります。お客様の安全を確保し、確かな効果をご実感いただくため、生理期間はご使用をお控えください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q.服薬中の場合、どのくらい経過してからUlike光美容器を使用できますか？",
+            "answer": "A. 一般的には、薬の服用が終了してから最低1週間程度の期間を空けてのご使用をおすすめしております。\n長期間にわたり薬を服用されている場合や、現在治療中の疾患がある場合は、IPL光美容器のご使用はおすすめしておりません。安全に製品をご使用いただくため、まずはかかりつけの医師や薬剤師に必ずご相談ください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q. 軽度の毛嚢炎がある場合、Ulike光美容器を使用できますか？",
+            "answer": "A. 軽度の毛嚢炎であれば、IPL光美容器のご使用いただけます。ご使用前に必ずお肌を十分に保湿してください。ケアの数日前から保湿クリームで肌の水分量を高めることで、皮膚への刺激やさらなるダメージを防ぐことにつながります。\n\nお肌の状態は個人差が大きいため、ご自身の判断でのご使用は避け、必ず事前に専門の医師にご相談ください。その上で、医師の指示に従って安全にご使用いただくことをおすすめいたします。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q. Ulike IPL光美容器はニキビやニキビ跡に効果はありますか？",
+            "answer": "A.Ulike IPL 光美容器は主な目的が脱毛であるため、ニキビやニキビ跡への直接的な効果を保証することはできません。ただし、以下のようないくつかのメリットが期待できる場合がございます。\nUlikeのIPL技術は、コラーゲンの生成を刺激し、肌全体の質感を改善するなど、肌質の向上につながります。これにより、長期的なご使用を通じて、ニキビ跡を軽減する可能性がございます。また、IPL技術はニキビの原因となる細菌の抑制や炎症の緩和に働きかけることで、活動性ニキビを減らすことにもつながります。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q. 乳首・乳輪に使用できますか？",
+            "answer": "A. 乳首や乳輪へのご使用はお控えください。これらの部位の皮膚は非常にデリケートなため、光美容器の使用により不快感やかぶれ、あるいは怪我のリスクが生じる可能性がございます。\nこのようなデリケートゾーンは特に慎重にお取り扱いいただき、敏感な部位専用の方法（眉毛用シェーバーやピンセットによる処理、または専門サロンへ相談するなど）をご検討ください。お肌の安全を最優先に、デリケートな部位には優しくお手入れいただくことは、あらゆる肌トラブルを防ぐために極めて重要です。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "one",
+            "title": "Q. UlikeのIPL光美容器による発がん性のリスクはありますか？",
+            "answer": "A. いいえ、発がん性のリスクはございません。\nIPLは、安全かつ効果的な長期脱毛法として多数の研究が重ねられた、確立された技術です。Ulikeの光美容器は、家庭用美容家電としての安全性基準であるFDAクリアランスをはじめ、FCC、CE、RoHSの認証も取得しています。\nUlikeのIPL技術は、がんや紫外線曝露によるその他の長期的な合併症を引き起こすことはございません。当社は製品ご使用時の安全性を第一に考え、全ての紫外線はフィルターで完全にカットされているため、安心してご使用いただけます。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. IPL技術をおすすめする理由を教えてください。",
+            "answer": "A. IPL技術は、広範囲の波長スペクトルを持つ光エネルギーを肌に届け、光パルスを毛根に照射します。この光は毛のメラニンに吸収され熱に変換されることで、生えてくる毛をより細くし、長期的に毛の成長を抑制します。UlikeのIPL光美容器はFDAの認証を取得しており、従来の脱毛方法と比べて経済的で便利な選択肢を提供します。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "chart": true,
+            "title": "Q. IPLはすべての肌色と毛髪色に効果がありますか？",
+            "answer": "A. IPLは肌色が明るく、黒に近い毛髪色の方に最も効果的です。\nこれは、光エネルギーが主に毛髪のメラニンをターゲットにして作用するため、肌色が極めて濃い場合には、皮膚に含まれるメラニンも光エネルギーを吸収してしまい、皮膚への刺激やダメージのリスクが高まります。\n\nまた、薄茶色、白、赤みがかった色など、メラニンレベルが低い毛髪色の場合、毛をターゲットとすることが難しくなるため、IPLの効果は十分に得られない可能性がございます。\n\nIPL脱毛の効果と安全性を確保するために、ご購入前には当社の肌色チャートをご参照いただき、ご自身の肌色・毛髪色に適しているかご確認ください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. IPL光美容器はすべての方に適していますか？",
+            "answer": "A.  誠に恐れ入りますが、下記のいずれかに該当する場合、本製品をご使用いただけません。\n・光過敏性てんかん、光線過敏症の症状がある（または既往歴がある）方、もしくは既知の皮膚疾患をお持ちの方\n・アレルギー性皮膚炎、湿疹などの皮膚疾患がある方\n・生理中、妊娠中、または授乳中の方\n・肌が極めて黒い方、または日焼けしている方"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. IPL脱毛は安全ですか？",
+            "answer": "A. はい、安全にご使用いただけます。IPL 脱毛は、安全かつ効果的な長期脱毛法として、多数の研究が重ねられた確立された技術であり、世界中で人気の選択肢となっております。Ulikeは、家庭での安全な使用が認められたFDAクリアランスを取得しており、FCC、CE、RoHSの各種国際認証も取得しています。また、製品設計上、全ての紫外線をフィルターによって完全に遮断しており、お肌を守ります。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. Ulike光美容器は永久脱毛の効果がありますか？",
+            "answer": "A. Ulikeは、長期的にムダ毛の成長を抑制する光美容器です。フルコースの脱毛期間を終了した後、お手入れした部位の毛は大幅に減少し、ほぼムダ毛のない状態になることが期待できます。\nただし、光美容器が効果を発揮するのは、成長期（アナゲン期）にある毛嚢のみです。お手入れ時に休止期にある毛は、その後自然に成長期に移行するため、再び生えてくる可能性がございます。\nその場合は、数週間ごとにUlikeでメンテナンス照射を続けていただくことで、長期的にきれいな肌状態をキープできます。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. Ulike光美容器は全身に使えますか？",
+            "answer": "A. Ulike光美容器は、全身のほとんどの部位で安心してご使用いただけます。\nただし、以下の部位や肌の状態では、安全上の理由からご使用をお控えください。\n・目および目の周り\n・タトゥー（刺青）のある部位\n・傷口、炎症、あざのある部位\n・整形手術や形成外科手術を受けた部位\n・強い日焼けをした部位\n・その他ほくろやいぼなどの敏感な部位"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. Ulike光美容器は、デリケートゾーン（VIOライン）に使用できますか？",
+            "answer": "A. はい、Ulike光美容器はVライン、Iライン、Oラインを含むデリケートゾーンにもご使用いただけます。ただし、粘膜部分や皮膚が極めて薄い敏感な箇所への直接使用はお控えください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. IPL脱毛に痛みはありますか？",
+            "answer": "A. Ulike光美容器は、痛みレスの優しい使用感を提供いたします。\nIPL技術はレーザー脱毛に比べ、比較的に痛みが少ない脱毛方法です。さらにUlikeは、独自のサファイア冷感技術を搭載しており、照射時の痛みや不快感を最大限に軽減しております。ぜひ一度、安心してお試しください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. Ulike光美容器の使用頻度を教えてください。",
+            "answer": "A. 最初の1か月間は、効果的に作用させるために週3回の使用をおすすめします。その後は、必要に応じて2週間に1回、または月に1回のご使用で、メンテナンスとしてご利用いただけます。また、ご自身のムダ毛の濃さや生え方に合わせて、使用頻度や出力レベルを柔軟に調整してください。毛が濃い部位や気になる部分がある場合は、出力レベルを少し上げるか、一時的に使用頻度の調整を行ってください。その際は、必ず使用後の肌状態を確認し、赤みやかゆみ、痛みなどの不快感が生じないように調整してください。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. 男性もUlike光美容器を使用できますか？",
+            "answer": "A. はい、男性の方もご利用いただけます。Ulike光美容器は、性別を問わず、すべての方が安心してご使用いただけるよう設計されています。"
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "category": "two",
+            "title": "Q. Ulikeの製品は保証サービスありますか？",
+            "answer": "A. はい、すべてのUlike製品には2年間の保証サービスをご提供しております。保証期間中、製造上の不具合により製品が正常に作動しなくなった場合、無償交換の対象となります。保証サービスの詳細については、「利用規約」をご覧ください。"
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "title": "待配置"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

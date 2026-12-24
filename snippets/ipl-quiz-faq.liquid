@@ -1,0 +1,29 @@
+{% assign items = blocks | where: 'type', 'faq' %}
+<div hidden tabindex="-1" class="iq-card iq-long iq-faq" data-step="faq">
+  <div class="iq-faq-head">
+    <h2>{{ cfg.faq | escape }}</h2>
+    <button type="button" class="iq-mobile" data-action="previous">{{ cfg.back | escape }}</button>
+  </div>
+  <div class="iq-actions">
+    <button type="button" class="iq-btn iq-outline" data-tab="one" aria-pressed="true">{{ cfg.tab1 | escape }}</button>
+    <button type="button" class="iq-btn iq-outline" data-tab="two" aria-pressed="false">{{ cfg.tab2 | escape }}</button>
+  </div>
+  {% assign opened_two = false %}
+  {% for item in items %}
+    <details data-category="{{ item.settings.category }}" {{ item.shopify_attributes }}{% if forloop.first %} open{% elsif item.settings.category == 'two' and opened_two == false %} open{% endif %}>
+      <summary>{{ item.settings.title | escape }}</summary>
+      <p>{{ item.settings.answer | escape | newline_to_br }}</p>
+    </details>
+    {% if item.settings.category == 'two' %}{% assign opened_two = true %}{% endif %}
+    {% if item.settings.chart %}
+      <div class="iq-mobile iq-chart" data-category="{{ item.settings.category }}">
+        {% render 'ipl-quiz-chart', blocks: blocks %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  <p>{{ cfg.contact_text | escape }}</p>
+  <div class="iq-actions">
+    <a class="iq-btn iq-outline" href="{{ cfg.contact | default: '/pages/contact' }}">お問い合わせ</a>
+    <button type="button" class="iq-btn iq-outline" data-action="previous">{{ cfg.back | escape }}</button>
+  </div>
+</div>

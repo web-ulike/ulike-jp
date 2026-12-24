@@ -370,6 +370,22 @@ font-size: 13px;
     padding: 22px 0;
 }
 }
+
+  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+    @media (min-width: 1024px) {
+      #shopify-section-{{ section.id }} .faq-module .custom-h2 { font-size: 45px; }
+      #shopify-section-{{ section.id }} .faq-module .product-instruction-ul { margin-top: 86px; }
+      #shopify-section-{{ section.id }} .faq-module .instruction-list-top { padding: 50px 0; }
+      #shopify-section-{{ section.id }} .faq-module .instruction-list-tle { font-size: 22px; }
+      #shopify-section-{{ section.id }} .faq-module .more-link__button { margin-top: 66px; }
+    }
+    @media (max-width: 1023px) {
+      #shopify-section-{{ section.id }} .faq-module .custom-h2 { line-height: 1.5; }
+      #shopify-section-{{ section.id }} .faq-module .product-instruction-ul { margin-top: 56px; }
+      #shopify-section-{{ section.id }} .faq-module .instruction-list-top { padding: 21px 0; }
+      #shopify-section-{{ section.id }} .faq-module .instruction-list-tle { padding-right: 12px; line-height: 1.3; }
+    }
+  {% endif %}
 </style>
    <section>
     <!-- 產品使用說明模块 -->

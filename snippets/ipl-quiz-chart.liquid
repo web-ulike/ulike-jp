@@ -1,0 +1,32 @@
+{% assign chart_types = 'skin,hair' | split: ',' %}
+{% for key in chart_types %}
+  {% assign question = blocks | where: 'type', key | first %}
+  <h3>{% if key == 'skin' %}肌色{% else %}毛髪色{% endif %}</h3>
+  {% for group in (1..2) %}
+    {% if group == 1 %}
+      <h4>{% if key == 'skin' %}安全かつ効果が見えやすい{% else %}効果が見えやすい{% endif %}</h4>
+      {% assign start = 1 %}
+      {% assign end_index = 4 %}
+    {% else %}
+      <h4>{% if key == 'skin' %}おすすめしない{% else %}効果が見えにくい{% endif %}</h4>
+      {% assign start = 5 %}
+      {% assign end_index = 7 %}
+    {% endif %}
+    <div>
+      {% for i in (start..end_index) %}
+        {% liquid
+          assign label_key = 'option' | append: i
+          assign pic_key = 'pic' | append: i
+          assign filename = key | append: i | append: '.png'
+          assign pic = question.settings[pic_key] | default: images[filename]
+        %}
+        {% if question.settings[label_key] != blank %}
+          <span>
+            {% if pic %}{{ pic | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+            {{ question.settings[label_key] | escape }}
+          </span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+{% endfor %}
