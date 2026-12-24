@@ -1,40 +1,3 @@
-{%- if request.page_type == 'index' and section.settings.mobile_timer_start != blank and section.settings.mobile_timer_end != blank -%}
-  <style>
-    @media (max-width: 740px) {
-      body.jp-timer-pending:not(:has(> .essential_countdown_annoucement_bar_wrapper))::before {
-        content: "";
-        display: block;
-        height: {{ section.settings.mobile_timer_height }}px;
-      }
-    }
-  </style>
-  <script>
-    (() => {
-      const start = Date.parse({{ section.settings.mobile_timer_start | json }});
-      const end = Date.parse({{ section.settings.mobile_timer_end | json }});
-      const now = Date.now();
-      if (!(start <= now && now < end) || !matchMedia('(max-width: 740px)').matches) return;
-
-      // Essential Countdown prepends the bar after first paint. Release the slot
-      // on insertion so closing or expiring the timer cannot bring it back.
-      const body = document.body;
-      const hasTimer = () => body.querySelector(':scope > .essential_countdown_annoucement_bar_wrapper');
-      if (hasTimer()) return;
-      const release = () => {
-        observer.disconnect();
-        clearTimeout(timeout);
-        body.classList.remove('jp-timer-pending');
-      };
-      const observer = new MutationObserver(() => {
-        if (hasTimer()) release();
-      });
-      const timeout = setTimeout(release, Math.min(8000, end - now));
-      observer.observe(body, { childList: true });
-      body.classList.add('jp-timer-pending');
-    })();
-  </script>
-{%- endif -%}
-
 <style>
   :root {
     --enable-sticky-announcement-bar: {% if section.settings.announcement_bar_position == 'non_sticky' or section.settings.announcement_bar_position == 'sticky_desktop' %}0{% else %}1{% endif %};
@@ -150,9 +113,6 @@
     }
 
     #shopify-section-{{ section.id }} .announcement-bar__message {
-      {% if request.page_type == 'index' %}
-        font-family: system-ui, sans-serif;
-      {% endif %}
       font-size: {{ message_size | minus: 2 }}px;
     }
   }
@@ -411,28 +371,6 @@
     }
   ],
   "settings": [
-    {
-      "type": "text",
-      "id": "mobile_timer_start",
-      "label": "首页手机端倒计时占位开始时间",
-      "info": "与 Essential Countdown 同步，使用带时区的时间，如 2026-12-18T11:48:00+09:00。留空关闭。"
-    },
-    {
-      "type": "text",
-      "id": "mobile_timer_end",
-      "label": "首页手机端倒计时占位结束时间",
-      "info": "例如 2026-12-18T23:59:00+09:00。活动提前下线时请清空。"
-    },
-    {
-      "type": "range",
-      "id": "mobile_timer_height",
-      "label": "首页手机端倒计时预留高度",
-      "min": 50,
-      "max": 150,
-      "step": 1,
-      "unit": "px",
-      "default": 101
-    },
     {
       "type": "select",
       "id": "announcement_bar_position",

@@ -173,7 +173,7 @@
     }
   }
 
-  {% if template.name == 'page' and template.suffix == 'luke_test' %}
+  {% if st.use_new_year_layout %}
     #shopify-section-{{ section.id }} .pd2026-countdown .pd2026-countdown__inner { min-height: 126px !important; padding: 39px 0 18px !important; }
     @media (max-width: 767px) {
       #shopify-section-{{ section.id }} .pd2026-countdown .pd2026-countdown__inner { min-height: 135px !important; padding: 38px 0 20px !important; flex-wrap: wrap; }
@@ -258,6 +258,7 @@
 {
   "name": "2026 PD Countdown",
   "settings": [
+    { "type": "checkbox", "id": "use_new_year_layout", "label": "使用新年倒计时布局", "default": false },
     { "type": "color", "id": "background_color", "label": "Background color", "default": "#EAF8FF" },
     { "type": "color", "id": "number_background_color", "label": "数字背景颜色", "default": "#190A0A" },
     { "type": "color", "id": "number_text_color", "label": "倒计时数字颜色", "default": "#FFFFFF" },
