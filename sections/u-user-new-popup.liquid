@@ -1236,40 +1236,42 @@
         ].join('-');
       }
 
-      function checkAndShowPopup() {
-        if (!timerEnded || !hasScrolled) return;
-        const today = getLocalDate();
-        if (shownDate === today || isSubscribed()) return;
-
-        let popupData = {};
+      function recordPopupShown(today) {
+        shownDate = today;
         try {
-          popupData = JSON.parse(localStorage.getItem('ulike-popupData')) || {};
-        } catch (error) {
-          // Reset malformed popup data so it cannot block the modal.
+          localStorage.setItem('ulike-popupData', JSON.stringify({ date: today, count: 1 }));
+        } catch {
+          // 浏览器禁用存储时，仅在当前页面去重。
         }
-        const sessionDate = sessionStorage.getItem('ulike-popupShown');
-        // 旧版本只记录 true，沿用当日已有的展示记录。
-        if (sessionDate === today || (sessionDate === 'true' && popupData.date === today)) {
-          shownDate = today;
-          sessionStorage.setItem('ulike-popupShown', today);
-          return;
+      }
+
+      function showPopupOnceToday() {
+        const today = getLocalDate();
+        if (shownDate === today || isSubscribed() || thatLogin.is(':visible')) return;
+
+        try {
+          const popupData = JSON.parse(localStorage.getItem('ulike-popupData'));
+          if (popupData?.date === today && popupData.count > 0) {
+            shownDate = today;
+            return;
+          }
+        } catch {
+          // 忽略损坏或不可读取的记录。
         }
 
-        // 如果是新的一天，重置计数
-        if (popupData.date !== today) {
-          popupData.date = today;
-          popupData.count = 0;
-        }
+        recordPopupShown(today);
+        thatLogin.show();
+        trackPopupEvent('vip_impressions', 'show');
+      }
 
-        if (popupData.count < 3 && !thatLogin.is(':visible')) {
-          shownDate = today;
-          trackPopupEvent('vip_impressions', 'show');
-          thatLogin.show();
+      function checkAndShowPopup() {
+        if (!timerEnded || !hasScrolled || shownDate === getLocalDate()) return;
 
-          // 更新次数 & 标记 session 已弹出
-          popupData.count += 1;
-          localStorage.setItem('ulike-popupData', JSON.stringify(popupData));
-          sessionStorage.setItem('ulike-popupShown', today);
+        // 多个标签页同时触发时，依次检查并写入当天的展示记录。
+        if (navigator.locks) {
+          navigator.locks.request('ulike-popupData', showPopupOnceToday);
+        } else {
+          showPopupOnceToday();
         }
       }
 
@@ -1280,9 +1282,8 @@
       }
 
       $(document).on('click', '.g-floating-box', function () {
-        shownDate = getLocalDate();
-
         const subscribed = isSubscribed();
+        if (!subscribed) recordPopupShown(getLocalDate());
         thatLogin.stop(true, true).toggle(!subscribed);
         thatLoginCoupon.stop(true, true).toggle(subscribed);
         trackPopupEvent('vip_Teaser', 'click');
