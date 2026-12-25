@@ -238,7 +238,7 @@
                     {% if current.available %}{{ cfg.buy_label }}{% else %}{{ 'product.form.sold_out' | t }}{% endif %}
                   </button>
                 {% endunless %}
-                <a href="{{ item.link | default: current.url | default: product.url | escape }}" {% if item.link == blank %}data-details{% endif %}>{{ cfg.details_label }}</a>
+                <a href="{{ item.link | default: current.url | default: product.url | escape }}" target="_blank" rel="noopener noreferrer" {% if item.link == blank %}data-details{% endif %}>{{ cfg.details_label }}</a>
               </div>
               <div class="act-feedback visually-hidden" role="status" aria-live="polite"></div>
             {% endform %}
