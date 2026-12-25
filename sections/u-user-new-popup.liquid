@@ -1217,7 +1217,7 @@
       const popupDelay = 4000;
       let timerEnded = false;
       let hasScrolled = false;
-      let shownDate = '';
+      let shownThisSession = false;
 
       function isSubscribed() {
         try {
@@ -1236,42 +1236,48 @@
         ].join('-');
       }
 
-      function recordPopupShown(today) {
-        shownDate = today;
-        try {
-          localStorage.setItem('ulike-popupData', JSON.stringify({ date: today, count: 1 }));
-        } catch {
-          // 浏览器禁用存储时，仅在当前页面去重。
-        }
+      function recordPopupShown() {
+        shownThisSession = true;
+        // 不设置过期时间，同站的所有标签页共享本次浏览器会话。
+        document.cookie = 'ulike-popupShown=1; Path=/; SameSite=Lax';
       }
 
-      function showPopupOnceToday() {
-        const today = getLocalDate();
-        if (shownDate === today || isSubscribed() || thatLogin.is(':visible')) return;
+      function showPopupOncePerSession() {
+        if (shownThisSession || isSubscribed() || thatLogin.is(':visible')) return;
+        if (document.cookie.split(';').some((item) => item.trim() === 'ulike-popupShown=1')) {
+          shownThisSession = true;
+          return;
+        }
 
+        // 保留跨会话每天最多自动展示 3 次的限制。
+        const today = getLocalDate();
+        let count = 0;
         try {
           const popupData = JSON.parse(localStorage.getItem('ulike-popupData'));
-          if (popupData?.date === today && popupData.count > 0) {
-            shownDate = today;
-            return;
-          }
+          if (popupData?.date === today) count = Number(popupData.count) || 0;
         } catch {
           // 忽略损坏或不可读取的记录。
         }
+        if (count >= 3) return;
 
-        recordPopupShown(today);
+        recordPopupShown();
+        try {
+          localStorage.setItem('ulike-popupData', JSON.stringify({ date: today, count: count + 1 }));
+        } catch {
+          // 本地存储不可用时仍按会话去重。
+        }
         thatLogin.show();
         trackPopupEvent('vip_impressions', 'show');
       }
 
       function checkAndShowPopup() {
-        if (!timerEnded || !hasScrolled || shownDate === getLocalDate()) return;
+        if (!timerEnded || !hasScrolled || shownThisSession) return;
 
-        // 多个标签页同时触发时，依次检查并写入当天的展示记录。
+        // 多个标签页同时触发时，依次检查并写入会话 Cookie。
         if (navigator.locks) {
-          navigator.locks.request('ulike-popupData', showPopupOnceToday);
+          navigator.locks.request('ulike-popupShown', showPopupOncePerSession);
         } else {
-          showPopupOnceToday();
+          showPopupOncePerSession();
         }
       }
 
@@ -1283,7 +1289,7 @@
 
       $(document).on('click', '.g-floating-box', function () {
         const subscribed = isSubscribed();
-        if (!subscribed) recordPopupShown(getLocalDate());
+        if (!subscribed) recordPopupShown();
         thatLogin.stop(true, true).toggle(!subscribed);
         thatLoginCoupon.stop(true, true).toggle(subscribed);
         trackPopupEvent('vip_Teaser', 'click');
