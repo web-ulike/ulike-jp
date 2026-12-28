@@ -20,7 +20,8 @@
       assign page_param = paginate.page_param
     endpaginate
   endif
-  if featured_blog.articles_count > 0
+  assign featured_article = st.feature_article
+  if featured_article == blank and featured_blog.articles_count > 0
     paginate featured_blog.articles by 50
       assign recent_news = featured_blog.articles | sort: 'updated_at' | reverse
       assign featured_article = recent_news.first
@@ -28,6 +29,8 @@
       assign news_page_count = paginate.pages
       assign news_page_param = paginate.page_param
     endpaginate
+  endif
+  if featured_article != blank
     assign feature_image = featured_article.metafields.custom.news_list_image.value | default: featured_article.image
     assign feature_title = featured_article.title
     assign feature_date = featured_article.updated_at | date: '%Y.%m.%d'
@@ -517,7 +520,7 @@
         {%- endif -%}
       <div class="jp-blog-topics__left">
         <div class="jp-blog-topics__feature"
-          {% if featured_article %}
+          {% if news_page_count > 1 %}
             data-news-card
             data-updated-at="{{ featured_article.updated_at | date: '%s' }}"
             data-source-page="{{ news_source_page }}"
@@ -877,7 +880,17 @@
     },
     {
       "type": "header",
-      "content": "Featured fallback for an empty news blog"
+      "content": "Left featured article"
+    },
+    {
+      "type": "article",
+      "id": "feature_article",
+      "label": "Featured article",
+      "info": "Select an article to keep it on the left. Leave blank to show the most recently updated News article."
+    },
+    {
+      "type": "header",
+      "content": "Fallback when no article is available"
     },
     {
       "type": "image_picker",
