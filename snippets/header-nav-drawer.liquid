@@ -1,7 +1,3 @@
-{%- assign header_2026_link_title = link.title | strip -%}
-{%- if header_2026_link_title == '製品一覧' -%}
-  {%- render 'header-nav-2026-mobile-products', link: link, section: section -%}
-{%- else -%}
 <details is="menu-details">
   <summary class="drawer__menu-item block text-2xl font-bold leading-none tracking-tight cursor-pointer relative" aria-expanded="false">
     {{- link.title | escape -}}
@@ -113,4 +109,3 @@
     </ul>
   </div>
 </details>
-{%- endif -%}
