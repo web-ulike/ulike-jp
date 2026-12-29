@@ -1,5 +1,4 @@
 {% assign s = section.settings %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-notice">
   <div class="w26-wrap">
     <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading | replace: 'ご注意事項・', 'ご注意事項・<br class="w-mobile">' }}</h2>
@@ -55,7 +54,7 @@
   </div>
 </section>
 
-{% stylesheet %}
+<style>
 .w26-section.w26-notice .w26,.w26-section.w26-notice .w-admin-box { background:var(--soft)}
 .w26-section.w26-notice article.w-card { margin-top:20px; padding:32px 36px; border-color:#e3e3e5}
 .w26-section.w26-notice h3 { display:flex; gap:10px; align-items:center; font-size:22px; color:#252525; margin-bottom:14px}
@@ -88,7 +87,7 @@
   .w26-section.w26-notice .w-contact-link { background:white; border-color:#e4e4e7; color:#252525; font-size:14px; min-height:48px; margin-top:8px; gap:8px }
   .w26-section.w26-notice .w-contact-link:after { content:'›' }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {

@@ -10,7 +10,6 @@
     assign has_paid = true
   endif
 %}
-{% render 'warranty-base-2026' %}
 <section class="w26{% unless has_paid %} w-free-only{% endunless %}" id="warranty-plans">
   <div class="w26-wrap">
     <div class="w-head to-top">
@@ -84,7 +83,7 @@
   </div>
 </section>
 
-{% stylesheet %}
+<style>
 .w26-section.w26-plans h2 { font-weight:500; color:#141416}
 .w26-section.w26-plans h2 em { color:#d1195a}
 .w26-section.w26-plans .w-chart { background:var(--soft); padding:32px 48px 28px; margin:32px 0; border-radius:4px}
@@ -193,7 +192,7 @@
   .w26-section.w26-plans .w-plan-check { width:16px; height:16px; margin-top:2px; color:#e50046 }
   .w26-section.w26-plans .w-note { font-size:11px; line-height:18px; margin-top:20px }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {

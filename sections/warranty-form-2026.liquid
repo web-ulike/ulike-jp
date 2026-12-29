@@ -3,7 +3,6 @@
 {% if duplicate_message == blank or duplicate_message == 'この注文番号はすでに登録されています。' or duplicate_message == 'この注文番号での延長保証はすでにお申し込み済みです。' %}
   {% assign duplicate_message = 'この注文番号では、すでに延長保証の申請が行われています。重複して申請することはできません。' %}
 {% endif %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-form">
   <div class="w26-wrap">
     <div class="w-head to-top"><h2>{{ s.heading | escape | replace: '延長保証お申し込み', '延長保証<br class="w-mobile">お申し込み' }}</h2><p>{{ s.desc | escape | newline_to_br }}</p></div>
@@ -163,7 +162,7 @@
 <script src="{{ 'warranty-phone-2026.js' | asset_url }}" defer></script>
 <script src="{{ 'warranty-flags-2026.js' | asset_url }}" defer></script>
 <script src="{{ 'warranty-form-2026.js' | asset_url }}" defer></script>
-{% stylesheet %}
+<style>
 .w26-section.w26-form .w26 { background:#f7f7f8; padding-top:32px}
 .w26-section.w26-form .w-head { margin-bottom:32px }
 .w26-section.w26-form .w-head p { max-width:440px }
@@ -323,7 +322,7 @@
   .w26-form [data-dial] { border-color:#d6d7dc }
   .w26-form .w-phone-row button { padding:0 8px; font-size:13px }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {
