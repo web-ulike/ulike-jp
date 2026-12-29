@@ -8,7 +8,19 @@
     {% if settings.favicon != blank %}
       <link rel="icon" href="{{ settings.favicon | image_url: width: 32 }}">
     {% endif %}
-    {% if request.design_mode %}
+    {% if template.suffix == 'warranty-2026' %}
+      {% render 'css-variables', direction: 'ltr' %}
+      {{ 'theme.css' | asset_url | stylesheet_tag }}
+      {{ 'custom.css' | asset_url | stylesheet_tag }}
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
+      <style>
+        #MainContent { --header-height: 0px; font-family: "Noto Sans JP", sans-serif; }
+      </style>
+      <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" defer></script>
+      <script src="{{ 'custom.js' | asset_url }}" defer></script>
+      <script src="{{ 'scroll-animation.js' | asset_url }}" defer></script>
+    {% endif %}
+    {% if request.design_mode or template.suffix == 'warranty-2026' %}
       {{ content_for_header }}
     {% endif %}
     <style>
