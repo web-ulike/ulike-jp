@@ -1,0 +1,191 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-notice">
+  <div class="w26-wrap">
+    <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading | replace: 'ご注意事項・', 'ご注意事項・<br class="w-mobile">' }}</h2>
+    <article class="w-card to-top" style="transition-delay: .12s">
+      <h3>
+        {% if s.policy != blank %}
+          <picture>
+            <img
+              src="{{ s.policy | image_url: width: 1000 }}"
+              srcset="{% render 'image-attributes', image: s.policy, sizes: '100,200,400,640,1000', sizes_only: true %}"
+              sizes="(max-width: 768px) 90vw, 360px"
+              width="{{ s.policy.width }}"
+              height="{{ s.policy.height }}"
+              alt="{{ s.policy.alt | escape }}"
+              loading="lazy"
+            >
+          </picture>
+        {% endif %}
+      <span>{{ s.terms | escape }}</span></h3>
+      {% assign rule_lines = s.rules | newline_to_br | split: '<br />' %}
+      <ul class="w-rule-list">
+        {% for line in rule_lines %}
+          {% assign clean_rule = line | strip | remove_first: '・' %}
+          {% if clean_rule != blank %}<li>{{ clean_rule | escape }}</li>{% endif %}
+        {% endfor %}
+      </ul>
+      <a class="w-ext-link" href="{{ s.terms_url | default: '/pages/warranty-policy' | escape }}" target="_blank" rel="noopener">{{ s.terms_link | escape }}<svg class="w-pc" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </article>
+    <article class="w-card to-top" style="transition-delay: .2s">
+      <h3>
+        {% if s.lock != blank %}
+          <picture>
+            <img
+              src="{{ s.lock | image_url: width: 1000 }}"
+              srcset="{% render 'image-attributes', image: s.lock, sizes: '100,200,400,640,1000', sizes_only: true %}"
+              sizes="(max-width: 768px) 90vw, 360px"
+              width="{{ s.lock.width }}"
+              height="{{ s.lock.height }}"
+              alt="{{ s.lock.alt | escape }}"
+              loading="lazy"
+            >
+          </picture>
+        {% endif %}
+      <span>{{ s.privacy | escape }}</span></h3>
+      <p class="w-privacy-desc">{{ s.description | escape | newline_to_br }}</p>
+      <div class="w-admin-box">
+        <b>{{ s.contact | escape }}</b>
+        <p>{{ s.address | escape | newline_to_br }}</p>
+        <a class="w-ext-link w-contact-link" href="{{ s.contact_url | default: '/pages/contact' | escape }}" target="_blank" rel="noopener noreferrer">{{ s.contact_btn | escape }}<svg class="w-pc" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+      <a class="w-ext-link" href="{{ s.privacy_url | default: '/policies/privacy-policy' | escape }}" target="_blank" rel="noopener">{{ s.privacy_link | escape }}<svg class="w-pc" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </article>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-notice .w26,.w26-section.w26-notice .w-admin-box { background:var(--soft)}
+.w26-section.w26-notice article.w-card { margin-top:20px; padding:32px 36px; border-color:#e3e3e5}
+.w26-section.w26-notice h3 { display:flex; gap:10px; align-items:center; font-size:22px; color:#252525; margin-bottom:14px}
+.w26-section.w26-notice h3 picture { width:20px; flex-shrink:0}
+.w26-section.w26-notice .w-rule-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; color:#252525; font-size:16px; line-height:1.68}
+.w26-section.w26-notice .w-rule-list li { display:flex; align-items:flex-start; gap:8px}
+.w26-section.w26-notice .w-rule-list li:before { content:'・'; flex-shrink:0}
+.w26-section.w26-notice .w-privacy-desc { color:#252525; font-size:16px; line-height:1.68}
+.w26-section.w26-notice .w-admin-box { padding:16px 20px; margin-top:14px; border-radius:4px; font-size:15px}
+.w26-section.w26-notice .w-admin-box b { display:block; color:#252525; margin-bottom:4px}
+.w26-section.w26-notice .w-admin-box p { color:#6e6e6e; line-height:1.6}
+.w26-section.w26-notice .w-ext-link { display:inline-flex; align-items:center; gap:8px; color:var(--red); font-size:16px; font-weight:500; margin-top:16px; line-height:1.5}
+.w26-section.w26-notice .w-contact-link { margin-top:10px}
+@media (max-width: 768px) {
+  .w26-section.w26-notice article.w-card { margin-top:16px; padding:18px 16px; border:0 }
+  .w26-section.w26-notice h3 { align-items:flex-start; font-size:16px; gap:8px; margin-bottom:12px }
+  .w26-section.w26-notice h3 picture { margin-top:2px }
+  .w26-section.w26-notice .w-rule-list { font-size:13px; gap:14px; line-height:21px }
+  .w26-section.w26-notice .w-rule-list li { gap:5px }
+  .w26-section.w26-notice .w-rule-list li:before { color:var(--red) }
+  .w26-section.w26-notice .w-privacy-desc { font-size:13px; line-height:21px }
+  .w26-section.w26-notice .w-admin-box { font-size:12px; padding:12px; margin-top:12px; overflow-wrap:anywhere }
+  .w26-section.w26-notice .w-admin-box b { font-size:13px; margin-bottom:8px }
+  .w26-section.w26-notice .w-ext-link { display:flex; justify-content:center; text-align:center; padding:12px 20px; min-height:46px; border:1px solid #ffb7cd; border-radius:4px; font-size:13px; margin-top:12px }
+  .w26-section.w26-notice .w-contact-link { background:white; border-color:#e3e3e5; color:#252525 }
+  .w26-section.w26-notice .w-contact-link:after { content:'›' }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-注意事项-2026",
+  "class": "w26-section w26-notice",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "IMPORTANT NOTICE & PRIVACY"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题",
+      "default": "ご注意事項・個人情報の取扱いについて"
+    },
+    {
+      "type": "image_picker",
+      "id": "policy",
+      "label": "notice-policy"
+    },
+    {
+      "type": "text",
+      "id": "terms",
+      "label": "条款标题",
+      "default": "〈延長保証規約への同意およびご注意事項〉"
+    },
+    {
+      "type": "textarea",
+      "id": "rules",
+      "label": "条款内容",
+      "default": "・本サービスへのお申込みには、当社所定の「Ulike 延長保証規約」にご同意いただく必要があります。\n・3年目の無料延長保証を受けるには、ご購入日から90日以内の製品登録およびUlike公式LINEアカウントの友だち登録の継続が必要です。（通常のメーカー保証2年間は、友だち登録の有無にかかわらず適用されます。）\n・保証対象は公式ストア・正規販売店でご購入の光美容器本体のみとし、ACアダプター・電源コード等の付属品・消耗品は対象外です。\n・有償延長保証をご購入いただいた場合も、製品登録が完了していない場合は保証適用外となりますのでご注意ください。\n・保証を受ける権利を第三者に譲渡することはできません。また、本保証サービスの購入代金は返金いたしかねます。"
+    },
+    {
+      "type": "url",
+      "id": "terms_url",
+      "label": "条款地址"
+    },
+    {
+      "type": "text",
+      "id": "terms_link",
+      "label": "条款链接",
+      "default": "Ulike 延長保証規約・保証ポリシーの要点を確認する"
+    },
+    {
+      "type": "image_picker",
+      "id": "lock",
+      "label": "notice-lock"
+    },
+    {
+      "type": "text",
+      "id": "privacy",
+      "label": "隐私标题",
+      "default": "〈個人情報の取扱いについて〉"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "隐私说明",
+      "default": "本登録でお預かりした個人情報（お名前、メールアドレス、電話番号、ご購入情報、製品シリアル番号、修理・交換履歴等）は、延長保証の適用確認、アフターサポートのご提供、および関連するご案内の目的にのみ利用し、当社のプライバシーポリシーに基づき適切に管理いたします。"
+    },
+    {
+      "type": "text",
+      "id": "contact",
+      "label": "联系标题",
+      "default": "個人情報取扱事業者・お問い合わせ窓口"
+    },
+    {
+      "type": "textarea",
+      "id": "address",
+      "label": "联系信息",
+      "default": "個人情報取扱事業者：Ulike株式会社\nお問い合わせ窓口：ユーライクジャパン株式会社\n〒107-0061 東京都港区北青山 2-14-4 the ARGYLE aoyama 6F\n050-3161-3100（平日 10:00〜18:00、土日祝・年末年始を除く） / jpsupport@ulikeglobal.com"
+    },
+    {
+      "type": "url",
+      "id": "contact_url",
+      "label": "联系地址"
+    },
+    {
+      "type": "text",
+      "id": "contact_btn",
+      "label": "联系链接",
+      "default": "お問い合わせ先を確認する"
+    },
+    {
+      "type": "url",
+      "id": "privacy_url",
+      "label": "隐私地址"
+    },
+    {
+      "type": "text",
+      "id": "privacy_link",
+      "label": "隐私链接",
+      "default": "プライバシーポリシーの概要を確認する"
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-注意事项-2026"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,109 @@
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-nav">
+  <div class="w26-wrap">
+    <nav>
+      {% for block in section.blocks %}
+        <a href="#{{ block.settings.target | escape }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}<span>↓</span></a>
+      {% endfor %}
+    </nav>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-nav { position:sticky; top:calc(var(--enable-sticky-header, 1) * var(--header-height, 0px) + var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px)); z-index:3; transition:top 220ms ease}
+body:has(.header-2026--scroll-hidden) .w26-section.w26-nav { top:calc(var(--enable-sticky-announcement-bar, 0) * var(--announcement-bar-height, 0px))}
+.w26-section.w26-nav .w26 { position:relative; background:#f1f1f3; padding:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.w26-section.w26-nav nav { display:flex; justify-content:safe center; overflow:auto; gap:36px; white-space:nowrap; scrollbar-width:none}
+.w26-section.w26-nav nav::-webkit-scrollbar { display:none}
+.w26-section.w26-nav nav a { display:inline-flex; align-items:center; gap:6px; line-height:62px; font-weight:500; font-size:14px; color:#252525}
+.w26-section.w26-nav nav a span { font-size:12px; color:#6e6e6e}
+.w26-section.w26-nav nav a:hover,.w26-section.w26-nav nav a:hover span { color:var(--red)}
+@media (max-width: 768px) {
+  .w26-section.w26-nav .w26-wrap { width:100%}
+  .w26-section.w26-nav .w26:after { content:''; position:absolute; top:0; right:0; bottom:0; width:28px; background:linear-gradient(90deg,rgba(241,241,243,0),#f1f1f3); pointer-events:none}
+  .w26-section.w26-nav nav { justify-content:flex-start; gap:16px; padding:0 28px 0 16px}
+  .w26-section.w26-nav nav a { line-height:54px}
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-页内导航-2026",
+  "class": "w26-section w26-nav",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "导航项",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "文案"
+        },
+        {
+          "type": "text",
+          "id": "target",
+          "label": "模块锚点"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-页内导航-2026",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "label": "保証概要",
+            "target": "warranty-about"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "お申込み条件",
+            "target": "warranty-terms"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "対象製品",
+            "target": "warranty-products"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "保証プラン・期間",
+            "target": "warranty-plans"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "お申込み方法",
+            "target": "warranty-steps"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "注意事項",
+            "target": "warranty-notice"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "label": "よくあるご質問",
+            "target": "warranty-faq"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
