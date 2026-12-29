@@ -132,6 +132,7 @@
 {% stylesheet %}
 .w26-section.w26-bonus .w26 { padding:80px 0}
 .w26-section.w26-bonus h2.w-pc { font-size:34px}
+.w26-section.w26-bonus .w-head { margin-bottom:32px }
 .w26-section.w26-bonus .w-head p { font-size:14px}
 .w26-section.w26-bonus .w-card { --accent:var(--red); border-color:#e3e3e5; padding:30px; display:flex; flex-direction:column; gap:12px}
 .w26-section.w26-bonus .w-line-card { --accent:var(--green); border-color:#b4ddc3; display:grid; grid-template-columns:1fr 166px; grid-template-rows:auto 1fr auto auto; gap:14px 24px; align-items:start}
@@ -176,12 +177,18 @@
 @media (min-width:769px) {
   .w26-section.w26-bonus .w-card { display:grid; grid-template-columns:minmax(0,1fr); grid-row:span 3; grid-template-rows:subgrid; row-gap:12px }
   .w26-section.w26-bonus .w-ref-content { display:flex; flex-direction:column; gap:12px }
-  .w26-section.w26-bonus .w-line-content { display:grid; grid-template-columns:minmax(0,1fr) clamp(130px,11vw,166px); gap:14px 20px; align-items:center }
+  .w26-section.w26-bonus .w-line-content { display:grid; grid-template-columns:minmax(0,1fr) clamp(130px,11vw,160px); gap:14px 20px; align-items:center }
   .w26-section.w26-bonus .w-line-card { align-items:stretch }
+}
+@media (min-width:769px) and (max-width:1050px) {
+  .w26-section.w26-bonus .w-grid { grid-template-columns:minmax(0,1fr) }
+  .w26-section.w26-bonus .w-line-content { grid-template-columns:minmax(0,1fr) 150px }
 }
 @media (max-width: 768px) {
   .w26-section.w26-bonus :is(.w-line-content,.w-ref-content) { display:contents }
   .w26-section.w26-bonus .w26 { padding:40px 0}
+  .w26-section.w26-bonus .w-head { margin-bottom:18px }
+  .w26-section.w26-bonus .w-head p { font-size:13px }
   .w26-section.w26-bonus .w-grid { gap:18px }
   .w26-section.w26-bonus .w-sub { font-size:13px; line-height:21px }
   .w26-section.w26-bonus .w-card { padding:18px 16px; gap:12px}
@@ -192,7 +199,7 @@
   .w26-section.w26-bonus .w-ref { grid-template-columns:1fr; gap:12px}
   .w26-section.w26-bonus .w-tickets { grid-template-columns:1fr 1fr; gap:8px}
   .w26-section.w26-bonus .w-ticket b { font-size:12px; padding:3px 6px}
-  .w26-section.w26-bonus .w-ticket-alt b { background:#f1b8cd; color:var(--red)}
+  .w26-section.w26-bonus .w-ticket-alt b { background:#fff3f7; color:var(--red)}
   .w26-section.w26-bonus .w-amount { padding:12px 4px 8px; align-items:flex-start}
   .w26-section.w26-bonus .w-amount strong { font-size:min(7.5vw,28px); font-weight:700}
   .w26-section.w26-bonus .w-amount span { font-size:11px; color:var(--red); font-weight:500}
@@ -201,7 +208,7 @@
   .w26-section.w26-bonus .w-ticket p:before { left:-13px}
   .w26-section.w26-bonus .w-ticket p:after { right:-13px}
   .w26-section.w26-bonus .w-ref img { aspect-ratio:311 / 148}
-  .w26-section.w26-bonus .w-line-card { grid-template-columns:minmax(0,1fr) min(37%,130px); gap:12px 10px}
+  .w26-section.w26-bonus .w-line-card { --accent:#009c50; grid-template-columns:minmax(0,1fr) min(36.7%,130px); gap:12px 10px}
   .w26-section.w26-bonus .w-line-copy { grid-column:1/-1}
   .w26-section.w26-bonus .w-line-copy h3 { margin:12px 0 8px}
   .w26-section.w26-bonus .w-model-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px}
