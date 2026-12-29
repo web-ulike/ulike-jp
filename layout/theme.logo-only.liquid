@@ -19,8 +19,9 @@
       <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" defer></script>
       <script src="{{ 'custom.js' | asset_url }}" defer></script>
       <script src="{{ 'scroll-animation.js' | asset_url }}" defer></script>
+      {% comment %}The storefront needs Shopify's section styles and runtime before app embeds run.{% endcomment %}
     {% endif %}
-    {% if request.design_mode %}
+    {% if template.suffix == 'warranty-2026' or request.design_mode %}
       {{ content_for_header }}
     {% endif %}
     <style>
