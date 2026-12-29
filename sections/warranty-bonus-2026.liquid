@@ -1,0 +1,422 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-bonus">
+  <div class="w26-wrap">
+    <div class="w-head to-top">
+      <div><small>{{ s.tag | escape }}</small><h2 class="w-pc">{{ s.title | escape }}</h2><h2 class="w-mobile">{{ s.title_m | escape | newline_to_br }}</h2></div>
+      <p>{{ s.intro | escape }}</p>
+    </div>
+    <div class="w-grid">
+      <article class="w-card w-ref-card to-top" style="transition-delay: .1s">
+        <div class="w-ref-content">
+          <div class="w-label">
+            <span class="w-ico">
+              {% if s.gift != blank %}
+                <picture>
+                  <img
+                    src="{{ s.gift | image_url: width: 1000 }}"
+                    srcset="{% render 'image-attributes', image: s.gift, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                    sizes="(max-width: 768px) 90vw, 360px"
+                    width="{{ s.gift.width }}"
+                    height="{{ s.gift.height }}"
+                    alt="{{ s.gift.alt | escape }}"
+                    loading="lazy"
+                  >
+                </picture>
+              {% endif %}
+            </span>
+            <span class="w-tag-text">{{ s.ref_tag | escape }}</span>
+            <a class="w-ref-top-link" href="{{ s.ref | default: '/pages/refer-a-friend' | escape }}" target="_blank" rel="noopener">
+              <span>{{ s.ref_link | escape }}</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+          <h3>{{ s.ref_title | escape | replace: 'にも、5,000', 'にも、<br class="w-mobile">5,000' }}</h3>
+          <p class="w-sub">{{ s.ref_desc | escape }}</p>
+          <div class="w-ref">
+            <div class="w-tickets">
+              <div class="w-ticket">
+                <b>{{ s.to7 | escape }}</b>
+                <div class="w-amount"><strong>{{ s.amount7 | escape }}</strong><span>{{ s.unit7 | escape }}</span></div>
+                <p>{{ s.reward7 | escape }}</p>
+              </div>
+              <div class="w-ticket w-ticket-alt">
+                <b>{{ s.to11 | escape }}</b>
+                <div class="w-amount"><strong>{{ s.amount11 | escape }}</strong><span>{{ s.unit11 | escape }}</span></div>
+                <p>{{ s.reward11 | escape }}</p>
+              </div>
+            </div>
+            {% if s.photo != blank %}
+              <picture>
+                <img
+                  src="{{ s.photo | image_url: width: 1000 }}"
+                  srcset="{% render 'image-attributes', image: s.photo, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                  sizes="(max-width: 768px) 90vw, 360px"
+                  width="{{ s.photo.width }}"
+                  height="{{ s.photo.height }}"
+                  alt="{{ s.photo.alt | escape }}"
+                  loading="lazy"
+                >
+              </picture>
+            {% endif %}
+          </div>
+        </div>
+        <a class="w-btn" href="{{ s.ref_cta_url | default: s.ref | default: '/pages/refer-a-friend' | escape }}" target="_blank" rel="noopener">{{ s.ref_cta | escape }}<svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true"><path d="M5.5 3.5L9.5 7.5L5.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="w-note">{{ s.ref_note | escape | newline_to_br }}</p>
+      </article>
+      <article class="w-card w-line-card to-top" style="transition-delay: .22s">
+        <div class="w-line-content">
+          <div class="w-line-copy">
+            <div class="w-label">
+              <span class="w-ico">
+                {% if s.icon != blank %}
+                  <picture>
+                    <img
+                      src="{{ s.icon | image_url: width: 1000 }}"
+                      srcset="{% render 'image-attributes', image: s.icon, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                      sizes="(max-width: 768px) 90vw, 360px"
+                      width="{{ s.icon.width }}"
+                      height="{{ s.icon.height }}"
+                      alt="{{ s.icon.alt | escape }}"
+                      loading="lazy"
+                    >
+                  </picture>
+                {% endif %}
+              </span>
+              <span class="w-tag-text">{{ s.line_tag | escape }}</span>
+            </div>
+            <h3>{{ s.line_title | escape }}</h3>
+            <p class="w-sub">{{ s.line_desc | escape | newline_to_br }}</p>
+            {% if s.line_models != blank %}
+              {% assign model_tags = s.line_models | replace: '　', '|' | split: '|' %}
+              <div class="w-mobile w-model-chips">{% for m in model_tags %}{% assign mt = m | strip %}{% if mt != blank %}<span>{{ mt | escape }}</span>{% endif %}{% endfor %}</div>
+            {% endif %}
+          </div>
+          <div class="w-guide">
+            <b>{{ s.guide | escape }}</b>
+            {% assign step_lines = s.steps | newline_to_br | split: '<br />' %}
+            <ol class="w-line-steps">
+              {% for line in step_lines %}
+                {% assign clean = line | strip %}
+                {% if clean != blank %}
+                  {% assign num = clean | slice: 0, 2 %}
+                  {% assign rest = clean | slice: 2, 300 | strip %}
+                  <li><span class="w-num">{{ num | escape }}</span><span>{{ rest | escape }}</span></li>
+                {% endif %}
+              {% endfor %}
+            </ol>
+          </div>
+          <div class="w-phone">
+            {% if s.phone != blank %}
+              <picture>
+                <img
+                  src="{{ s.phone | image_url: width: 1000 }}"
+                  srcset="{% render 'image-attributes', image: s.phone, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                  sizes="(max-width: 768px) 90vw, 360px"
+                  width="{{ s.phone.width }}"
+                  height="{{ s.phone.height }}"
+                  alt="{{ s.phone.alt | escape }}"
+                  loading="lazy"
+                >
+              </picture>
+            {% endif %}
+          <span>{{ s.caption | escape }}</span></div>
+        </div>
+        <a class="w-btn" href="{{ s.line_url | default: 'https://lin.ee/t0BMyIk' | escape }}" target="_blank" rel="noopener">{{ s.line_cta | escape }}</a>
+        <p class="w-note">{{ s.line_note | escape | newline_to_br }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-bonus .w26 { padding:80px 0}
+.w26-section.w26-bonus h2.w-pc { font-size:34px}
+.w26-section.w26-bonus .w-head p { font-size:14px}
+.w26-section.w26-bonus .w-card { --accent:var(--red); border-color:#e3e3e5; padding:30px; display:flex; flex-direction:column; gap:12px}
+.w26-section.w26-bonus .w-line-card { --accent:var(--green); border-color:#b4ddc3; display:grid; grid-template-columns:1fr 166px; grid-template-rows:auto 1fr auto auto; gap:14px 24px; align-items:start}
+.w26-section.w26-bonus .w-label { display:flex; align-items:center; gap:12px; color:var(--accent); font-size:15px; font-weight:500}
+.w26-section.w26-bonus .w-ico { width:36px; height:36px; border-radius:4px; background:#fdf1f6; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0}
+.w26-section.w26-bonus .w-line-card .w-ico { background:#eaf8ef}
+.w26-section.w26-bonus .w-ico picture { width:20px}
+.w26-section.w26-bonus .w-ref-top-link { margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:#fceff4; color:var(--red); padding:6px 10px; border-radius:4px; font-size:15px; font-weight:500; line-height:1.4}
+.w26-section.w26-bonus h3 { font-size:26px; line-height:1.4; color:#252525}
+.w26-section.w26-bonus .w-sub { font-size:14px; color:#555559; line-height:1.5}
+.w26-section.w26-bonus .w-ref { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:4px; flex:1}
+.w26-section.w26-bonus .w-ref picture { border-radius:4px; overflow:hidden}
+.w26-section.w26-bonus .w-ref img { height:100%; object-fit:cover}
+.w26-section.w26-bonus .w-tickets { display:grid; gap:12px; text-align:center; color:var(--red)}
+.w26-section.w26-bonus .w-ticket { position:relative; background:#fceff4; border:1px solid #f1b8cd; border-radius:4px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between}
+.w26-section.w26-bonus .w-ticket b { display:block; color:white; background:var(--red); padding:2px 8px; font-size:11px; font-weight:500; line-height:1.5}
+.w26-section.w26-bonus .w-ticket-alt b { background:#f1b8cd; color:white}
+.w26-section.w26-bonus .w-amount { display:flex; align-items:baseline; justify-content:center; gap:4px; padding:10px 8px 6px}
+.w26-section.w26-bonus .w-amount strong { font-size:40px; font-weight:700; line-height:1.1; color:var(--red)}
+.w26-section.w26-bonus .w-amount span { font-size:15px; font-weight:700; color:var(--red)}
+.w26-section.w26-bonus .w-ticket p { position:relative; border-top:1px dashed #f1b8cd; margin:0 14px; padding:5px 0 7px; font-size:11px; font-weight:700; color:#555559; line-height:1.5}
+.w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { content:''; position:absolute; top:-7px; width:13px; height:13px; border-radius:50%; background:white; border:1px solid #f1b8cd}
+.w26-section.w26-bonus .w-ticket p:before { left:-21px}
+.w26-section.w26-bonus .w-ticket p:after { right:-21px}
+.w26-section.w26-bonus .w-line-copy h3 { margin:14px 0 10px}
+.w26-section.w26-bonus .w-phone { grid-column:2; grid-row:1/3; align-self:center; font-size:12px; color:#77777b; text-align:center}
+.w26-section.w26-bonus .w-phone span { display:block; margin-top:6px}
+.w26-section.w26-bonus .w-guide { background:#f4faf5; border-radius:4px; padding:16px 14px}
+.w26-section.w26-bonus .w-guide b { display:block; font-size:16px; color:#252525; margin-bottom:14px}
+.w26-section.w26-bonus .w-line-steps { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.5; color:#252525}
+.w26-section.w26-bonus .w-line-steps li { display:flex; align-items:flex-start; gap:8px}
+.w26-section.w26-bonus .w-num { color:var(--green); font-weight:500; width:22px; flex-shrink:0}
+.w26-section.w26-bonus .w-btn { background:var(--accent); border-color:var(--accent); color:white; grid-column:1/-1; min-height:46px; font-size:15px; margin-top:auto}
+.w26-section.w26-bonus .w-note { grid-column:1/-1; margin:0; font-size:12px; color:#6e6e6e; line-height:1.5}
+@media (min-width: 769px) and (max-width: 1280px) {
+  .w26-section.w26-bonus .w-card { padding:20px }
+  .w26-section.w26-bonus .w-line-card { grid-template-columns:1fr 130px; gap:12px 14px }
+  .w26-section.w26-bonus h3 { font-size:min(5.25vw,20px) }
+  .w26-section.w26-bonus .w-amount strong { font-size:30px }
+  .w26-section.w26-bonus .w-line-steps { font-size:13px }
+}
+@media (min-width:769px) {
+  .w26-section.w26-bonus .w-card { display:grid; grid-template-columns:minmax(0,1fr); grid-row:span 3; grid-template-rows:subgrid; row-gap:12px }
+  .w26-section.w26-bonus .w-ref-content { display:flex; flex-direction:column; gap:12px }
+  .w26-section.w26-bonus .w-line-content { display:grid; grid-template-columns:minmax(0,1fr) clamp(130px,11vw,166px); gap:14px 20px; align-items:center }
+  .w26-section.w26-bonus .w-line-card { align-items:stretch }
+}
+@media (max-width: 768px) {
+  .w26-section.w26-bonus :is(.w-line-content,.w-ref-content) { display:contents }
+  .w26-section.w26-bonus .w26 { padding:40px 0}
+  .w26-section.w26-bonus .w-grid { gap:18px }
+  .w26-section.w26-bonus .w-sub { font-size:13px; line-height:21px }
+  .w26-section.w26-bonus .w-card { padding:18px 16px; gap:12px}
+  .w26-section.w26-bonus .w-label { gap:6px; font-size:12px}
+  .w26-section.w26-bonus .w-ref-top-link { padding:10px 8px; font-size:12px; gap:4px}
+  .w26-section.w26-bonus h3 { font-size:20px; line-height:1.45}
+  .w26-section.w26-bonus .w-ref-card h3 { font-size:min(5.25vw,20px)}
+  .w26-section.w26-bonus .w-ref { grid-template-columns:1fr; gap:12px}
+  .w26-section.w26-bonus .w-tickets { grid-template-columns:1fr 1fr; gap:8px}
+  .w26-section.w26-bonus .w-ticket b { font-size:12px; padding:3px 6px}
+  .w26-section.w26-bonus .w-ticket-alt b { background:#f1b8cd; color:var(--red)}
+  .w26-section.w26-bonus .w-amount { padding:12px 4px 8px; align-items:flex-start}
+  .w26-section.w26-bonus .w-amount strong { font-size:min(7.5vw,28px); font-weight:700}
+  .w26-section.w26-bonus .w-amount span { font-size:11px; color:var(--red); font-weight:500}
+  .w26-section.w26-bonus .w-ticket p { min-height:49px; display:grid; align-items:center; margin:0 8px; padding:5px 0 8px; font-size:11px; font-weight:400}
+  .w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { width:9px; height:9px; top:-5px}
+  .w26-section.w26-bonus .w-ticket p:before { left:-13px}
+  .w26-section.w26-bonus .w-ticket p:after { right:-13px}
+  .w26-section.w26-bonus .w-ref img { aspect-ratio:311 / 148}
+  .w26-section.w26-bonus .w-line-card { grid-template-columns:minmax(0,1fr) min(37%,130px); gap:12px 10px}
+  .w26-section.w26-bonus .w-line-copy { grid-column:1/-1}
+  .w26-section.w26-bonus .w-line-copy h3 { margin:12px 0 8px}
+  .w26-section.w26-bonus .w-model-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px}
+  .w26-section.w26-bonus .w-model-chips span { background:var(--soft); color:#252525; font-size:12px; font-weight:500; padding:4px 8px; border-radius:4px; line-height:1.5}
+  .w26-section.w26-bonus .w-phone { grid-row:2; align-self:start; font-size:10px}
+  .w26-section.w26-bonus .w-guide { padding:14px 10px; align-self:stretch; display:flex; flex-direction:column }
+  .w26-section.w26-bonus .w-guide b { font-size:15px; margin-bottom:8px; line-height:1.45}
+  .w26-section.w26-bonus .w-line-steps { flex:1; justify-content:space-evenly; font-size:clamp(12px,3.3vw,14px); line-height:1.6; gap:12px }
+  .w26-section.w26-bonus .w-num { font-size:11px; width:16px}
+  .w26-section.w26-bonus .w-btn { min-height:48px; font-size:14px}
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-登记特典-2026",
+  "class": "w26-section w26-bonus",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "BONUS PERKS"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "标题",
+      "default": "製品登録者限定のプラス特典"
+    },
+    {
+      "type": "textarea",
+      "id": "title_m",
+      "label": "手机标题",
+      "default": "製品登録者限定のプラス特典"
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "说明",
+      "default": "製品登録がお済みの方は、以下の特典もご利用いただけます。"
+    },
+    {
+      "type": "image_picker",
+      "id": "gift",
+      "label": "bonus-gift"
+    },
+    {
+      "type": "text",
+      "id": "ref_tag",
+      "label": "推荐标签",
+      "default": "お友達紹介特典"
+    },
+    {
+      "type": "url",
+      "id": "ref",
+      "label": "推荐地址"
+    },
+    {
+      "type": "text",
+      "id": "ref_link",
+      "label": "推荐链接",
+      "default": "お友達紹介ページへ"
+    },
+    {
+      "type": "text",
+      "id": "ref_title",
+      "label": "推荐标题",
+      "default": "お友達にも、あなたにも、5,000円分をプレゼント。"
+    },
+    {
+      "type": "text",
+      "id": "ref_desc",
+      "label": "推荐说明",
+      "default": "ご登録者さま・LINE友だち限定"
+    },
+    {
+      "type": "text",
+      "id": "to7",
+      "label": "受益人",
+      "default": "あなたに"
+    },
+    {
+      "type": "text",
+      "id": "amount7",
+      "label": "金额",
+      "default": "5,000"
+    },
+    {
+      "type": "text",
+      "id": "unit7",
+      "label": "单位",
+      "default": "円"
+    },
+    {
+      "type": "text",
+      "id": "reward7",
+      "label": "领取条件",
+      "default": "ご紹介1件につき キャッシュバック"
+    },
+    {
+      "type": "text",
+      "id": "to11",
+      "label": "受益人",
+      "default": "お友達に"
+    },
+    {
+      "type": "text",
+      "id": "amount11",
+      "label": "金额",
+      "default": "5,000"
+    },
+    {
+      "type": "text",
+      "id": "unit11",
+      "label": "单位",
+      "default": "円OFF"
+    },
+    {
+      "type": "text",
+      "id": "reward11",
+      "label": "领取条件",
+      "default": "紹介コードのご利用で"
+    },
+    {
+      "type": "image_picker",
+      "id": "photo",
+      "label": "bonus-photo"
+    },
+    {"type": "url", "id": "ref_cta_url", "label": "推荐按钮链接（默认沿用推荐地址）"},
+    {
+      "type": "text",
+      "id": "ref_cta",
+      "label": "推荐按钮",
+      "default": "紹介特典の詳細を見る"
+    },
+    {
+      "type": "textarea",
+      "id": "ref_note",
+      "label": "推荐备注",
+      "default": "※紹介人数・報酬に上限はありません。報酬・割引は紹介コードを使ったご注文のみ対象となります。"
+    },
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "bonus-line"
+    },
+    {
+      "type": "text",
+      "id": "line_tag",
+      "label": "LINE 标签",
+      "default": "LINE友だち限定"
+    },
+    {
+      "type": "text",
+      "id": "line_title",
+      "label": "LINE 标题",
+      "default": "リピーター様限定の特別割引"
+    },
+    {
+      "type": "textarea",
+      "id": "line_desc",
+      "label": "LINE 说明",
+      "default": "製品登録をされたLINE友だちに、別モデルやご家族用の2台目購入に使える特別割引コードをお届けします。"
+    },
+    {
+      "type": "text",
+      "id": "line_models",
+      "label": "手机型号（选填）"
+    },
+    {
+      "type": "text",
+      "id": "guide",
+      "label": "领取指引",
+      "default": "スペシャル割引コードの受け取り方"
+    },
+    {
+      "type": "textarea",
+      "id": "steps",
+      "label": "步骤",
+      "default": "01　本ページで製品登録を完了する\n02　LINEトーク画面下のメニューから「LINE友だち限定特典」をタップ\n03　お持ちの製品を確認し、リピーター様限定の割引コードを受け取る"
+    },
+    {
+      "type": "image_picker",
+      "id": "phone",
+      "label": "bonus-phone"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "图片说明",
+      "default": "LINEメニューのイメージ"
+    },
+    {
+      "type": "url",
+      "id": "line_url",
+      "label": "LINE 按钮链接"
+    },
+    {
+      "type": "text",
+      "id": "line_cta",
+      "label": "LINE 按钮",
+      "default": "LINEで特典を受け取る"
+    },
+    {
+      "type": "textarea",
+      "id": "line_note",
+      "label": "LINE 备注",
+      "default": "※特別割引コードはLINE友だち限定の特典です。本特典はLINE公式アカウント内でのみ発行いたします。\n※お持ちの製品によって、対象製品および割引内容は異なります。"
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-登记特典-2026"
+    }
+  ]
+}
+{% endschema %}

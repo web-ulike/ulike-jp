@@ -1,0 +1,156 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-faq">
+  <div class="w26-wrap">
+    <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading }}</h2>
+    <div class="w-faq-list">
+      {% for block in section.blocks %}
+        <details class="to-top" style="transition-delay: {{ forloop.index0 | times: 50 | at_most: 350 }}ms" {% if block.settings.open %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary><span>{{ block.settings.question | escape }}</span><span class="w-faq-ico" aria-hidden="true"></span></summary>
+          <p>{{ block.settings.answer | escape | newline_to_br }}</p>
+        </details>
+      {% endfor %}
+    </div>
+    <p class="w-note to-top" style="transition-delay: .2s">{{ s.footer | escape }}</p>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-faq .w-faq-list { margin-top:32px}
+.w26-section.w26-faq details { border-bottom:1px solid #e9e9e9}
+.w26-section.w26-faq summary { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:20px 22px 20px 0; font-size:18px; color:#141416}
+.w26-section.w26-faq .w-faq-ico { position:relative; width:16px; height:16px; flex-shrink:0}
+.w26-section.w26-faq .w-faq-ico:before,.w26-section.w26-faq .w-faq-ico:after { content:''; position:absolute; background:#252525; left:0; top:50%; width:100%; height:1.5px; transform:translateY(-50%)}
+.w26-section.w26-faq .w-faq-ico:after { transform:translateY(-50%) rotate(90deg); transition:opacity .15s}
+.w26-section.w26-faq details[open] .w-faq-ico:after { opacity:0}
+.w26-section.w26-faq details p { padding:0 40px 20px 0; font-size:14px; color:#555559; line-height:1.6}
+.w26-section.w26-faq .w-note { font-size:14px; color:#6e6e6e; margin-top:32px}
+@media (max-width: 768px) {
+  .w26-section.w26-faq .w-faq-list { margin-top:15px; border-top:1px solid #e3e3e5 }
+  .w26-section.w26-faq details { border-color:#e3e3e5 }
+  .w26-section.w26-faq details summary { font-size:15px; line-height:24px; padding:17px 0; gap:14px }
+  .w26-section.w26-faq details p { padding:0 16px 18px 0; font-size:13px; line-height:22px; color:#6e6e6e }
+  .w26-section.w26-faq .w-note { font-size:12px; margin-top:16px; overflow-wrap:anywhere }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-常见问题-2026",
+  "class": "w26-section w26-faq",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "SUPPORT"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题",
+      "default": "よくあるご質問"
+    },
+    {
+      "type": "text",
+      "id": "footer",
+      "label": "底部咨询",
+      "default": "その他のお問い合わせ：jpsupport@ulikeglobal.com（平日 10:00〜18:00）"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "问答",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "问题"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "回答"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "默认展开"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-常见问题-2026",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 光美容器本体とACアダプター・電源コードは、どこまで保証されますか？",
+            "answer": "本ページの延長保証の対象は、Ulike光美容器の本体です。ACアダプター・電源コード（ACケーブル）、保護ゴーグルなどの付属品・消耗品は対象外です。通常のメーカー保証の適用範囲は、保証サービス規約でご確認ください。",
+            "open": true
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 無料の延長保証と有償の延長保証は併用できますか？",
+            "answer": "はい、併用いただけます。製品登録による無料の1年延長に加え、当社の有償延長保証（4年・5年プラン）にご加入いただくと、合計最大5年まで保証が延長されます。有償延長保証は自然故障のみが対象で、落下・水濡れ・破損などの事故や過失による故障は対象外です。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. Ulike公式LINEアカウントの友だち登録を解除するとどうなりますか？",
+            "answer": "修理・交換のお申し込み時にLINEの友だち登録が確認できない場合、延長分（3年目）は適用されません。通常のメーカー保証2年間は、友だち登録の有無にかかわらず適用されます。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 製品登録はいつまでに行えばいいですか？",
+            "answer": "ご購入から90日以内に製品登録を完了していること。有効な購入証明と本体シリアル番号をご提出ください。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 家電量販店や楽天市場・Amazonなどで購入した製品も対象ですか？",
+            "answer": "Ulike公式ストアまたは正規販売店で新品として購入された製品が対象です。フリマ・オークション・中古品は対象外です。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 紹介コードはどこで受け取れますか？",
+            "answer": "お友達紹介ページでメールアドレスを登録し、紹介コードを取得してください。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. 紹介特典はいつ受け取れますか？",
+            "answer": "お友達が商品を受け取られてから15日目が経過し、返品等のキャンセルがないことが確認できた時点で、紹介報酬が正式に確定します。",
+            "open": false
+          }
+        },
+        {
+          "type": "faq",
+          "settings": {
+            "question": "Q. LINE友だち限定の特別割引コードはどこで受け取れますか？",
+            "answer": "LINEトーク画面下のメニューから「LINE友だち限定特典」をタップ。お持ちの製品を確認し、リピーター様限定の割引コードを受け取る。",
+            "open": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

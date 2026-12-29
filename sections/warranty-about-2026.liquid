@@ -1,0 +1,191 @@
+{% assign s = section.settings %}
+{% render 'warranty-base-2026' %}
+<section class="w26" id="warranty-about">
+  <div class="w26-wrap">
+    <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading }}</h2>
+    <p class="to-top" style="transition-delay: .14s">{{ s.desc | escape | newline_to_br }}</p>
+    <div class="w-grid">
+      {% for block in section.blocks %}
+        {% assign b = block.settings %}
+        {% assign summary_lines = b.summary | newline_to_br | split: '<br />' %}
+        {% assign years_num = b.years | slice: 0, 1 %}
+        {% assign years_unit = b.years | slice: 1, 20 %}
+        <article class="w-card{% if b.highlight %} active{% endif %} to-top" style="transition-delay: {{ forloop.index0 | times: 120 | plus: 100 }}ms" {{ block.shopify_attributes }}>
+          <div class="w-top">
+            <h4>{{ b.title | default: b.mobile | escape }}</h4>
+            <div class="w-overview">
+              <strong class="w-years">{{ years_num | escape }}<span>{{ years_unit | escape }}</span></strong>
+              <span class="w-vdiv" aria-hidden="true"></span>
+              <div class="w-summary"><b>{{ summary_lines[0] | strip | escape }}</b>{% if summary_lines.size > 1 %}<span>{{ summary_lines[1] | strip | escape }}</span>{% endif %}</div>
+              {% if b.image != blank %}
+                <picture>
+                  <img
+                    src="{{ b.image | image_url: width: 1000 }}"
+                    srcset="{% render 'image-attributes', image: b.image, sizes: '100,200,400,640,1000', sizes_only: true %}"
+                    sizes="(max-width: 768px) 90vw, 360px"
+                    width="{{ b.image.width }}"
+                    height="{{ b.image.height }}"
+                    alt="{{ b.image.alt | escape }}"
+                    loading="lazy"
+                  >
+                </picture>
+              {% endif %}
+            </div>
+          </div>
+          <div class="w-points">
+            {% assign points = b.points | newline_to_br | split: '<br />' %}
+            {% for point in points %}<div class="w-point">{{ point | strip | escape }}</div>{% endfor %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+.w26-section.w26-about .w26-wrap>p { max-width:740px; margin-bottom:48px}
+.w26-section.w26-about .w-card { position:relative; background:var(--soft); border-color:var(--line); padding:0 32px 22px; overflow:hidden}
+.w26-section.w26-about .active { background:var(--pink); border-color:var(--red)}
+.w26-section.w26-about .w-top { position:relative; padding-top:30px; min-height:246px; display:flex; flex-direction:column; justify-content:flex-start}
+.w26-section.w26-about h4 { width:fit-content; background:#dedee1; color:#252525; padding:7px 16px; border-radius:4px; font-size:18px; font-weight:700; line-height:1.4}
+.w26-section.w26-about .active h4 { background:var(--red); color:white}
+.w26-section.w26-about .w-overview { display:flex; align-items:center; gap:24px; margin-top:26px; padding-right:36%; flex:1}
+.w26-section.w26-about .w-years { font-size:clamp(44px,4.3vw,82px); font-weight:500; line-height:1; white-space:nowrap; flex-shrink:0}
+.w26-section.w26-about .w-years span { font-size:clamp(20px,1.78vw,34px); margin-left:4px; font-weight:500}
+.w26-section.w26-about .active .w-years,.w26-section.w26-about .active .w-point:before { color:var(--red)}
+.w26-section.w26-about .w-vdiv { width:1px; height:69px; background:#c3c3c8; flex-shrink:0}
+.w26-section.w26-about .active .w-vdiv { background:#f5a6c2}
+.w26-section.w26-about .w-summary { display:flex; flex-direction:column; gap:6px; min-width:0}
+.w26-section.w26-about .w-summary b { font-size:clamp(15px,1.05vw,20px); font-weight:700; color:#252525; line-height:1.45}
+.w26-section.w26-about .w-summary span { font-size:clamp(12px,.78vw,15px); font-weight:400; color:#56565a; line-height:1.5}
+.w26-section.w26-about picture { position:absolute; width:38%; max-width:290px; right:0; bottom:0; pointer-events:none}
+.w26-section.w26-about .w-point { display:flex; align-items:baseline; gap:12px; padding:14px 0; color:#252525; font-size:16px; line-height:1.5}
+.w26-section.w26-about .w-point+.w-point { border-top:1px solid var(--line)}
+.w26-section.w26-about .w-point:before { content:'−'; color:#6e6e6e; flex-shrink:0}
+.w26-section.w26-about .active .w-point:before { content:'✓'}
+@media (min-width: 769px) and (max-width: 1280px) {
+  .w26-section.w26-about .w-card { padding:0 20px 18px }
+  .w26-section.w26-about .w-top { min-height:200px; padding-top:22px }
+  .w26-section.w26-about .w-overview { gap:14px; padding-right:32% }
+  .w26-section.w26-about picture { width:32% }
+  .w26-section.w26-about .w-vdiv { height:52px }
+  .w26-section.w26-about .w-point { font-size:14px }
+}
+@media (max-width: 768px) {
+  .w26-section.w26-about .w26-wrap>p { margin-bottom:16px }
+  .w26-section.w26-about .w-card { padding:14px 16px 4px; background:#f5f5f7 }
+  .w26-section.w26-about .active { background:var(--pink) }
+  .w26-section.w26-about .w-vdiv { display:none }
+  .w26-section.w26-about .w-top { min-height:162px; padding:0 }
+  .w26-section.w26-about .w-card h4 { border-radius:20px; padding:5px 10px; font-size:11px; line-height:17px; min-width:min(193px,100%); text-align:center }
+  .w26-section.w26-about .w-overview { display:block; margin-top:6px; padding-right:31% }
+  .w26-section.w26-about .w-years { font-size:54px; line-height:1.18 }
+  .w26-section.w26-about .w-years span { font-size:22px }
+  .w26-section.w26-about .w-summary { gap:4px; margin-top:6px }
+  .w26-section.w26-about .w-summary b { font-size:15px }
+  .w26-section.w26-about .w-summary span { font-size:12px }
+  .w26-section.w26-about picture { width:37%; height:122px; bottom:0; right:1% }
+  .w26-section.w26-about picture img { height:100%; object-fit:contain; object-position:center bottom }
+  .w26-section.w26-about .w-point { padding:11px 0; border-top:1px solid var(--line); font-size:13px; line-height:21px; gap:10px }
+  .w26-section.w26-about .w-point:before { width:14px; text-align:center }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "延保-保障介绍-2026",
+  "class": "w26-section w26-about",
+  "settings": [
+    {
+      "type": "text",
+      "id": "tag",
+      "label": "英文标题",
+      "default": "ABOUT EXTENDED WARRANTY"
+    },
+    {
+      "type": "html",
+      "id": "heading",
+      "label": "标题",
+      "default": "Ulike 延長保証とは？"
+    },
+    {
+      "type": "textarea",
+      "id": "desc",
+      "label": "介绍",
+      "default": "メーカー保証期間終了後の万が一の故障に備えた公式サポートサービスです。通常使用による故障時には、無償での点検・修理、または同等品への交換を承ります。"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "compare",
+      "name": "对比卡片",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "标题"
+        },
+        {
+          "type": "text",
+          "id": "years",
+          "label": "年数"
+        },
+        {
+          "type": "textarea",
+          "id": "summary",
+          "label": "摘要"
+        },
+        {
+          "type": "textarea",
+          "id": "points",
+          "label": "每行一条"
+        },
+        {
+          "type": "text",
+          "id": "mobile",
+          "label": "标题为空时的备用标签"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "about-before / after"
+        },
+        {
+          "type": "checkbox",
+          "id": "highlight",
+          "label": "高亮"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "延保-保障介绍-2026",
+      "blocks": [
+        {
+          "type": "compare",
+          "settings": {
+            "title": "保証期間外・未登録の場合",
+            "years": "2年間",
+            "summary": "メーカー保証のみ\n保証期間：2年間",
+            "points": "メーカー保証期間（2年間）終了後の故障は有償での修理・交換となります。\n修理・交換時の送料はお客様負担となります。\nサポートご利用時に購入証明書または注文履歴の提示が必要となります。",
+            "mobile": "2年で終了",
+            "highlight": false
+          }
+        },
+        {
+          "type": "compare",
+          "settings": {
+            "title": "Ulike 延長保証にご登録の場合",
+            "years": "3年間",
+            "summary": "無料で保証を延長\n最長5年間まで（有償プラン）",
+            "points": "延長保証期間中の通常使用による故障は無料で点検・修理\n製品ご返送時の送料もUlikeが全額負担（追加費用なし）\n製品情報の事前登録により、日本国内のサポート窓口でスムーズに対応いたします。",
+            "mobile": "無料3年〜最長5年",
+            "highlight": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
