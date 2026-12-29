@@ -2,27 +2,39 @@
 <html lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
+    {%- comment -%}Keep Shopify's required header slot without emitting it on the storefront.{%- endcomment -%}
+    {%- capture editor_header -%}{{ content_for_header }}{%- endcapture -%}
+    {% if request.design_mode %}{{ editor_header }}{% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page_title | escape }}</title>
     <link rel="canonical" href="{{ canonical_url | escape }}">
     {% if settings.favicon != blank %}
       <link rel="icon" href="{{ settings.favicon | image_url: width: 32 }}">
     {% endif %}
+    <script>
+      window.Shopify = window.Shopify || {};
+      window.Shopify.theme = window.Shopify.theme || { id: {{ theme.id | json }} };
+      window.Shopify.locale = window.Shopify.locale || {{ request.locale.iso_code | json }};
+      window.Shopify.routes = window.Shopify.routes || { root: {{ routes.root_url | json }} };
+    </script>
     {% if template.suffix == 'warranty-2026' %}
+      {% comment %}App embeds can be injected independently of the theme's head assets.{% endcomment %}
+      {% unless request.design_mode %}
+        {% assign theme_assets = 'custom.js' | asset_url | split: 'custom.js' | first | remove_first: 'https:' %}
+        <meta http-equiv="Content-Security-Policy" content="script-src https:{{ theme_assets | escape }} https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js">
+      {% endunless %}
       {% render 'css-variables', direction: 'ltr' %}
       {{ 'theme.css' | asset_url | stylesheet_tag }}
       {{ 'custom.css' | asset_url | stylesheet_tag }}
+      {% render 'warranty-base-2026' %}
       <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&display=swap" rel="stylesheet">
       <style>
         #MainContent { --header-height: 0px; font-family: "Noto Sans JP", sans-serif; }
+        #warranty-form:target .to-top { opacity: 1; transform: none; transition: none; }
       </style>
       <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" defer></script>
       <script src="{{ 'custom.js' | asset_url }}" defer></script>
       <script src="{{ 'scroll-animation.js' | asset_url }}" defer></script>
-    {% endif %}
-    {% comment %}Warranty section styles and the Shopify runtime must load before app embeds.{% endcomment %}
-    {% if template.suffix == 'warranty-2026' or request.design_mode %}
-      {{ content_for_header }}
     {% endif %}
     <style>
       body {
