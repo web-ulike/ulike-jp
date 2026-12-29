@@ -9,7 +9,7 @@
     assign animate = true
   endif
 -%}
-<jp-device-comparison class="jdc" aria-labelledby="jdc-title-{{ section.id }}">
+<jp-device-comparison class="jdc{% if page.handle == 'buying-guide' %} jdc--compact{% endif %}" aria-labelledby="jdc-title-{{ section.id }}">
   <div class="container jdc__inner">
     <header class="jdc__heading">
       <p
@@ -409,6 +409,32 @@
     display: none;
   }
   @media (min-width: 750px) {
+    .jdc--compact {
+      --jdc-short-row: clamp(54px, 4.7vw, 90px);
+      --jdc-tall-row: clamp(78px, 7vw, 135px);
+    }
+    .jdc--compact .jdc__card {
+      gap: clamp(14px, 1.9vw, 36px);
+      padding-block: clamp(20px, 3vw, 58px) clamp(16px, 2.2vw, 42px);
+    }
+    .jdc--compact .jdc__image {
+      width: min(81%, 198px);
+      height: clamp(99px, 9.15vw, 176px);
+    }
+    .jdc--compact .jdc__cta {
+      min-width: min(100%, clamp(96px, 7.1vw, 136px));
+      font-size: clamp(13px, 0.94vw, 18px);
+    }
+    .jdc--compact :is(.jdc__category, .jdc__label) {
+      font-size: clamp(14px, 1.15vw, 22px);
+    }
+    .jdc--compact .jdc__value {
+      min-height: clamp(60px, 5.4vw, 104px);
+      font-size: clamp(13px, 0.85vw, 16px);
+    }
+    .jdc--compact .jdc__icon {
+      width: calc(var(--jdc-icon-width) * 0.9);
+    }
     .jdc__group {
       display: block;
       position: relative;
@@ -428,10 +454,10 @@
       grid-column: 2;
     }
     .jdc__metric:is([data-field="ushr"], [data-field="sensor"], [data-field="ice"], [data-field="app"]) .jdc__value {
-      min-height: clamp(58px, 5.21vw, 100px);
+      min-height: var(--jdc-short-row, clamp(58px, 5.21vw, 100px));
     }
     .jdc__metric:is([data-field="skin"], [data-field="speed"]) .jdc__value {
-      min-height: clamp(85px, 7.81vw, 150px);
+      min-height: var(--jdc-tall-row, clamp(85px, 7.81vw, 150px));
     }
     .jdc__tones {
       text-align: center;
