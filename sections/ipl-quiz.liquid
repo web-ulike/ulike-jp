@@ -6,14 +6,11 @@
   assign illustration = cfg.email_image | default: images['email.png']
   assign bio_lines = cfg.bio | newline_to_br | split: '<br />'
   assign question_keys = 'age,gender,skin,hair,thickness,pregnancy,price' | split: ','
-  assign block_types = section.blocks | map: 'type'
-  assign questions = ''
+  assign questions = '' | split: ','
   for key in question_keys
-    if block_types contains key
-      assign questions = questions | append: key | append: ','
-    endif
+    assign matching_blocks = section.blocks | where: 'type', key
+    assign questions = questions | concat: matching_blocks
   endfor
-  assign questions = questions | split: ','
   assign rules = section.blocks | where: 'type', 'rule'
   assign results = section.blocks | where: 'type', 'result'
   assign minor = section.blocks | where: 'type', 'minor' | first
@@ -43,11 +40,10 @@
       </div>
       {{ doctor }}
     </div>
-    {% for key in questions %}
-      {% assign question = section.blocks | where: 'type', key | first %}
+    {% for question in questions %}
       {% render 'ipl-quiz-question',
         block: question,
-        key: key,
+        key: question.type,
         number: forloop.index,
         total: forloop.length,
         cfg: cfg,
