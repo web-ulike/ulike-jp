@@ -8,7 +8,41 @@
   <div class="w26-wrap">
     <div class="w-head to-top"><h2>{{ s.heading | escape | replace: '延長保証お申し込み', '延長保証<br class="w-mobile">お申し込み' }}</h2><p>{{ s.desc | escape | newline_to_br }}</p></div>
     <form class="w-card to-top" style="transition-delay: .1s" method="post" action="#warranty-form" data-warranty-form novalidate>
-      <input type="hidden" name="plan" value="3">
+      <div class="w-plan-select">
+        <div class="w-plan-banner" aria-live="polite">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.75 9.5L7.25 13L14.25 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>{{ s.plan_selected_prefix | default: '選択中：' | escape }}<span data-plan-current>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</span></span>
+        </div>
+        <fieldset class="w-plan-fieldset">
+          <legend class="w-field-label">{{ s.plan_label | default: 'ご希望の保証プラン' | escape }} <em>*</em></legend>
+          <div class="w-plan-options">
+            <label class="w-plan-option">
+              <input type="radio" name="plan" value="3" checked data-plan-name="{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}">
+              <span class="w-plan-radio" aria-hidden="true"></span>
+              <span class="w-plan-copy">
+                <b>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</b>
+                <span>{{ s.plan3_price | default: '¥0（製品登録のみ）' | escape }}</span>
+              </span>
+            </label>
+            <label class="w-plan-option">
+              <input type="radio" name="plan" value="4" data-plan-name="{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}">
+              <span class="w-plan-radio" aria-hidden="true"></span>
+              <span class="w-plan-copy">
+                <b>{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}</b>
+                <span>{{ s.plan4_price | default: '+¥3,000（税込）' | escape }}</span>
+              </span>
+            </label>
+            <label class="w-plan-option">
+              <input type="radio" name="plan" value="5" data-plan-name="{{ s.plan5_label | default: '5年保証プラン' | escape }}">
+              <span class="w-plan-radio" aria-hidden="true"></span>
+              <span class="w-plan-copy">
+                <b>{{ s.plan5_label | default: '5年保証プラン' | escape }}</b>
+                <span>{{ s.plan5_price | default: '+¥5,480（税込）' | escape }}</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
       <h3>{{ s.customer | escape }}</h3>
       <div class="w-grid">
         <label><span class="w-field-label">{{ s.name | escape }} <em>*</em></span>
@@ -130,15 +164,30 @@
 .w26-section.w26-form .w-head { margin-bottom:32px }
 .w26-section.w26-form .w-head p { max-width:440px }
 .w26-section.w26-form form.w-card { padding:40px; font-size:15px; border-color:var(--line)}
-.w26-section.w26-form form > h3:first-of-type { margin-top:0; padding-top:0; border-top:0}
+.w26-section.w26-form .w-plan-select { display:flex; flex-direction:column; gap:12px}
+.w26-section.w26-form .w-plan-banner { display:flex; align-items:center; gap:9px; padding:10px 16px; background:#fff3f7; border:1px solid #f2cbd8; border-radius:4px; color:var(--red); font-size:15px; line-height:1.5}
+.w26-section.w26-form .w-plan-banner svg { width:18px; height:18px; flex-shrink:0}
+.w26-section.w26-form .w-plan-fieldset { border:0; margin:0; padding:0; min-width:0}
+.w26-section.w26-form .w-plan-fieldset legend { padding:0; margin-bottom:12px}
+.w26-section.w26-form .w-plan-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+.w26-section.w26-form .w-plan-option { position:relative; display:flex; align-items:center; gap:12px; padding:12px 16px; background:white; border:1px solid var(--line); border-radius:4px; cursor:pointer; transition:border-color .15s}
+.w26-section.w26-form .w-plan-option:hover { border-color:#b6b6bf}
+.w26-section.w26-form .w-plan-option:has(input:focus-visible) { outline:2px solid #252525; outline-offset:1px}
+.w26-section.w26-form .w-plan-option input { position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none}
+.w26-section.w26-form .w-plan-radio { position:relative; width:18px; height:18px; border-radius:50%; border:1.5px solid #9d9da4; background:white; flex-shrink:0; transition:border-color .15s}
+.w26-section.w26-form .w-plan-option input:checked + .w-plan-radio { border-color:var(--red)}
+.w26-section.w26-form .w-plan-option input:checked + .w-plan-radio:after { content:''; position:absolute; inset:3px; border-radius:50%; background:var(--red)}
+.w26-section.w26-form .w-plan-copy { display:flex; flex-direction:column; gap:2px; min-width:0}
+.w26-section.w26-form .w-plan-copy b { font-size:16px; font-weight:500; color:#252525; line-height:1.5}
+.w26-section.w26-form .w-plan-copy span { font-size:14px; font-weight:400; color:#6e6e6e; line-height:1.5}
 .w26-section.w26-form h3 { margin:28px 0 16px; padding-top:28px; border-top:1px solid var(--line)}
 .w26-section.w26-form label { display:block; min-width:0}
 .w26-section.w26-form .w-field-label { display:block; font-size:16px; font-weight:500; color:#252525; line-height:1.5}
 .w26-section.w26-form .w-hint:not(.w-mobile) { display:inline-block; font-size:12px; font-weight:400; color:#78777d; margin-left:8px; line-height:1.5; vertical-align:middle}
 .w26-section.w26-form .w-grid { gap:16px 24px}
 .w26-section.w26-form input,.w26-section.w26-form select { accent-color:var(--red)}
-.w26-section.w26-form input[type=checkbox] { appearance:auto; width:18px; height:18px; margin:0; flex-shrink:0}
-.w26-section.w26-form .w-grid input,.w26-section.w26-form select { display:block; appearance:auto; width:100%; min-width:0; background:white; color:#252525; height:42px; margin-top:8px; border:1px solid var(--line); border-radius:4px; padding:6px 14px; font-size:15px}
+.w26-section.w26-form input[type=checkbox] { appearance:auto; width:20px; height:20px; margin:0; flex-shrink:0}
+.w26-section.w26-form .w-grid input,.w26-section.w26-form select { display:block; appearance:auto; width:100%; min-width:0; background:white; color:#252525; height:40px; margin-top:8px; border:1px solid var(--line); border-radius:4px; padding:6px 14px; font-size:15px}
 .w26-section.w26-form .w-grid input:disabled { background:#f4f4f6; color:#78777d; cursor:not-allowed}
 .w26-section.w26-form .w-serial-field { position:relative; min-width:0}
 .w26-section.w26-form .w-serial-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
@@ -154,10 +203,10 @@
 .w26-section.w26-form .w-consent-area { margin-top:28px; padding-top:28px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:14px}
 .w26-section.w26-form .w-check { display:flex; align-items:flex-start; gap:12px; font-size:15px; color:#252525; line-height:1.5; cursor:pointer}
 .w26-section.w26-form .w-check input { margin-top:2px}
-.w26-section.w26-form .w-links { display:flex; flex-wrap:wrap; gap:20px; color:#d1195a; font-size:14px; font-weight:500; padding-left:30px}
+.w26-section.w26-form .w-links { display:flex; flex-wrap:wrap; gap:20px; color:#d1195a; font-size:14px; font-weight:500; padding-left:32px}
 .w26-section.w26-form .w-links a { text-decoration:underline; text-underline-offset:3px}
 .w26-section.w26-form .w-note { margin:0; font-size:13px; color:#6e6e6e}
-.w26-section.w26-form .w-btn { width:360px; max-width:100%; min-height:56px; margin-top:4px}
+.w26-section.w26-form .w-btn { width:360px; max-width:100%; min-height:54px; margin-top:4px}
 .w26-section.w26-form [role=status] { color:var(--red); margin:0}
 .w26-section.w26-form [role=status]:empty { display:none}
 .w26-section.w26-form .w-dropdown { min-width:0 }
@@ -168,7 +217,7 @@
   line-height:1.5; overflow-wrap:anywhere; cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 .w26-section.w26-form .w-picker .w-trigger {
-  min-height:42px; border:1px solid var(--line); border-radius:4px; transition:border-color .18s;
+  min-height:40px; border:1px solid var(--line); border-radius:4px; transition:border-color .18s;
 }
 .w26-section.w26-form .w-picker .w-trigger.is-placeholder { color:#76767c }
 .w26-form :is(.w-trigger,[data-dial])::after {
@@ -199,6 +248,7 @@
 .w26-section.w26-form .w-dropdown [hidden] { display:none }
 @media (min-width:769px) and (max-width:980px) {
   .w26-section.w26-form form.w-card { padding:24px }
+  .w26-section.w26-form .w-plan-options { grid-template-columns:1fr; gap:10px }
   .w26-section.w26-form .w-field-label { font-size:14px }
   .w26-section.w26-form .w-hint:not(.w-mobile) { font-size:11px; margin-left:4px }
   .w26-section.w26-form .w-grid { align-items:end }
@@ -206,24 +256,32 @@
 @media (max-width: 768px) {
   .w26-section.w26-form .w26 { background:#f5f5f7; padding:28px 0 42px }
   .w26-section.w26-form .w-head { margin-bottom:20px }
-  .w26-section.w26-form .w-head h2 { margin-bottom:8px }
+  .w26-section.w26-form .w-head h2 { line-height:33px; margin-bottom:8px }
   .w26-section.w26-form form.w-card { padding:20px 16px; font-size:14px; border:0 }
-  .w26-section.w26-form h3 { font-size:18px; margin:20px 0 16px; padding-top:20px }
+  .w26-section.w26-form .w-plan-select { gap:9px }
+  .w26-section.w26-form .w-plan-banner { gap:5px; padding:11px 8px; background:#fff4f7; border-color:#f9bed0; color:#e50046; font-size:12px; font-weight:500; line-height:20px }
+  .w26-section.w26-form .w-plan-banner svg { width:15px; height:15px }
+  .w26-section.w26-form .w-plan-fieldset legend { margin-bottom:9px }
+  .w26-section.w26-form .w-plan-options { grid-template-columns:1fr; gap:9px }
+  .w26-section.w26-form .w-plan-option { padding:10px 12px; border-color:#d6d7dc }
+  .w26-section.w26-form .w-plan-copy b { font-size:14px; line-height:21px }
+  .w26-section.w26-form .w-plan-copy span { font-size:14px; line-height:21px }
+  .w26-section.w26-form h3 { font-size:18px; margin:20px 0 16px; padding-top:20px; border-top-color:#e4e4e7 }
   .w26-section.w26-form .w-grid { gap:16px }
   .w26-section.w26-form .w-field-label { font-size:14px }
   .w26-section.w26-form .w-hint:not(.w-mobile) { font-size:11px; margin-left:4px }
-  .w26-section.w26-form .w-hint.w-mobile { font-size:11px; margin:6px 0 0; color:#78777d; line-height:16px }
-  .w26-section.w26-form .w-grid :is(input,select) { font-size:16px; height:46px; margin-top:6px }
+  .w26-section.w26-form .w-hint.w-mobile { font-size:11px; margin:6px 0 0; color:#69696d; line-height:18px }
+  .w26-section.w26-form .w-grid :is(input,select) { font-size:16px; height:46px; margin-top:6px; border-color:#d6d7dc }
   .w26-section.w26-form .w-sn-help summary { font-size:12px }
   .w26-section.w26-form .w-file { margin:16px 0 0 }
-  .w26-section.w26-form .w-upload-box { min-height:56px; padding:12px }
-  .w26-section.w26-form .w-upload-box b { font-size:13px; gap:8px }
-  .w26-section.w26-form .w-consent-area { margin-top:20px; padding-top:20px; gap:12px }
+  .w26-section.w26-form .w-upload-box { min-height:54px; padding:14px 12px; background:#f7f7f8; border-color:#d6d7dc }
+  .w26-section.w26-form .w-upload-box b { font-size:12px; gap:8px }
+  .w26-section.w26-form .w-consent-area { margin-top:20px; padding-top:20px; border-top-color:#e4e4e7; gap:12px }
   .w26-section.w26-form .w-check { gap:10px; font-size:13px; line-height:21px }
   .w26-section.w26-form input[type=checkbox] { width:20px; height:20px }
-  .w26-section.w26-form .w-links { flex-direction:column; padding:0; gap:4px; font-size:13px }
-  .w26-section.w26-form .w-links a { padding:6px 0; text-decoration:none }
-  .w26-section.w26-form .w-links a:after { content:'  ›' }
+  .w26-section.w26-form .w-links { flex-direction:column; padding:0; gap:0; font-size:13px; color:#e50046 }
+  .w26-section.w26-form .w-links a { display:inline-flex; align-items:center; gap:6px; padding:10px 0; text-decoration:none }
+  .w26-section.w26-form .w-links a:after { content:'›'; font-size:16px; line-height:1 }
   .w26-section.w26-form .w-note { font-size:11px; line-height:18px }
   .w26-section.w26-form .w-btn { width:100%; min-height:48px }
 }
@@ -256,7 +314,8 @@
 @media (max-width:768px) {
   .w26-form .w-phone-row, .w26-form .w-picker { margin-top:6px }
   .w26-section.w26-form .w-picker button { font-size:16px }
-  .w26-section.w26-form .w-picker .w-trigger { min-height:46px }
+  .w26-section.w26-form .w-picker .w-trigger { min-height:46px; border-color:#d6d7dc }
+  .w26-form [data-dial] { border-color:#d6d7dc }
   .w26-form .w-phone-row button { padding:0 8px; font-size:13px }
 }
 {% endstylesheet %}
@@ -283,6 +342,54 @@
       "id": "desc",
       "label": "说明",
       "default": "お申し込みを受け付けた後、確認結果をメールまたはLINEでお知らせします。"
+    },
+    {
+      "type": "text",
+      "id": "plan_selected_prefix",
+      "label": "已选方案前缀",
+      "default": "選択中："
+    },
+    {
+      "type": "text",
+      "id": "plan_label",
+      "label": "方案选择标题",
+      "default": "ご希望の保証プラン"
+    },
+    {
+      "type": "text",
+      "id": "plan3_label",
+      "label": "3年方案名称",
+      "default": "3年保証プラン（無料）"
+    },
+    {
+      "type": "text",
+      "id": "plan3_price",
+      "label": "3年方案价格说明",
+      "default": "¥0（製品登録のみ）"
+    },
+    {
+      "type": "text",
+      "id": "plan4_label",
+      "label": "4年方案名称",
+      "default": "4年保証プラン（おすすめ）"
+    },
+    {
+      "type": "text",
+      "id": "plan4_price",
+      "label": "4年方案价格说明",
+      "default": "+¥3,000（税込）"
+    },
+    {
+      "type": "text",
+      "id": "plan5_label",
+      "label": "5年方案名称",
+      "default": "5年保証プラン"
+    },
+    {
+      "type": "text",
+      "id": "plan5_price",
+      "label": "5年方案价格说明",
+      "default": "+¥5,480（税込）"
     },
     {
       "type": "text",
