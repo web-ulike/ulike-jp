@@ -8,41 +8,45 @@
   <div class="w26-wrap">
     <div class="w-head to-top"><h2>{{ s.heading | escape | replace: '延長保証お申し込み', '延長保証<br class="w-mobile">お申し込み' }}</h2><p>{{ s.desc | escape | newline_to_br }}</p></div>
     <form class="w-card to-top" style="transition-delay: .1s" method="post" action="#warranty-form" data-warranty-form novalidate>
-      <div class="w-plan-select">
-        <div class="w-plan-banner" aria-live="polite">
-          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.75 9.5L7.25 13L14.25 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>{{ s.plan_selected_prefix | default: '選択中：' | escape }}<span data-plan-current>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</span></span>
-        </div>
-        <fieldset class="w-plan-fieldset">
-          <legend class="w-field-label">{{ s.plan_label | default: 'ご希望の保証プラン' | escape }} <em>*</em></legend>
-          <div class="w-plan-options">
-            <label class="w-plan-option">
-              <input type="radio" name="plan" value="3" checked data-plan-name="{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}">
-              <span class="w-plan-radio" aria-hidden="true"></span>
-              <span class="w-plan-copy">
-                <b>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</b>
-                <span>{{ s.plan3_price | default: '¥0（製品登録のみ）' | escape }}</span>
-              </span>
-            </label>
-            <label class="w-plan-option">
-              <input type="radio" name="plan" value="4" data-plan-name="{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}">
-              <span class="w-plan-radio" aria-hidden="true"></span>
-              <span class="w-plan-copy">
-                <b>{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}</b>
-                <span>{{ s.plan4_price | default: '+¥3,000（税込）' | escape }}</span>
-              </span>
-            </label>
-            <label class="w-plan-option">
-              <input type="radio" name="plan" value="5" data-plan-name="{{ s.plan5_label | default: '5年保証プラン' | escape }}">
-              <span class="w-plan-radio" aria-hidden="true"></span>
-              <span class="w-plan-copy">
-                <b>{{ s.plan5_label | default: '5年保証プラン' | escape }}</b>
-                <span>{{ s.plan5_price | default: '+¥5,480（税込）' | escape }}</span>
-              </span>
-            </label>
+      {% if s.show_plan_options %}
+        <div class="w-plan-select">
+          <div class="w-plan-banner" aria-live="polite">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.75 9.5L7.25 13L14.25 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>{{ s.plan_selected_prefix | default: '選択中：' | escape }}<span data-plan-current>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</span></span>
           </div>
-        </fieldset>
-      </div>
+          <fieldset class="w-plan-fieldset">
+            <legend class="w-field-label">{{ s.plan_label | default: 'ご希望の保証プラン' | escape }} <em>*</em></legend>
+            <div class="w-plan-options">
+              <label class="w-plan-option">
+                <input type="radio" name="plan" value="3" checked data-plan-name="{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}">
+                <span class="w-plan-radio" aria-hidden="true"></span>
+                <span class="w-plan-copy">
+                  <b>{{ s.plan3_label | default: '3年保証プラン（無料）' | escape }}</b>
+                  <span>{{ s.plan3_price | default: '¥0（製品登録のみ）' | escape }}</span>
+                </span>
+              </label>
+              <label class="w-plan-option">
+                <input type="radio" name="plan" value="4" data-plan-name="{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}">
+                <span class="w-plan-radio" aria-hidden="true"></span>
+                <span class="w-plan-copy">
+                  <b>{{ s.plan4_label | default: '4年保証プラン（おすすめ）' | escape }}</b>
+                  <span>{{ s.plan4_price | default: '+¥3,000（税込）' | escape }}</span>
+                </span>
+              </label>
+              <label class="w-plan-option">
+                <input type="radio" name="plan" value="5" data-plan-name="{{ s.plan5_label | default: '5年保証プラン' | escape }}">
+                <span class="w-plan-radio" aria-hidden="true"></span>
+                <span class="w-plan-copy">
+                  <b>{{ s.plan5_label | default: '5年保証プラン' | escape }}</b>
+                  <span>{{ s.plan5_price | default: '+¥5,480（税込）' | escape }}</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      {% else %}
+        <input type="hidden" name="plan" value="3">
+      {% endif %}
       <h3>{{ s.customer | escape }}</h3>
       <div class="w-grid">
         <label><span class="w-field-label">{{ s.name | escape }} <em>*</em></span>
@@ -180,6 +184,7 @@
 .w26-section.w26-form .w-plan-copy { display:flex; flex-direction:column; gap:2px; min-width:0}
 .w26-section.w26-form .w-plan-copy b { font-size:16px; font-weight:500; color:#252525; line-height:1.5}
 .w26-section.w26-form .w-plan-copy span { font-size:14px; font-weight:400; color:#6e6e6e; line-height:1.5}
+.w26-section.w26-form input[name="plan"][type="hidden"] + h3 { margin-top:0; padding-top:0; border-top:0 }
 .w26-section.w26-form h3 { margin:28px 0 16px; padding-top:28px; border-top:1px solid var(--line)}
 .w26-section.w26-form label { display:block; min-width:0}
 .w26-section.w26-form .w-field-label { display:block; font-size:16px; font-weight:500; color:#252525; line-height:1.5}
@@ -342,6 +347,12 @@
       "id": "desc",
       "label": "说明",
       "default": "お申し込みを受け付けた後、確認結果をメールまたはLINEでお知らせします。"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_plan_options",
+      "label": "显示保证方案选择（关闭时默认免费3年）",
+      "default": false
     },
     {
       "type": "text",
