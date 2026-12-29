@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8">
     {%- comment -%}Keep Shopify's required header slot without emitting it on the storefront.{%- endcomment -%}
-    {%- capture editor_header -%}{{ content_for_header }}{%- endcapture -%}
-    {% if request.design_mode %}{{ editor_header }}{% endif %}
+    {% if request.design_mode %}
+      {{ content_for_header }}
+    {% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ page_title | escape }}</title>
     <link rel="canonical" href="{{ canonical_url | escape }}">
