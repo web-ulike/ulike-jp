@@ -149,14 +149,14 @@
 .w26-section.w26-bonus .w-ref picture { border-radius:4px; overflow:hidden}
 .w26-section.w26-bonus .w-ref img { height:100%; object-fit:cover}
 .w26-section.w26-bonus .w-tickets { display:grid; gap:12px; text-align:center; color:var(--red)}
-.w26-section.w26-bonus .w-ticket { position:relative; background:#fceff4; border:1px solid #f1b8cd; border-radius:4px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between}
-.w26-section.w26-bonus .w-ticket b { display:block; color:white; background:var(--red); padding:2px 8px; font-size:11px; font-weight:500; line-height:1.5}
+.w26-section.w26-bonus .w-ticket { position:relative; background:#fceff4; border:1px solid #f1b8cd; border-radius:4px; display:flex; flex-direction:column; justify-content:space-between}
+.w26-section.w26-bonus .w-ticket b { display:block; color:white; background:var(--red); border-radius:3px 3px 0 0; padding:2px 8px; font-size:11px; font-weight:500; line-height:1.5}
 .w26-section.w26-bonus .w-ticket-alt b { background:#f1b8cd; color:white}
 .w26-section.w26-bonus .w-amount { display:flex; align-items:baseline; justify-content:center; gap:4px; padding:10px 8px 6px}
 .w26-section.w26-bonus .w-amount strong { font-size:40px; font-weight:700; line-height:1.1; color:var(--red)}
 .w26-section.w26-bonus .w-amount span { font-size:15px; font-weight:700; color:var(--red)}
 .w26-section.w26-bonus .w-ticket p { position:relative; border-top:1px dashed #f1b8cd; margin:0 14px; padding:5px 0 7px; font-size:11px; font-weight:700; color:#555559; line-height:1.5}
-.w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { content:''; position:absolute; top:-7px; width:13px; height:13px; border-radius:50%; background:white; border:1px solid #f1b8cd}
+.w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { content:''; position:absolute; top:-7px; width:13px; height:13px; border-radius:50%; background:white}
 .w26-section.w26-bonus .w-ticket p:before { left:-21px}
 .w26-section.w26-bonus .w-ticket p:after { right:-21px}
 .w26-section.w26-bonus .w-line-copy h3 { margin:14px 0 10px}
@@ -226,6 +226,12 @@
   .w26-section.w26-bonus .w-num { font-size:12px; width:18px; color:#008b46 }
   .w26-section.w26-bonus .w-btn { min-height:48px; font-size:14px }
   .w26-section.w26-bonus .w-note { font-size:11px; line-height:18px; color:#69696d }
+}
+@media (min-width:390px) and (max-width:768px) {
+  .w26-section.w26-bonus .w-line-card { grid-template-columns:minmax(0,1fr) min(36.7%,148px) }
+  .w26-section.w26-bonus .w-guide { justify-content:space-between; padding:min(3.73vw,18px) min(2.67vw,14px) }
+  .w26-section.w26-bonus .w-guide b { font-size:min(3.47vw,16px); line-height:1.6 }
+  .w26-section.w26-bonus .w-line-steps { flex:1; justify-content:space-between; font-size:min(3.2vw,15px); line-height:1.58 }
 }
 {% endstylesheet %}
 
