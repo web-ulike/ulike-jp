@@ -8,7 +8,7 @@
     {% if settings.favicon != blank %}
       <link rel="icon" href="{{ settings.favicon | image_url: width: 32 }}">
     {% endif %}
-    {{ content_for_header }}
+    {% comment %} {{ content_for_header }} {% endcomment %}
     <style>
       body {
         margin: 0;
