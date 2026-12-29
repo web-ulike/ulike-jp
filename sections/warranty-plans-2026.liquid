@@ -36,7 +36,7 @@
           <p>{{ b.desc | escape }}</p>
           <div class="w-price"><strong>{{ b.price | escape }}</strong><span>{{ b.tax | escape }}</span></div>
           {% assign features = b.features | newline_to_br | split: '<br />' %}
-          <ul>{% for feature in features %}<li>{{ feature | strip | escape }}</li>{% endfor %}</ul>
+          <ul>{% for feature in features %}<li><svg class="w-plan-check" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.75 9.5L7.25 13L14.25 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>{{ feature | strip | escape }}</span></li>{% endfor %}</ul>
           <a class="w-btn" href="{{ b.button_url | default: '#warranty-form' | escape }}"{% if b.button_url == blank or b.button_url == '#warranty-form' %} data-warranty-plan="{{ b.years }}"{% endif %}>{{ b.button | escape }}</a>
         </article>
       {% endfor %}
@@ -46,7 +46,8 @@
 </section>
 
 {% stylesheet %}
-.w26-section.w26-plans h2 { font-weight:500}
+.w26-section.w26-plans h2 { font-weight:500; color:#141416}
+.w26-section.w26-plans h2 em { color:#d1195a}
 .w26-section.w26-plans .w-chart { background:var(--soft); padding:32px 48px 28px; margin:32px 0; border-radius:4px}
 .w26-section.w26-plans .w-chart .w-head { margin-bottom:20px}
 .w26-section.w26-plans .w-chart .w-head p { font-size:14px; margin-top:4px}
@@ -56,7 +57,7 @@
 .w26-section.w26-plans .w-legend span:nth-child(2):before { background:var(--red)}
 .w26-section.w26-plans .w-legend span:last-child:before { background:#252525}
 .w26-section.w26-plans .w-line { display:grid; grid-template-columns:27% 1fr; align-items:center; padding:12px 0; border-bottom:1px solid var(--line)}
-.w26-section.w26-plans .w-line.featured-row { background:var(--pink); margin:0 -12px; padding:12px}
+.w26-section.w26-plans .w-line.featured-row { background:var(--pink); margin:0; padding:12px 0}
 .w26-section.w26-plans .w-line>div { display:grid; grid-template-columns:repeat(5,1fr); text-align:center; font-size:13px; line-height:28px; background:#ebebef; border-radius:3px; overflow:hidden}
 .w26-section.w26-plans .w-line:nth-child(2)>div { background:transparent; color:#6e6e6e; font-size:14px}
 .w26-section.w26-plans .w-line b { font-weight:400; color:#252525}
@@ -75,12 +76,13 @@
 .w26-section.w26-plans .featured { border-color:var(--red)}
 .w26-section.w26-plans .featured .w-card-top b { background:var(--red); color:white}
 .w26-section.w26-plans .featured .w-btn,.w26-section.w26-plans .w-btn:hover { color:white; background:#252525; border-color:#252525}
-.w26-section.w26-plans .w-price { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; color:#6e6e6e; font-size:14px}
-.w26-section.w26-plans strong { font-size:44px; font-weight:300; line-height:1.3; color:#252525}
+.w26-section.w26-plans .w-price { display:flex; flex-wrap:wrap; align-items:flex-end; gap:4px 8px; color:#6e6e6e; font-size:14px}
+.w26-section.w26-plans .w-price span { padding-bottom:10px}
+.w26-section.w26-plans strong { font-size:44px; font-weight:300; line-height:1.5; color:#252525}
 .w26-section.w26-plans ul { margin:0; padding:16px 0 0; list-style:none; border-top:1px solid var(--line); font-size:14px; color:#252525}
-.w26-section.w26-plans li { display:flex; align-items:flex-start; gap:8px; margin-bottom:9px; line-height:1.5}
+.w26-section.w26-plans li { display:flex; align-items:center; gap:8px; margin-bottom:9px; line-height:1.5}
 .w26-section.w26-plans li:last-child { margin-bottom:0}
-.w26-section.w26-plans li:before { content:'✓'; color:#252525; flex-shrink:0}
+.w26-section.w26-plans .w-plan-check { width:18px; height:18px; color:#252525; flex-shrink:0}
 .w26-section.w26-plans .w-btn { margin-top:auto; border-radius:3px}
 .w26-section.w26-plans .w-three { gap:24px}
 @media (min-width: 769px) {
@@ -99,36 +101,40 @@
   .w26-section.w26-plans .w-card h3 { font-size:clamp(17px,1.9vw,22px) }
   .w26-section.w26-plans .w-card p,.w-price,.w-btn { font-size:13px }
   .w26-section.w26-plans strong { font-size:32px }
+  .w26-section.w26-plans .w-price span { padding-bottom:6px }
   .w26-section.w26-plans .w-btn { padding:10px 6px }
 }
 @media (max-width: 768px) {
-  .w26-section.w26-plans .w-head h2 { font-size:min(6.14vw,23px); margin-bottom:9px }
+  .w26-section.w26-plans .w-head h2 { font-size:min(6.14vw,23px); color:#252525; margin-bottom:9px }
+  .w26-section.w26-plans .w-head h2 em { color:#e50046 }
   .w26-section.w26-plans .w-chart { background:#f5f5f7; padding:18px 16px; margin:20px 0 }
   .w26-section.w26-plans .w-chart .w-head { margin-bottom:0 }
   .w26-section.w26-plans .w-chart h3 { font-size:18px; line-height:26px }
   .w26-section.w26-plans .w-chart .w-head p { font-size:12px; line-height:19px; margin:11px 0 }
-  .w26-section.w26-plans .w-legend { display:grid; gap:6px; font-size:12px }
+  .w26-section.w26-plans .w-legend { display:grid; gap:5px; font-size:11px }
   .w26-section.w26-plans .w-line { display:block; padding:13px 0; font-size:13px; border-color:#e4e4e7 }
   .w26-section.w26-plans .w-line.featured-row { background:none; margin:0; padding:12px 0 }
   .w26-section.w26-plans .w-line:last-child { border:0; padding-bottom:0 }
   .w26-section.w26-plans .w-line>div { font-size:clamp(9px,2.9vw,11px); line-height:26px; margin-top:10px }
-  .w26-section.w26-plans .w-line:nth-child(2)>div { margin:0; font-size:12px }
+  .w26-section.w26-plans .w-line:nth-child(2)>div { margin:0; font-size:11px; font-weight:500 }
   .w26-section.w26-plans .w-line:nth-child(2) b { display:none }
   .w26-section.w26-plans .w-line b { display:flex; align-items:center; flex-wrap:wrap; gap:4px; font-weight:500 }
   .w26-section.w26-plans .w-line em { display:none }
   .w26-section.w26-plans .w-line small { font-size:11px; margin:0 0 0 auto; font-weight:400 }
   .w26-section.w26-plans .w-paid { background:#252525 }
-  .w26-section.w26-plans .w-three { gap:16px }
-  .w26-section.w26-plans .w-card { padding:16px; gap:12px }
+  .w26-section.w26-plans .w-three { gap:14px }
+  .w26-section.w26-plans .w-card { padding:18px 16px; gap:12px }
   .w26-section.w26-plans .w-card-top { flex-wrap:wrap }
-  .w26-section.w26-plans .w-card-top b { font-size:12px; padding:5px 12px }
+  .w26-section.w26-plans .w-card-top b { font-size:11px; line-height:18px; min-width:120px; text-align:center; border-radius:4px; padding:5px 10px }
   .w26-section.w26-plans .w-qualifier { font-size:11px; white-space:normal }
-  .w26-section.w26-plans .w-card h3 { font-size:22px }
-  .w26-section.w26-plans .w-card p { margin-top:-6px }
+  .w26-section.w26-plans .w-card h3 { font-size:24px; line-height:34px }
+  .w26-section.w26-plans .w-card p { margin-top:-4px }
   .w26-section.w26-plans strong { font-size:36px; line-height:1.5 }
-  .w26-section.w26-plans .w-price { font-size:12px }
+  .w26-section.w26-plans .w-price { align-items:center; font-size:12px }
+  .w26-section.w26-plans .w-price span { padding-bottom:0 }
   .w26-section.w26-plans ul { font-size:13px; padding-top:12px }
-  .w26-section.w26-plans li:before { color:var(--red) }
+  .w26-section.w26-plans li { align-items:flex-start; margin-bottom:6px }
+  .w26-section.w26-plans .w-plan-check { width:16px; height:16px; margin-top:2px; color:#e50046 }
   .w26-section.w26-plans .w-note { font-size:11px; line-height:18px; margin-top:20px }
 }
 {% endstylesheet %}
