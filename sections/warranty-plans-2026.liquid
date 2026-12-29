@@ -14,7 +14,7 @@
 <section class="w26{% unless has_paid %} w-free-only{% endunless %}" id="warranty-plans">
   <div class="w26-wrap">
     <div class="w-head to-top">
-      <div><small>{{ s.tag | escape }}</small><h2>{{ s.heading | replace: 'で、4年間', 'で、<br class="w-mobile">4年間' }}</h2></div>
+      <div><small>{{ s.tag | escape }}</small><h2>{{ s.heading }}</h2></div>
       <p>{{ s.desc | escape | newline_to_br }}</p>
     </div>
     <div class="w-chart to-top" style="--years:{{ last_year }}; transition-delay:.1s">
@@ -39,11 +39,7 @@
       </div>
       {% for block in section.blocks %}
         {% assign b = block.settings %}
-        {% if has_paid %}
-          <a class="w-line{% if b.years == '4' %} featured-row{% endif %}" href="#warranty-form" data-warranty-plan="{{ b.years }}">
-        {% else %}
-          <div class="w-line" {{ block.shopify_attributes }}>
-        {% endif %}
+        {% capture comparison %}
           <b>
             <span class="w-plan-title">{{ b.label | escape }}</span>
             {% if b.badge != blank %}<em>{{ b.badge | escape }}</em>{% endif %}
@@ -54,7 +50,12 @@
             <span class="w-free">{{ s.gift | escape }}</span>
             {% unless b.years == '3' %}<span class="w-paid" style="grid-column: 4 / span {{ b.years | minus: 3 }}">{{ b.extra | escape }}</span>{% endunless %}
           </div>
-        {% if has_paid %}</a>{% else %}</div>{% endif %}
+        {% endcapture %}
+        {% if has_paid %}
+          <a class="w-line{% if b.years == '4' %} featured-row{% endif %}" href="#warranty-form" data-warranty-plan="{{ b.years }}">{{ comparison }}</a>
+        {% else %}
+          <div class="w-line" {{ block.shopify_attributes }}>{{ comparison }}</div>
+        {% endif %}
       {% endfor %}
     </div>
     {% if has_paid %}
@@ -127,8 +128,6 @@
   .w26-section.w26-plans .w26 { padding:96px 0 72px }
   .w26-section.w26-plans .w26-wrap > .w-head { margin-bottom:32px }
   .w26-section.w26-plans .w-note { margin-top:32px }
-}
-@media (min-width: 769px) {
   .w26-section.w26-plans .w-free-only { padding:76px 0 }
   .w26-section.w26-plans .w-free-only .w-head { align-items:center; margin-bottom:24px }
   .w26-section.w26-plans .w-free-only .w26-wrap > .w-head { margin-bottom:36px }
