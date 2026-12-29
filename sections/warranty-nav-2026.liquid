@@ -3,7 +3,7 @@
   <div class="w26-wrap">
     <nav>
       {% for block in section.blocks %}
-        <a href="#{{ block.settings.target | escape }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}<span>↓</span></a>
+        <a href="#{{ block.settings.target | escape }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}<svg class="w-nav-arrow" width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true"><path d="M6.5 2.5V10.5M6.5 10.5L3 7M6.5 10.5L10 7" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       {% endfor %}
     </nav>
   </div>
@@ -16,12 +16,12 @@ body:has(.header-2026--scroll-hidden) .w26-section.w26-nav { top:calc(var(--enab
 .w26-section.w26-nav nav { display:flex; justify-content:safe center; overflow:auto; gap:36px; white-space:nowrap; scrollbar-width:none}
 .w26-section.w26-nav nav::-webkit-scrollbar { display:none}
 .w26-section.w26-nav nav a { display:inline-flex; align-items:center; gap:6px; line-height:62px; font-weight:500; font-size:14px; color:#252525}
-.w26-section.w26-nav nav a span { font-size:12px; color:#6e6e6e}
-.w26-section.w26-nav nav a:hover,.w26-section.w26-nav nav a:hover span { color:var(--red)}
+.w26-section.w26-nav nav a .w-nav-arrow { flex-shrink:0; color:#6e6e6e}
+.w26-section.w26-nav nav a:hover,.w26-section.w26-nav nav a:hover .w-nav-arrow { color:var(--red)}
 @media (max-width: 768px) {
   .w26-section.w26-nav .w26-wrap { width:100%}
   .w26-section.w26-nav .w26:after { content:''; position:absolute; top:0; right:0; bottom:0; width:28px; background:linear-gradient(90deg,rgba(241,241,243,0),#f1f1f3); pointer-events:none}
-  .w26-section.w26-nav nav { justify-content:flex-start; gap:16px; padding:0 28px 0 16px}
+  .w26-section.w26-nav nav { justify-content:flex-start; gap:16px; padding:0 28px 0 20px}
   .w26-section.w26-nav nav a { line-height:54px}
 }
 {% endstylesheet %}
