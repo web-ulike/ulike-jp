@@ -38,7 +38,7 @@
               <div class="w-ticket">
                 <b>{{ s.to7 | escape }}</b>
                 <div class="w-amount"><strong>{{ s.amount7 | escape }}</strong><span>{{ s.unit7 | escape }}</span></div>
-                <p>{{ s.reward7 | escape }}</p>
+                <p>{{ s.reward7 | escape | replace: 'につき ', 'につき<br class="w-mobile">' | replace: 'につき　', 'につき<br class="w-mobile">' }}</p>
               </div>
               <div class="w-ticket w-ticket-alt">
                 <b>{{ s.to11 | escape }}</b>
@@ -131,7 +131,8 @@
 
 {% stylesheet %}
 .w26-section.w26-bonus .w26 { padding:80px 0}
-.w26-section.w26-bonus h2.w-pc { font-size:34px}
+.w26-section.w26-bonus small { margin-bottom:8px}
+.w26-section.w26-bonus h2.w-pc { font-size:34px; line-height:48px}
 .w26-section.w26-bonus .w-head { margin-bottom:32px }
 .w26-section.w26-bonus .w-head p { font-size:14px}
 .w26-section.w26-bonus .w-card { --accent:var(--red); border-color:#e3e3e5; padding:30px; display:flex; flex-direction:column; gap:12px}
@@ -140,8 +141,9 @@
 .w26-section.w26-bonus .w-ico { width:36px; height:36px; border-radius:4px; background:#fdf1f6; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0}
 .w26-section.w26-bonus .w-line-card .w-ico { background:#eaf8ef}
 .w26-section.w26-bonus .w-ico picture { width:20px}
-.w26-section.w26-bonus .w-ref-top-link { margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:#fceff4; color:var(--red); padding:6px 10px; border-radius:4px; font-size:15px; font-weight:500; line-height:1.4}
-.w26-section.w26-bonus h3 { font-size:26px; line-height:1.4; color:#252525}
+.w26-section.w26-bonus .w-ref-top-link { margin-left:auto; display:inline-flex; align-items:center; gap:8px; background:#fceff4; color:var(--red); padding:6px 10px; border-radius:4px; font-size:16px; font-weight:500; line-height:1.4}
+.w26-section.w26-bonus h3 { font-size:clamp(20px,1.4vw,26px); line-height:1.4; color:#252525}
+.w26-section.w26-bonus .w-ref-card .w-sub { margin-top:-4px}
 .w26-section.w26-bonus .w-sub { font-size:14px; color:#555559; line-height:1.5}
 .w26-section.w26-bonus .w-ref { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:4px; flex:1}
 .w26-section.w26-bonus .w-ref picture { border-radius:4px; overflow:hidden}
@@ -177,7 +179,7 @@
 @media (min-width:769px) {
   .w26-section.w26-bonus .w-card { display:grid; grid-template-columns:minmax(0,1fr); grid-row:span 3; grid-template-rows:subgrid; row-gap:12px }
   .w26-section.w26-bonus .w-ref-content { display:flex; flex-direction:column; gap:12px }
-  .w26-section.w26-bonus .w-line-content { display:grid; grid-template-columns:minmax(0,1fr) clamp(130px,11vw,160px); gap:14px 20px; align-items:center }
+  .w26-section.w26-bonus .w-line-content { display:grid; grid-template-columns:minmax(0,1fr) clamp(130px,11vw,166px); grid-template-rows:auto 1fr; gap:14px 24px; align-items:start }
   .w26-section.w26-bonus .w-line-card { align-items:stretch }
 }
 @media (min-width:769px) and (max-width:1050px) {
@@ -187,38 +189,43 @@
 @media (max-width: 768px) {
   .w26-section.w26-bonus :is(.w-line-content,.w-ref-content) { display:contents }
   .w26-section.w26-bonus .w26 { padding:40px 0}
+  .w26-section.w26-bonus small { margin-bottom:9px}
   .w26-section.w26-bonus .w-head { margin-bottom:18px }
   .w26-section.w26-bonus .w-head p { font-size:13px }
   .w26-section.w26-bonus .w-grid { gap:18px }
   .w26-section.w26-bonus .w-sub { font-size:13px; line-height:21px }
-  .w26-section.w26-bonus .w-card { padding:18px 16px; gap:12px}
-  .w26-section.w26-bonus .w-label { gap:6px; font-size:12px}
-  .w26-section.w26-bonus .w-ref-top-link { padding:10px 8px; font-size:12px; gap:4px}
-  .w26-section.w26-bonus h3 { font-size:20px; line-height:1.45}
-  .w26-section.w26-bonus .w-ref-card h3 { font-size:min(5.25vw,20px)}
-  .w26-section.w26-bonus .w-ref { grid-template-columns:1fr; gap:12px}
-  .w26-section.w26-bonus .w-tickets { grid-template-columns:1fr 1fr; gap:8px}
-  .w26-section.w26-bonus .w-ticket b { font-size:12px; padding:3px 6px}
-  .w26-section.w26-bonus .w-ticket-alt b { background:#fff3f7; color:var(--red)}
-  .w26-section.w26-bonus .w-amount { padding:12px 4px 8px; align-items:flex-start}
-  .w26-section.w26-bonus .w-amount strong { font-size:min(7.5vw,28px); font-weight:700}
-  .w26-section.w26-bonus .w-amount span { font-size:11px; color:var(--red); font-weight:500}
-  .w26-section.w26-bonus .w-ticket p { min-height:49px; display:grid; align-items:center; margin:0 8px; padding:5px 0 8px; font-size:11px; font-weight:400}
-  .w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { width:9px; height:9px; top:-5px}
-  .w26-section.w26-bonus .w-ticket p:before { left:-13px}
-  .w26-section.w26-bonus .w-ticket p:after { right:-13px}
-  .w26-section.w26-bonus .w-ref img { aspect-ratio:311 / 148}
-  .w26-section.w26-bonus .w-line-card { --accent:#009c50; grid-template-columns:minmax(0,1fr) min(36.7%,130px); gap:12px 10px}
-  .w26-section.w26-bonus .w-line-copy { grid-column:1/-1}
-  .w26-section.w26-bonus .w-line-copy h3 { margin:12px 0 8px}
-  .w26-section.w26-bonus .w-model-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px}
-  .w26-section.w26-bonus .w-model-chips span { background:var(--soft); color:#252525; font-size:12px; font-weight:500; padding:4px 8px; border-radius:4px; line-height:1.5}
-  .w26-section.w26-bonus .w-phone { grid-row:2; align-self:start; font-size:10px}
-  .w26-section.w26-bonus .w-guide { padding:14px 10px; align-self:stretch; display:flex; flex-direction:column }
-  .w26-section.w26-bonus .w-guide b { font-size:15px; margin-bottom:8px; line-height:1.45}
-  .w26-section.w26-bonus .w-line-steps { flex:1; justify-content:space-evenly; font-size:clamp(12px,3.3vw,14px); line-height:1.6; gap:12px }
-  .w26-section.w26-bonus .w-num { font-size:11px; width:16px}
-  .w26-section.w26-bonus .w-btn { min-height:48px; font-size:14px}
+  .w26-section.w26-bonus .w-ref-card .w-sub { margin-top:-7px; font-size:12px; line-height:19px; color:#69696d }
+  .w26-section.w26-bonus .w-card { padding:18px 16px; gap:13px; border-color:#e4e4e7 }
+  .w26-section.w26-bonus .w-label { gap:5px; font-size:12px}
+  .w26-section.w26-bonus .w-line-card .w-label { gap:8px; font-size:13px; color:#08793d }
+  .w26-section.w26-bonus .w-ref-top-link { background:#fff3f7; color:#e50046; padding:11px 10px; font-size:12px; line-height:19px; gap:5px }
+  .w26-section.w26-bonus h3 { font-size:19px; line-height:29px }
+  .w26-section.w26-bonus .w-ref-card h3 { font-size:min(5.06vw,19px); line-height:29px }
+  .w26-section.w26-bonus .w-ref { grid-template-columns:1fr; gap:13px; margin-top:0 }
+  .w26-section.w26-bonus .w-tickets { grid-template-columns:1fr 1fr; gap:9px }
+  .w26-section.w26-bonus .w-ticket { background:#fff4f7; border-color:#f6c4d4 }
+  .w26-section.w26-bonus .w-ticket b { background:#e50046; font-size:12px; line-height:18px; padding:5px 6px }
+  .w26-section.w26-bonus .w-ticket-alt b { background:#f7d9e3; color:#e50046 }
+  .w26-section.w26-bonus .w-amount { padding:10px 4px; align-items:center; gap:4px }
+  .w26-section.w26-bonus .w-amount strong { font-size:min(7.57vw,28px); line-height:1.22; font-weight:700; color:#e0004d }
+  .w26-section.w26-bonus .w-amount span { font-size:11px; line-height:18px; color:#e50046; font-weight:700 }
+  .w26-section.w26-bonus .w-ticket p { min-height:46px; display:grid; align-items:center; border-top:1px solid #fac9d8; margin:0 10px; padding:6px 0; font-size:11px; line-height:17px; font-weight:400; color:#69696d }
+  .w26-section.w26-bonus .w-ticket p:before,.w26-section.w26-bonus .w-ticket p:after { display:none }
+  .w26-section.w26-bonus .w-ref img { aspect-ratio:311 / 145 }
+  .w26-section.w26-bonus .w-ref-card .w-btn { background:#e50046; border-color:#e50046 }
+  .w26-section.w26-bonus .w-line-card { --accent:#009c50; border-color:#b0e1ca; grid-template-columns:minmax(0,1fr) min(36.7%,114px); gap:13px 12px }
+  .w26-section.w26-bonus .w-line-copy { grid-column:1/-1 }
+  .w26-section.w26-bonus .w-line-copy h3 { margin:13px 0 8px }
+  .w26-section.w26-bonus .w-model-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px }
+  .w26-section.w26-bonus .w-model-chips span { background:var(--soft); color:#252525; font-size:12px; font-weight:500; padding:4px 8px; border-radius:4px; line-height:1.5 }
+  .w26-section.w26-bonus .w-phone { grid-row:2; align-self:center; font-size:10px; line-height:17px; letter-spacing:-.02em; color:#69696d }
+  .w26-section.w26-bonus .w-guide { background:#f6f8f7; padding:14px 10px; align-self:stretch; display:flex; flex-direction:column; justify-content:flex-start }
+  .w26-section.w26-bonus .w-guide b { font-size:13px; line-height:21px; margin-bottom:13px }
+  .w26-section.w26-bonus .w-line-steps { flex:0 0 auto; justify-content:flex-start; font-size:12px; line-height:19px; gap:13px }
+  .w26-section.w26-bonus .w-line-steps li { gap:5px }
+  .w26-section.w26-bonus .w-num { font-size:12px; width:18px; color:#008b46 }
+  .w26-section.w26-bonus .w-btn { min-height:48px; font-size:14px }
+  .w26-section.w26-bonus .w-note { font-size:11px; line-height:18px; color:#69696d }
 }
 {% endstylesheet %}
 
