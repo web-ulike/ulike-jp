@@ -20,7 +20,8 @@
       assign page_param = paginate.page_param
     endpaginate
   endif
-  if featured_blog.articles_count > 0
+  assign featured_article = st.feature_article
+  if featured_article == blank and featured_blog.articles_count > 0
     paginate featured_blog.articles by 50
       assign recent_news = featured_blog.articles | sort: 'updated_at' | reverse
       assign featured_article = recent_news.first
@@ -28,6 +29,8 @@
       assign news_page_count = paginate.pages
       assign news_page_param = paginate.page_param
     endpaginate
+  endif
+  if featured_article != blank
     assign feature_image = featured_article.metafields.custom.news_list_image.value | default: featured_article.image
     assign feature_title = featured_article.title
     assign feature_date = featured_article.updated_at | date: '%Y.%m.%d'
@@ -517,7 +520,7 @@
         {%- endif -%}
       <div class="jp-blog-topics__left">
         <div class="jp-blog-topics__feature"
-          {% if featured_article %}
+          {% if news_page_count > 1 %}
             data-news-card
             data-updated-at="{{ featured_article.updated_at | date: '%s' }}"
             data-source-page="{{ news_source_page }}"
@@ -877,29 +880,40 @@
     },
     {
       "type": "header",
-      "content": "Featured fallback for an empty news blog"
+      "content": "左侧推荐文章"
+    },
+    {
+      "type": "article",
+      "id": "feature_article",
+      "label": "选择固定展示的文章",
+      "info": "选中后，左侧将固定展示该文章的图片、标题、更新日期和链接。留空时，自动展示新闻博客（news）中最近更新的文章。"
+    },
+    {
+      "type": "header",
+      "content": "左侧备用内容",
+      "info": "仅当所选文章不可用或未选择文章，且新闻博客中也没有可展示的文章时，才使用以下设置。"
     },
     {
       "type": "image_picker",
       "id": "feature_image",
-      "label": "Feature image"
+      "label": "备用图片"
     },
     {
       "type": "text",
       "id": "feature_date",
-      "label": "Feature date",
+      "label": "备用日期",
       "default": "2025.07.29"
     },
     {
       "type": "textarea",
       "id": "feature_title",
-      "label": "Feature title",
+      "label": "备用标题",
       "default": "おうちサロンで叶える「ひんやり、ツルスベ肌」Ulike POP-UP ストアを開催！"
     },
     {
       "type": "url",
       "id": "feature_link",
-      "label": "Feature link"
+      "label": "备用链接"
     },
     {
       "type": "header",

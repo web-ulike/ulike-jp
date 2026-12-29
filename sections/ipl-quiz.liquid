@@ -1,25 +1,40 @@
 {{ 'ipl-quiz.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'ipl-quiz-rules.js' | asset_url }}" defer></script>
 <script src="{{ 'ipl-quiz.js' | asset_url }}" defer></script>
 {% liquid
   assign cfg = section.settings
+  assign background = cfg.background | default: cfg.background_m
   assign portrait = cfg.doctor | default: images['doctor.png']
   assign illustration = cfg.email_image | default: images['email.png']
-  assign questions = 'age,gender,skin,hair,thickness,pregnancy,price' | split: ','
+  assign bio_lines = cfg.bio | newline_to_br | split: '<br />'
+  assign question_keys = 'age,gender,skin,hair,thickness,pregnancy,price' | split: ','
+  assign questions = '' | split: ','
+  for key in question_keys
+    assign matching_blocks = section.blocks | where: 'type', key
+    assign questions = questions | concat: matching_blocks
+  endfor
   assign rules = section.blocks | where: 'type', 'rule'
   assign results = section.blocks | where: 'type', 'result'
   assign minor = section.blocks | where: 'type', 'minor' | first
 %}
 <ipl-quiz style="--iq-bg:{{ cfg.bg }};--iq-ink:{{ cfg.ink }}" data-editor="{{ request.design_mode }}" data-preview="{{ cfg.preview }}">
-  {% if cfg.background or cfg.background_m %}
-    <div class="iq-background">{% render 'ipl-quiz-picture', desktop: cfg.background, mobile: cfg.background_m, eager: true %}</div>
+  {% if background %}
+    <div class="iq-background" aria-hidden="true">
+      <picture>
+        {% if cfg.background_m %}
+          <source media="(max-width: 740px)" srcset="{% render 'image-attributes', image: cfg.background_m, sizes: '375,550,750,900', sizes_only: true %}">
+        {% endif %}
+        {% render 'image-element', img: background, img_width: 1920, widths: '750,1200,1600,1920', loading: 'eager' %}
+      </picture>
+    </div>
   {% endif %}
   {% for rule in rules %}
     <div hidden data-rule="{{ rule.settings | json | escape }}" {{ rule.shopify_attributes }}></div>
   {% endfor %}
   {% capture doctor %}
     <aside class="iq-doctor">
-      <div class="iq-bio">{% assign bio_lines = cfg.bio | newline_to_br | split: '<br />' %}{% for line in bio_lines %}<span>{{ line | strip | escape }}</span>{% endfor %}</div>
+      <div class="iq-bio">
+        {% for line in bio_lines %}<span>{{ line | strip | escape }}</span>{% endfor %}
+      </div>
       {% if portrait %}<div class="iq-portrait">{{ portrait | image_url: width: 720 | image_tag: loading: 'eager', alt: '' }}</div>{% endif %}
     </aside>
   {% endcapture %}
@@ -33,17 +48,57 @@
       </div>
       {{ doctor }}
     </div>
-    {% for key in questions %}
-      {% assign question = section.blocks | where: 'type', key | first %}
-      {% render 'ipl-quiz-question', block: question, key: key, number: forloop.index, cfg: cfg, doctor: doctor, uid: section.id %}
+    {% for question in questions %}
+      {% render 'ipl-quiz-question',
+        block: question,
+        key: question.type,
+        number: forloop.index,
+        total: forloop.length,
+        cfg: cfg,
+        doctor: doctor,
+        doctor_name: bio_lines.first,
+        uid: section.id
+      %}
     {% endfor %}
-    {% render 'ipl-quiz-email', illustration: illustration, cfg: cfg %}
-    {% for block in results %}
-      {% render 'ipl-quiz-result', portrait: portrait, block: block, cfg: cfg %}
-    {% endfor %}
-    {% render 'ipl-quiz-ineligible', block: minor, cfg: cfg %}
+
+    <div hidden tabindex="-1" class="iq-card iq-email" data-step="email">
+      {% if illustration %}{{ illustration | image_url: width: 320 | image_tag: loading: 'lazy', alt: '' }}{% endif %}
+      <h2>{{ cfg.email_title | escape }}</h2>
+      <form novalidate>
+        <input type="email" autocomplete="email" maxlength="254" required placeholder="{{ cfg.placeholder | escape }}" aria-label="{{ cfg.placeholder | escape }}">
+        <div role="alert" class="iq-error"></div>
+        <label><input type="checkbox" required data-consent><span>{{ cfg.consent | escape | newline_to_br }}</span></label>
+        <div class="iq-policies">
+          <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}" target="_blank" rel="noopener">利用規約</a>
+          <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}" target="_blank" rel="noopener">プライバシーポリシー</a>
+        </div>
+        <label><input type="checkbox" data-subscribe>{{ cfg.subscribe | escape }}</label>
+        <div class="iq-actions">
+          <button type="button" class="iq-btn iq-outline" data-action="back">{{ cfg.back | escape }}</button>
+          <button type="submit" class="iq-btn">{{ cfg.submit | escape }}</button>
+        </div>
+      </form>
+    </div>
+
+    {% render 'ipl-quiz-result', results: results, minor: minor, portrait: portrait, cfg: cfg %}
     {% render 'ipl-quiz-faq', cfg: cfg, blocks: section.blocks %}
-    <div data-footer hidden>{% render 'ipl-quiz-footer', cfg: cfg %}</div>
+
+    <div class="iq-services" data-footer hidden>
+      {% for i in (1..4) %}
+        {% liquid
+          assign key = 'service' | append: i
+          assign image_key = key | append: '_image'
+          assign filename = key | append: '.png'
+          assign icon = cfg[image_key] | default: images[filename]
+        %}
+        <div>
+          {% if icon %}
+            <div class="iq-icon">{{ icon | image_url: width: 216 | image_tag: loading: 'lazy', alt: '' }}</div>
+          {% endif %}
+          {{ cfg[key] | escape }}
+        </div>
+      {% endfor %}
+    </div>
   </div>
 </ipl-quiz>
 {% schema %}
@@ -85,10 +140,6 @@
           "label": "毛发粗细"
         },
         {
-          "value": "pregnancy",
-          "label": "孕哺情况"
-        },
-        {
           "value": "price",
           "label": "价格偏好"
         },
@@ -107,6 +158,10 @@
         {
           "value": "pro",
           "label": "产品C"
+        },
+        {
+          "value": "me",
+          "label": "产品D · Ulike Me"
         },
         {
           "value": "minor",
@@ -195,7 +250,7 @@
       "type": "text",
       "id": "required",
       "label": "未作答提示",
-      "default": "選択肢を1つ選んでください。"
+      "default": "選択肢を選んでください。"
     },
     {
       "type": "image_picker",
@@ -218,7 +273,7 @@
       "type": "textarea",
       "id": "consent",
       "label": "同意文案",
-      "default": "続行することでUlikeの「利用規約」および「プライバシーポリシー」に同意したものとみなされます。また、お客様の個人データ（肌色、毛色、妊娠の有無などを含む）の収集及び処理に同意したものとみなします。当社はこれらの情報に基づき、お客様のニーズに合った光美容器をおすすめし、使用上の安全性を確保するために適正に利用することを約束します。"
+      "default": "続行することでUlikeの「利用規約」および「プライバシーポリシー」に同意したものとみなされます。また、お客様の個人データ（肌色、毛色などを含む）の収集及び処理に同意したものとみなします。当社はこれらの情報に基づき、お客様のニーズに合った光美容器をおすすめし、使用上の安全性を確保するために適正に利用することを約束します。"
     },
     {
       "type": "text",
@@ -236,7 +291,7 @@
       "type": "text",
       "id": "byline",
       "label": "结果引导语",
-      "default": "宇井千穗先生から、あなたの診断結果："
+      "default": "宇井千穗先生からのおすすめ"
     },
     {
       "type": "textarea",
@@ -493,7 +548,7 @@
           "type": "text",
           "id": "option6",
           "label": "选项 6",
-          "default": "特に濃い"
+          "default": "とても濃いめ"
         },
         {
           "type": "image_picker",
@@ -523,7 +578,7 @@
           "type": "text",
           "id": "option1",
           "label": "选项 1",
-          "default": "黒"
+          "default": "ブラック"
         },
         {
           "type": "image_picker",
@@ -567,7 +622,7 @@
           "type": "text",
           "id": "option5",
           "label": "选项 5",
-          "default": "赤"
+          "default": "レッド"
         },
         {
           "type": "image_picker",
@@ -589,7 +644,7 @@
           "type": "text",
           "id": "option7",
           "label": "选项 7",
-          "default": "グレー・白"
+          "default": "グレー/ホワイト"
         },
         {
           "type": "image_picker",
@@ -637,7 +692,7 @@
     },
     {
       "type": "pregnancy",
-      "name": "06 · 孕哺情况",
+      "name": "孕哺情况（可选模块）",
       "limit": 1,
       "settings": [
         {
@@ -674,7 +729,7 @@
     },
     {
       "type": "price",
-      "name": "07 · 价格偏好",
+      "name": "价格偏好",
       "limit": 1,
       "settings": [
         {
@@ -716,7 +771,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "同一规则内的条件必须同时满足。不限会跳过该项，全选不限不会生效。选项编号与题目一致。未满18岁优先，其他按从上到下首个命中规则显示。"
+          "content": "同一条规则的条件需同时满足。可选择单项或分组，不限则跳过该项。全选不限不生效。未满 18 岁直接结束，其余按后台顺序取第一条命中的规则。"
         },
         {
           "type": "text",
@@ -762,6 +817,10 @@
             {
               "value": "v6",
               "label": "6 · 55歳以上"
+            },
+            {
+              "value": "v4,v5,v6",
+              "label": "35歳以上（选项 4–6）"
             }
           ]
         },
@@ -786,6 +845,10 @@
             {
               "value": "v3",
               "label": "3 · 答えたくない"
+            },
+            {
+              "value": "v1,v3",
+              "label": "女性或未透露（选项 1、3）"
             }
           ]
         },
@@ -821,7 +884,7 @@
             },
             {
               "value": "v6",
-              "label": "6 · 特に濃い"
+              "label": "6 · とても濃いめ"
             }
           ]
         },
@@ -837,7 +900,7 @@
             },
             {
               "value": "v1",
-              "label": "1 · 黒"
+              "label": "1 · ブラック"
             },
             {
               "value": "v2",
@@ -853,7 +916,7 @@
             },
             {
               "value": "v5",
-              "label": "5 · 赤"
+              "label": "5 · レッド"
             },
             {
               "value": "v6",
@@ -861,7 +924,7 @@
             },
             {
               "value": "v7",
-              "label": "7 · グレー・白"
+              "label": "7 · グレー/ホワイト"
             }
           ]
         },
@@ -958,6 +1021,10 @@
             {
               "value": "pro",
               "label": "C · Air Pro S"
+            },
+            {
+              "value": "me",
+              "label": "D · Ulike Me"
             }
           ]
         }
@@ -966,11 +1033,11 @@
     {
       "type": "result",
       "name": "推荐产品",
-      "limit": 3,
+      "limit": 4,
       "settings": [
         {
           "type": "paragraph",
-          "content": "每个位置只配置一次。请选择商品，未绑定商品时仅可在编辑器预览。未手动选图时依次使用对应文件（A 为 air10.jpg、B 为 xmax.png、C 为 pro.png）和商品主图。"
+          "content": "每个位置只配置一次。请选择商品，未绑定商品时仅可在编辑器预览。未手动选图时依次使用对应文件（A 为 air10.jpg、B 为 xmax.png、C 为 pro.png、D 为 me.png）和商品主图。"
         },
         {
           "type": "select",
@@ -989,6 +1056,10 @@
             {
               "value": "pro",
               "label": "C · Air Pro S"
+            },
+            {
+              "value": "me",
+              "label": "D · Ulike Me"
             }
           ]
         },
@@ -1146,10 +1217,6 @@
           "settings": {}
         },
         {
-          "type": "pregnancy",
-          "settings": {}
-        },
-        {
           "type": "price",
           "settings": {}
         },
@@ -1158,9 +1225,10 @@
           "settings": {
             "slot": "air10",
             "title": "Ulike Air 10 Max",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "たった2週間でムダ毛96%減少",
-            "details": "高性能と手頃な価格を両立したIPL光美容器。2週間で効果を実感でき、継続使用すると数か月にわたってなめらかな肌をキープできます。"
+            "details": "高性能と手頃な価格を両立したIPL光美容器。2週間で効果を実感でき、継続使用すると数か月にわたってなめらかな肌をキープできます。",
+            "product": "air10-max-ipl-hair-removal"
           }
         },
         {
@@ -1168,9 +1236,10 @@
           "settings": {
             "slot": "xmax",
             "title": "Ulike X Max",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "たった2週間でムダ毛95%減少",
-            "details": "性能と技術を追及するあなたへ——Ulike X MAXは、確かな結果をもたらすために誕生しました。 特に剛毛や密集したムダ毛にお悩みの方（男性を含む）に最適で、短期間で目に見える効果を実現します。 照射の高精度、広範囲の出力、サファイア冷却技術——これらの特長が、家庭用脱毛器の中で Ulike X MAX の卓越した地位を確立しています。"
+            "details": "性能と技術を追及するあなたへ——Ulike X MAXは、確かな結果をもたらすために誕生しました。 特に剛毛や密集したムダ毛にお悩みの方（男性を含む）に最適で、短期間で目に見える効果を実現します。 照射の高精度、広範囲の出力、サファイア冷却技術——これらの特長が、家庭用脱毛器の中で Ulike X MAX の卓越した地位を確立しています。",
+            "product": "ulike-x-max-ipl-hair-removal"
           }
         },
         {
@@ -1178,9 +1247,21 @@
           "settings": {
             "slot": "pro",
             "title": "Ulike Air Pro S",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "",
-            "details": "手ごろのお値段でありながら、継続使用により3～12週間で確かな効果を実感できる、コスパ優れたモデルです。"
+            "details": "手ごろのお値段でありながら、継続使用により3～12週間で確かな効果を実感できる、コスパ優れたモデルです。",
+            "product": "airpro-s-ipl-hair-removal"
+          }
+        },
+        {
+          "type": "result",
+          "settings": {
+            "slot": "me",
+            "title": "Ulike Me",
+            "feature": "コスパ＆ベーシックな機能を求める方へ",
+            "details": "Ulike Meは、最初から最後まで冷たさをキープし続ける設計。マイペースで全身をケアしても、最後の1ショットまでずっとひんやり。",
+            "product": "ulike-me-ipl-hair-removal",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。"
           }
         },
         {
@@ -1335,7 +1416,41 @@
         {
           "type": "rule",
           "settings": {
-            "title": "待配置"
+            "title": "男性 · 18+ → X Max",
+            "enabled": true,
+            "gender": "v2",
+            "age": "any",
+            "target": "xmax"
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 18–24 → Me",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v2",
+            "target": "me"
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 25–34 → Pro S",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v3",
+            "target": "pro"
+          }
+        },
+        {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 35+ → Air 10 Max",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v4,v5,v6",
+            "target": "air10"
           }
         }
       ]

@@ -1,5 +1,4 @@
 {% assign s = section.settings %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-terms">
   <div class="w26-wrap">
     <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading }}</h2>
@@ -48,7 +47,7 @@
                 <div class="w-row-head"><em>{{ s.prefix | escape }} 0{{ number }}</em><b>{{ block.settings.title | default: block.settings.mobile | escape | replace: '90日以内に製品登録', '90日以内に<br class="w-mobile">製品登録' | replace: '正規販売店で新品', '正規販売店で<br class="w-mobile">新品' }}</b></div>
                 <div class="w-row-body">
                   <p>{{ block.settings.detail | escape }}</p>
-                  {% if number == visible_total %}<a class="w-policy-link" href="#warranty-notice">{{ s.policy | escape }} <span>↓</span></a>{% endif %}
+                  {% if number == visible_total %}<a class="w-policy-link" href="#warranty-notice">{{ s.policy | escape }}<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3V13M8 13L3.75 8.75M8 13L12.25 8.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>{% endif %}
                 </div>
               </div>
             {% endunless %}
@@ -59,7 +58,7 @@
   </div>
 </section>
 
-{% stylesheet %}
+<style>
 .w26-section.w26-terms .w26 { background:var(--soft); text-align:center; padding-bottom:0}
 .w26-section.w26-terms .w-icons { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:22px; margin:29px 0 34px}
 .w26-section.w26-terms .w-icon-item { display:flex; flex-direction:column; align-items:center}
@@ -78,20 +77,25 @@
 .w26-section.w26-terms .w-row-head b { font-size:16px; font-weight:500; color:#242426; line-height:1.55}
 .w26-section.w26-terms .w-row-body p { color:#66666d; font-size:15px; line-height:1.6}
 .w26-section.w26-terms .w-policy-link { display:inline-flex; align-items:center; gap:6px; margin-top:12px; color:var(--red); font-size:14px; font-weight:500; line-height:1.5}
+@media (min-width: 769px) {
+  .w26-section.w26-terms .w26 { padding-top:96px }
+  .w26-section.w26-terms h2 { margin-bottom:8px }
+  .w26-section.w26-terms .w-row:last-child { padding-bottom:26px }
+}
 @media (max-width: 768px) {
   .w26-section.w26-terms .w-icons { gap:2px; margin:20px 0 }
-  .w26-section.w26-terms .w-icon-bg { width:48px; height:48px; padding:12px; margin-bottom:6px }
+  .w26-section.w26-terms .w-icon-bg { width:48px; height:48px; padding:10px; margin-bottom:4px }
   .w26-section.w26-terms .w-icon-item :is(b,span) { font-size:min(2.9vw,11px); line-height:17px }
-  .w26-section.w26-terms .w-requirements summary { padding:15px 0; font-size:15px }
+  .w26-section.w26-terms .w-requirements summary { padding:14px 0; font-size:16px }
   .w26-section.w26-terms .w-requirements .w-card { padding:0 16px; border:0 }
   .w26-section.w26-terms .w-row { display:block; padding:16px 0 }
   .w26-section.w26-terms .w-row-head { display:block }
-  .w26-section.w26-terms .w-row-head em { margin-bottom:8px; padding:2px 12px }
-  .w26-section.w26-terms .w-row-head b { display:block; font-size:14px; line-height:22px; margin-bottom:8px }
+  .w26-section.w26-terms .w-row-head em { background:#fdebf1; color:#e50046; min-width:62px; padding:3px 8px; text-align:center; font-size:11px; line-height:17px; margin-bottom:7px }
+  .w26-section.w26-terms .w-row-head b { display:block; font-size:14px; line-height:22px; margin-bottom:7px }
   .w26-section.w26-terms .w-row-body p { font-size:13px; line-height:21px }
-  .w26-section.w26-terms .w-policy-link { display:flex; justify-content:center; min-height:40px }
+  .w26-section.w26-terms .w-policy-link { display:flex; justify-content:center; align-items:center; min-height:48px; margin-top:7px; color:#e50046 }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {

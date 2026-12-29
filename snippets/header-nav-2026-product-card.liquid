@@ -10,15 +10,6 @@
   assign display_title = menu_link.title | split: '（' | first | strip
   assign display_title = display_title | replace: ' IPL光美容器 アタッチメントキット', '' | replace: ' IPL光美容器アタッチメントキット', '' | replace: ' IPL光美容器', '' | replace: 'IPL光美容器', ''
   assign menu_tag = ''
-  assign fallback_image = ''
-
-  if display_title contains 'Ulike Me'
-    assign fallback_image = 'header-2026-product-me.png'
-  elsif display_title contains 'Air 10'
-    assign fallback_image = 'header-2026-product-air10.png'
-  elsif display_title contains 'X'
-    assign fallback_image = 'header-2026-product-xmax.png'
-  endif
 
   for menu_block in section.blocks
     if menu_block.type == 'menu_code'
@@ -45,8 +36,6 @@
   <span class="header-2026__product-media">
     {%- if card_product.featured_image != blank -%}
       {{- card_product.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '100, 160, 200, 240', sizes: '100px', alt: display_title -}}
-    {%- elsif fallback_image != blank -%}
-      <img src="{{ fallback_image | asset_url }}" width="100" height="98" alt="{{ display_title | escape }}" loading="lazy">
     {%- endif -%}
   </span>
   <span class="header-2026__product-copy">

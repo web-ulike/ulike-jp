@@ -1,5 +1,4 @@
 {% assign s = section.settings %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-hero">
   <div class="w26-wrap">
     <div class="w-bg">
@@ -52,7 +51,7 @@
         <h3 class="to-top" style="transition-delay: .08s">{{ s.kicker | escape }}</h3>
         <h1 class="to-top" style="transition-delay: .14s">{{ s.title }}</h1>
         <p class="to-top" style="transition-delay: .2s">{{ s.desc | escape | newline_to_br }}</p>
-        <div class="w-actions to-top" style="transition-delay: .26s"><a class="w-btn w-dark" href="{{ s.cta_url | default: '#warranty-form' | escape }}"{% if s.cta_url == blank or s.cta_url == '#warranty-form' %} data-warranty-plan="3"{% endif %}>{{ s.cta | escape }}</a><a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }} <span>↓</span></a></div>
+        <div class="w-actions to-top" style="transition-delay: .26s"><a class="w-btn w-dark" href="{{ s.cta_url | default: '#warranty-form' | escape }}"{% if s.cta_url == blank or s.cta_url == '#warranty-form' %} data-warranty-plan="3"{% endif %}>{{ s.cta | escape }}</a><a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }}<svg class="w-arrow-down" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3V13M8 13L3.75 8.75M8 13L12.25 8.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
         <div class="w-tags to-top" style="transition-delay: .32s"><span>{{ s.tag1 | escape }}</span><span>{{ s.tag2 | escape }}</span></div>
         <p class="w-note to-top" style="transition-delay: .38s">{{ s.note | escape | newline_to_br }}</p>
       </div>
@@ -62,7 +61,7 @@
         <p class="to-top" style="transition-delay: .14s">{{ s.desc_m | escape | newline_to_br }}</p>
         <div class="w-actions to-top" style="transition-delay: .2s">
           <a class="w-btn w-dark" href="{{ s.cta_url | default: '#warranty-form' | escape }}"{% if s.cta_url == blank or s.cta_url == '#warranty-form' %} data-warranty-plan="3"{% endif %}>{{ s.cta_m | escape }}</a>
-          <a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }} <span>↓</span></a>
+          <a class="w-btn" href="{{ s.plans_url | default: '#warranty-plans' | escape }}">{{ s.plans | escape }}<svg class="w-arrow-down" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3V13M8 13L3.75 8.75M8 13L12.25 8.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         </div>
         <div class="w-tags"><span>{{ s.tag1 | escape }}</span><span>{{ s.tag2 | escape }}</span></div>
         <p class="w-note to-top" style="transition-delay: .26s">{{ s.note_m | escape | newline_to_br }}</p>
@@ -71,24 +70,30 @@
   </div>
 </section>
 
-{% stylesheet %}
+<style>
 .w26-section.w26-hero .w26 { position:relative; background:#f6f5f2; padding:0}
 .w26-section.w26-hero .w26-wrap { width:79.17%; min-height:37vw; display:flex; align-items:center}
 .w26-section.w26-hero .w-bg { position:absolute; inset:0}
 .w26-section.w26-hero .w-bg picture,.w26-section.w26-hero .w-bg img { height:100%; object-fit:cover; object-position:68% center}
-.w26-section.w26-hero .w-intro { position:relative; width:48%; padding:3.5vw 0}
+.w26-section.w26-hero .w-intro { position:relative; width:50%; padding:3vw 0; color:#141416}
 .w26-section.w26-hero .w-badges picture { width:7.92vw; margin-bottom:1.1vw}
 .w26-section.w26-hero .w-badges picture+picture { display:none}
-.w26-section.w26-hero h1 { font-size:clamp(25px,2.4vw,46px); margin:.65vw 0 1vw}
+.w26-section.w26-hero h1 { font-size:clamp(25px,2.4vw,46px); line-height:1.348; margin:.73vw 0 1.04vw}
+.w26-section.w26-hero .w-pc h1 em { color:#d1195a}
+.w26-section.w26-hero .w-pc p { color:#555559}
 .w26-section.w26-hero .w-intro h3 { font-size:clamp(18px,1.35vw,26px)}
 .w26-section.w26-hero p { font-size:clamp(13px,.94vw,18px)}
 .w26-section.w26-hero .w-actions,.w26-section.w26-hero .w-tags { display:flex; gap:16px; margin-top:1.35vw}
-.w26-section.w26-hero .w-tags { gap:12px; margin-top:1.05vw}
-.w26-section.w26-hero .w-actions .w-btn { font-size:clamp(12px,.84vw,16px); min-height:clamp(46px,3vw,58px); padding:.7vw 1.75vw}
+.w26-section.w26-hero .w-tags { gap:12px; margin-top:1.46vw}
+.w26-section.w26-hero .w-actions .w-btn { font-size:clamp(12px,.84vw,16px); min-height:clamp(46px,3vw,58px); padding:.7vw 12px}
 .w26-section.w26-hero .w-actions .w-dark { background:#141416; border-color:#141416}
 .w26-section.w26-hero .w-actions a+a { background:white; border-color:#141416; color:#141416; gap:10px}
-.w26-section.w26-hero .w-tags span { background:#f9f7f4; border:1px solid #e4dac9; color:#745d3b; padding:5px 12px; border-radius:4px; font-size:13px; font-weight:500; line-height:1.6}
-.w26-section.w26-hero .w-intro .w-note { font-size:12px; color:#555559; line-height:1.6; margin-top:1.15vw}
+.w26-section.w26-hero .w-tags span { background:#f9f7f4; border:1px solid #e4dac9; color:#745d3b; padding:5px 12px; border-radius:4px; font-size:13px; font-weight:500; line-height:23px}
+.w26-section.w26-hero .w-intro .w-note { font-size:12px; color:#555559; line-height:1.6; margin-top:1.25vw}
+@media (min-width: 1200px) {
+  .w26-section.w26-hero .w-actions .w-dark { width:clamp(220px,17vw,326px); font-size:clamp(12px,.94vw,18px) }
+  .w26-section.w26-hero .w-actions a+a { width:clamp(190px,12.4vw,238px) }
+}
 @media (min-width: 769px) and (max-width: 1199px) {
   .w26-section.w26-hero .w26-wrap { width:92% }
   .w26-section.w26-hero .w-intro { width:48%; padding:20px 0 }
@@ -110,23 +115,25 @@
   .w26-section.w26-hero .w26-wrap { display:block; width:100% }
   .w26-section.w26-hero .w-bg { position:static }
   .w26-section.w26-hero .w-bg img { aspect-ratio:375 / 270; height:auto; object-position:center }
-  .w26-section.w26-hero .w-intro { position:static; width:auto; padding:24px 16px }
+  .w26-section.w26-hero .w-intro { position:static; width:auto; padding:24px 16px; color:#252525 }
   .w26-section.w26-hero .w-badges { position:absolute; top:10px; left:10px }
   .w26-section.w26-hero .w-badges picture { width:70px; margin:0 }
   .w26-section.w26-hero .w-intro h3 { font-size:15px; line-height:22px }
-  .w26-section.w26-hero h1 { margin:6px 0 14px; font-size:min(6.4vw,24px); font-weight:700; line-height:1.5 }
+  .w26-section.w26-hero h1 { margin:5px 0 14px; font-size:min(6.66vw,25px); font-weight:700; line-height:1.44 }
+  .w26-section.w26-hero .w-mobile h1 em { color:#e50046 }
   .w26-section.w26-hero p { font-size:13px; line-height:21px }
   .w26-section.w26-hero .w-actions { flex-direction:column; gap:8px; margin-top:14px }
   .w26-section.w26-hero .w-actions .w-btn { font-size:14px; min-height:48px; padding:10px }
-  .w26-section.w26-hero .w-actions .w-dark { background:#252525 }
-  .w26-section.w26-hero .w-tags { margin-top:14px; gap:8px }
-  .w26-section.w26-hero .w-tags span { flex:1; padding:7px 2px; border:0; font-size:11px; text-align:center; line-height:18px }
+  .w26-section.w26-hero .w-actions .w-dark { background:#252525; border-color:#252525 }
+  .w26-section.w26-hero .w-actions a+a { border-color:#252525; color:#252525 }
+  .w26-section.w26-hero .w-tags { margin-top:14px; gap:7px }
+  .w26-section.w26-hero .w-tags span { flex:1; background:#f8f5ef; color:#6a5535; padding:7px 2px; border:0; font-size:11px; text-align:center; line-height:18px }
   .w26-section.w26-hero .w-intro .w-note { margin-top:14px; font-size:11px; line-height:18px; color:#6e6e6e }
 }
 @media (max-width: 768px) {
   body:has(#main > .w26-hero) .u-fixed-side-tools { display:none !important }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {
@@ -176,7 +183,7 @@
       "type": "textarea",
       "id": "desc",
       "label": "PC 说明",
-      "default": "通常の2年間メーカー保証に、製品登録でもう1年。\n追加3,000円で合計4年間に延長でき、5年プランも選べます。"
+      "default": "通常の2年間メーカー保証に、製品登録でもう1年。"
     },
     {
       "type": "text",
@@ -188,7 +195,7 @@
       "type": "text",
       "id": "plans",
       "label": "套餐按钮",
-      "default": "4年・5年プランを見る"
+      "default": "保証期間の比較を見る"
     },
     {
       "type": "text",
@@ -218,7 +225,7 @@
       "type": "textarea",
       "id": "desc_m",
       "label": "手机说明",
-      "default": "通常の2年間メーカー保証に、製品登録でもう1年。\n追加3,000円で合計4年間に延長でき、\n5年プランも選べます。"
+      "default": "通常の2年間メーカー保証に、製品登録でもう1年。"
     },
     {
       "type": "text",

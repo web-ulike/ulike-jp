@@ -224,8 +224,17 @@
     const dropdownAbort = new AbortController();
     form.closest('.shopify-section')?.addEventListener('shopify:section:unload', () => dropdownAbort.abort());
     const triggers = new Map([fields.models, fields.channels].map(field => [field, setupDropdown(field, dropdownAbort)]));
+    const planCurrent = form.querySelector('[data-plan-current]');
+
+    function syncPlan() {
+      if (!planCurrent) return;
+      const selected = form.querySelector('input[name="plan"]:checked');
+      if (selected?.dataset.planName) planCurrent.textContent = selected.dataset.planName;
+    }
+
     form.addEventListener('reset', () => queueMicrotask(() => {
       fields.plan.value = '3';
+      syncPlan();
     }));
     const validatePhone = setupPhone(form);
     const button = form.querySelector('button[type="submit"]');
@@ -332,6 +341,7 @@
     });
 
     function sync() {
+      syncPlan();
       const channel = fields.channels.value;
       const orderRequired = ['Shopify', 'Amazon'].includes(channel);
       fields.order.required = orderRequired;

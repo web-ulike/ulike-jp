@@ -23,10 +23,6 @@
           "type": "thickness",
           "settings": {}
         },
-        "item5": {
-          "type": "pregnancy",
-          "settings": {}
-        },
         "item6": {
           "type": "price",
           "settings": {}
@@ -36,9 +32,10 @@
           "settings": {
             "slot": "air10",
             "title": "Ulike Air 10 Max",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "たった2週間でムダ毛96%減少",
-            "details": "高性能と手頃な価格を両立したIPL光美容器。2週間で効果を実感でき、継続使用すると数か月にわたってなめらかな肌をキープできます。"
+            "details": "高性能と手頃な価格を両立したIPL光美容器。2週間で効果を実感でき、継続使用すると数か月にわたってなめらかな肌をキープできます。",
+            "product": "air10-max-ipl-hair-removal"
           }
         },
         "item8": {
@@ -46,9 +43,10 @@
           "settings": {
             "slot": "xmax",
             "title": "Ulike X Max",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "たった2週間でムダ毛95%減少",
-            "details": "性能と技術を追及するあなたへ——Ulike X MAXは、確かな結果をもたらすために誕生しました。 特に剛毛や密集したムダ毛にお悩みの方（男性を含む）に最適で、短期間で目に見える効果を実現します。 照射の高精度、広範囲の出力、サファイア冷却技術——これらの特長が、家庭用脱毛器の中で Ulike X MAX の卓越した地位を確立しています。"
+            "details": "性能と技術を追及するあなたへ——Ulike X MAXは、確かな結果をもたらすために誕生しました。 特に剛毛や密集したムダ毛にお悩みの方（男性を含む）に最適で、短期間で目に見える効果を実現します。 照射の高精度、広範囲の出力、サファイア冷却技術——これらの特長が、家庭用脱毛器の中で Ulike X MAX の卓越した地位を確立しています。",
+            "product": "ulike-x-max-ipl-hair-removal"
           }
         },
         "item9": {
@@ -56,9 +54,21 @@
           "settings": {
             "slot": "pro",
             "title": "Ulike Air Pro S",
-            "reason": "診断理由: Ulike IPL光美容器は、あなたの肌質·毛質と相性バッチリです!",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。",
             "feature": "",
-            "details": "手ごろのお値段でありながら、継続使用により3～12週間で確かな効果を実感できる、コスパ優れたモデルです。"
+            "details": "手ごろのお値段でありながら、継続使用により3～12週間で確かな効果を実感できる、コスパ優れたモデルです。",
+            "product": "airpro-s-ipl-hair-removal"
+          }
+        },
+        "result_me": {
+          "type": "result",
+          "settings": {
+            "slot": "me",
+            "title": "Ulike Me",
+            "feature": "コスパ＆ベーシックな機能を求める方へ",
+            "details": "Ulike Meは、最初から最後まで冷たさをキープし続ける設計。マイペースで全身をケアしても、最後の1ショットまでずっとひんやり。",
+            "product": "ulike-me-ipl-hair-removal",
+            "reason": "ご購入前に、肌色・毛髪色の適合表とご使用上の注意をご確認ください。"
           }
         },
         "item10": {
@@ -210,10 +220,44 @@
             "answer": "A. はい、すべてのUlike製品には2年間の保証サービスをご提供しております。保証期間中、製造上の不具合により製品が正常に作動しなくなった場合、無償交換の対象となります。保証サービスの詳細については、「利用規約」をご覧ください。"
           }
         },
-        "item29": {
+        "rule_xmax": {
           "type": "rule",
           "settings": {
-            "title": "待配置"
+            "title": "男性 · 18+ → X Max",
+            "enabled": true,
+            "gender": "v2",
+            "age": "any",
+            "target": "xmax"
+          }
+        },
+        "rule_me": {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 18–24 → Me",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v2",
+            "target": "me"
+          }
+        },
+        "rule_pro": {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 25–34 → Pro S",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v3",
+            "target": "pro"
+          }
+        },
+        "rule_air10": {
+          "type": "rule",
+          "settings": {
+            "title": "女性或未透露 · 35+ → Air 10 Max",
+            "enabled": true,
+            "gender": "v1,v3",
+            "age": "v4,v5,v6",
+            "target": "air10"
           }
         }
       },
@@ -223,11 +267,11 @@
         "item2",
         "item3",
         "item4",
-        "item5",
         "item6",
         "item7",
         "item8",
         "item9",
+        "result_me",
         "item10",
         "item11",
         "item12",
@@ -247,7 +291,10 @@
         "item26",
         "item27",
         "item28",
-        "item29"
+        "rule_xmax",
+        "rule_me",
+        "rule_pro",
+        "rule_air10"
       ],
       "settings": {}
     }

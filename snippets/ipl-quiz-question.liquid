@@ -1,7 +1,9 @@
 <div hidden tabindex="-1" class="iq-card iq-question" data-step="{{ key }}" {{ block.shopify_attributes }}>
   <div class="iq-side">
-    <div class="iq-progress"><span class="iq-name">{{ cfg.bio | newline_to_br | split: '<br />' | first | strip | escape }}</span><span>質問 {{ number }} / 7</span>
-      <progress value="{{ number }}" max="7" aria-label="診断の進捗"></progress>
+    <div class="iq-progress">
+      <span class="iq-name">{{ doctor_name | strip | escape }}</span>
+      <span>質問 {{ number }} / {{ total }}</span>
+      <progress value="{{ number }}" max="{{ total }}" aria-label="診断の進捗"></progress>
     </div>
     {{ doctor }}
   </div>

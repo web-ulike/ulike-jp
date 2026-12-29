@@ -1,11 +1,33 @@
 if (!customElements.get('ipl-quiz')) {
   customElements.define('ipl-quiz', class extends HTMLElement {
+    // IDs are independent of storefront copy. Comma-separated options represent a group.
+    static match(answers, rules) {
+      if (answers.age === 'v1') return 'minor';
+      const required = ['age', 'gender', 'skin', 'hair', 'thickness', 'price'];
+      if (required.some((key) => !answers[key])) return 'unknown';
+      const fields = [...required, 'pregnancy'];
+      const match = rules.find((rule) => {
+        if (!rule.enabled) return false;
+        const criteria = fields.filter((key) => rule[key] && rule[key] !== 'any');
+        return criteria.length > 0 && criteria.every((key) => rule[key].split(',').includes(answers[key]));
+      });
+      return match?.target || 'unknown';
+    }
+
     connectedCallback() {
       this.events?.abort();
       this.events = new AbortController();
       const { signal } = this.events;
       const all = (selector) => Array.from(this.querySelectorAll(selector));
-      const steps = all('[data-step]');
+      const steps = new Map();
+      for (const step of all('[data-step]')) {
+        const key = step.dataset.step;
+        // Ambiguous product slots must never select an arbitrary product.
+        steps.set(key, steps.has(key) ? null : step);
+      }
+      const footer = this.querySelector('[data-footer]');
+      const tabs = all('[data-tab]');
+      const faqItems = all('[data-category]');
       const questions = all('.iq-question');
       const rules = all('[data-rule]').map((node) => JSON.parse(node.dataset.rule));
       const form = this.querySelector('form');
@@ -25,29 +47,37 @@ if (!customElements.get('ipl-quiz')) {
           (window.dataLayer ||= []).push({ event: name, operating, label });
         }
       };
-      const find = (key) => steps.find((node) => node.dataset.step === key);
-      let current = find('intro');
+      let current = this.querySelector('[data-step]:not([hidden])') || steps.get('intro');
       let result;
       let busy = false;
       const stepLabel = () => 'step_' + (questions.indexOf(current) + 1);
       track('view', 'show');
       const show = (node) => {
-        current = node || find('unknown');
-        steps.forEach((step) => { step.hidden = step !== current; });
-        this.querySelector('[data-footer]').hidden = !current.matches('.iq-email, .iq-result, .iq-faq');
+        current.hidden = true;
+        current = node || steps.get('unknown');
+        current.hidden = false;
+        footer.hidden = !current.matches('.iq-email, .iq-result, .iq-faq');
+        footer.toggleAttribute('data-in-card', current !== steps.get('email'));
         if (questions.includes(current)) track('step_view', 'show', stepLabel());
-        if (current === find('email')) track('email_view', 'show');
+        if (current === steps.get('email')) track('email_view', 'show');
         if (current.matches('.iq-result, .iq-stop')) {
           track('result_view', 'show', current.dataset.product || 'no_product');
         }
         current.focus({ preventScroll: true });
         this.scrollIntoView({ block: 'start' });
       };
+      const complete = (key) => {
+        const candidate = steps.get(key);
+        const available = candidate && (key === 'minor' || candidate.dataset.product || editor);
+        result = available ? candidate : steps.get('unknown');
+        track('complete', 'success');
+        show(result);
+      };
       const tab = (category) => {
-        all('[data-tab]').forEach((button) => {
+        tabs.forEach((button) => {
           button.setAttribute('aria-pressed', String(button.dataset.tab === category));
         });
-        all('[data-category]').forEach((item) => { item.hidden = item.dataset.category !== category; });
+        faqItems.forEach((item) => { item.hidden = item.dataset.category !== category; });
       };
       tab('one');
       const messages = {
@@ -95,31 +125,31 @@ if (!customElements.get('ipl-quiz')) {
             break;
           case 'back':
             track('back', 'click', index < 0 ? 'email' : stepLabel());
-            show(current === find('email') ? questions.at(-1) : questions[index - 1] || find('intro'));
+            show(current === steps.get('email') ? questions.at(-1) : questions[index - 1] || steps.get('intro'));
             break;
-          case 'next':
-            if (!current.querySelector('input:checked')) {
+          case 'next': {
+            const selected = current.querySelector('input:checked');
+            if (!selected) {
               current.querySelector('[role=alert]').hidden = false;
               current.querySelector('input')?.focus();
               return;
             }
             track('step_complete', 'next', stepLabel());
-            if (current.dataset.step === 'age' && current.querySelector(':checked').value === 'v1') {
-              result = find('minor');
-              track('complete', 'success');
-              show(result);
+            if (current.dataset.step === 'age' && selected.value === 'v1') {
+              complete('minor');
               return;
             }
-            show(questions[index + 1] || find('email'));
+            show(questions[index + 1] || steps.get('email'));
             break;
+          }
           case 'faq':
             track('faq_click', 'click');
             result = current;
-            show(find('faq'));
+            show(steps.get('faq'));
             break;
           case 'previous':
             if (result) show(result);
-            else if (current === find('faq')) show(find('intro'));
+            else if (current === steps.get('faq')) show(steps.get('intro'));
             else current.querySelector('[role=status]').textContent = '診断結果がありません。まずは診断を始めてください。';
             break;
           case 'restart':
@@ -128,8 +158,8 @@ if (!customElements.get('ipl-quiz')) {
             all('.iq-question [role=alert]').forEach((item) => { item.hidden = true; });
             form.reset();
             updateForm();
-            find('intro').querySelector('[role=status]').textContent = '';
-            show(find('intro'));
+            steps.get('intro').querySelector('[role=status]').textContent = '';
+            show(steps.get('intro'));
             break;
           default:
             break;
@@ -142,29 +172,13 @@ if (!customElements.get('ipl-quiz')) {
         const answers = Object.fromEntries(questions.map((question) => [
           question.dataset.step, question.querySelector(':checked')?.value,
         ]));
-        const key = window.matchIplQuiz(answers, rules);
-        const candidates = steps.filter((step) => step.dataset.step === key);
-        const match = candidates.length === 1 ? candidates[0] : null;
-        const nextResult = match && (!match.matches('.iq-result') || match.dataset.product || editor)
-          ? match : find('unknown');
-
+        const key = this.constructor.match(answers, rules);
         if (subscribe.checked && !editor && key !== 'minor') {
           busy = true;
           Array.from(form.elements).forEach((control) => { control.disabled = true; });
-          let timeout;
           try {
-            const raw = await Promise.race([
-              window.UlikeCommon.sendUlikeApi('/user/userSubscribe', {
-                userEmail: email.value,
-                since: 'USER_SUBSCRIBE',
-                tags: ['pop_up_subscribe'],
-              }),
-              new Promise((resolve, reject) => {
-                timeout = setTimeout(() => reject(new Error('timeout')), 15000);
-              }),
-            ]);
+            const response = await this.subscribe(email.value);
             if (signal.aborted) return;
-            const response = typeof raw === 'string' ? JSON.parse(raw) : raw;
             if (String(response?.code) !== '0') {
               showSubscriptionError(response, 'api');
               return;
@@ -175,7 +189,6 @@ if (!customElements.get('ipl-quiz')) {
             showSubscriptionError(failure?.xhr?.responseJSON, failure?.message === 'timeout' ? 'timeout' : reason);
             return;
           } finally {
-            clearTimeout(timeout);
             busy = false;
             Array.from(form.elements).forEach((control) => { control.disabled = false; });
           }
@@ -187,29 +200,46 @@ if (!customElements.get('ipl-quiz')) {
           track('subscribe', 'success');
         }
         if (signal.aborted) return;
-        result = nextResult;
         form.reset();
         updateForm();
-        track('complete', 'success');
-        show(result);
+        complete(key);
       }, { signal });
 
       if (editor) {
         // Preview steps with no associated block from the section settings.
         const preview = this.dataset.preview;
-        if (preview && preview !== 'intro') show(find(preview));
+        if (preview && preview !== 'intro') show(steps.get(preview));
         this.addEventListener('shopify:block:select', ({ target }) => {
           if (target.dataset.category) {
-            show(find('faq'));
+            show(steps.get('faq'));
             tab(target.dataset.category);
             target.open = true;
             target.scrollIntoView({ block: 'center' });
           } else if (target.dataset.rule) {
-            show(find(JSON.parse(target.dataset.rule).target));
+            show(steps.get(JSON.parse(target.dataset.rule).target));
           } else if (target.dataset.step) {
             show(target);
           }
         }, { signal });
+      }
+    }
+
+    async subscribe(userEmail) {
+      let timeout;
+      try {
+        const raw = await Promise.race([
+          window.UlikeCommon.sendUlikeApi('/user/userSubscribe', {
+            userEmail,
+            since: 'USER_SUBSCRIBE',
+            tags: ['pop_up_subscribe'],
+          }),
+          new Promise((resolve, reject) => {
+            timeout = setTimeout(() => reject(new Error('timeout')), 15000);
+          }),
+        ]);
+        return typeof raw === 'string' ? JSON.parse(raw) : raw;
+      } finally {
+        clearTimeout(timeout);
       }
     }
 

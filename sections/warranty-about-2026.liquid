@@ -1,5 +1,4 @@
 {% assign s = section.settings %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-about">
   <div class="w26-wrap">
     <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading }}</h2>
@@ -34,7 +33,9 @@
           </div>
           <div class="w-points">
             {% assign points = b.points | newline_to_br | split: '<br />' %}
-            {% for point in points %}<div class="w-point">{{ point | strip | escape }}</div>{% endfor %}
+            {% for point in points %}
+              <div class="w-point">{% if b.highlight %}<svg class="w-point-ico" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3.75 9.5L7.25 13L14.25 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>{% else %}<svg class="w-point-ico" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4.5 9H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>{% endif %}<span>{{ point | strip | escape }}</span></div>
+            {% endfor %}
           </div>
         </article>
       {% endfor %}
@@ -42,27 +43,29 @@
   </div>
 </section>
 
-{% stylesheet %}
-.w26-section.w26-about .w26-wrap>p { max-width:740px; margin-bottom:48px}
+<style>
+.w26-section.w26-about .w26-wrap>p { max-width:739px; margin-bottom:46px}
 .w26-section.w26-about .w-card { position:relative; background:var(--soft); border-color:var(--line); padding:0 32px 22px; overflow:hidden}
 .w26-section.w26-about .active { background:var(--pink); border-color:var(--red)}
 .w26-section.w26-about .w-top { position:relative; padding-top:30px; min-height:246px; display:flex; flex-direction:column; justify-content:flex-start}
 .w26-section.w26-about h4 { width:fit-content; background:#dedee1; color:#252525; padding:7px 16px; border-radius:4px; font-size:18px; font-weight:700; line-height:1.4}
 .w26-section.w26-about .active h4 { background:var(--red); color:white}
-.w26-section.w26-about .w-overview { display:flex; align-items:center; gap:24px; margin-top:26px; padding-right:36%; flex:1}
-.w26-section.w26-about .w-years { font-size:clamp(44px,4.3vw,82px); font-weight:500; line-height:1; white-space:nowrap; flex-shrink:0}
-.w26-section.w26-about .w-years span { font-size:clamp(20px,1.78vw,34px); margin-left:4px; font-weight:500}
-.w26-section.w26-about .active .w-years,.w26-section.w26-about .active .w-point:before { color:var(--red)}
+.w26-section.w26-about .w-overview { display:flex; align-items:center; gap:24px; margin-top:10px; padding-right:36%; flex:1}
+.w26-section.w26-about .w-years { font-size:clamp(44px,4.3vw,82px); font-weight:500; line-height:1.19; white-space:nowrap; flex-shrink:0}
+.w26-section.w26-about .w-years span { font-size:clamp(20px,1.78vw,34px); margin-left:6px; font-weight:500}
+.w26-section.w26-about .active .w-years,.w26-section.w26-about .active .w-point-ico { color:var(--red)}
 .w26-section.w26-about .w-vdiv { width:1px; height:69px; background:#c3c3c8; flex-shrink:0}
 .w26-section.w26-about .active .w-vdiv { background:#f5a6c2}
 .w26-section.w26-about .w-summary { display:flex; flex-direction:column; gap:6px; min-width:0}
 .w26-section.w26-about .w-summary b { font-size:clamp(15px,1.05vw,20px); font-weight:700; color:#252525; line-height:1.45}
 .w26-section.w26-about .w-summary span { font-size:clamp(12px,.78vw,15px); font-weight:400; color:#56565a; line-height:1.5}
 .w26-section.w26-about picture { position:absolute; width:38%; max-width:290px; right:0; bottom:0; pointer-events:none}
-.w26-section.w26-about .w-point { display:flex; align-items:baseline; gap:12px; padding:14px 0; color:#252525; font-size:16px; line-height:1.5}
+.w26-section.w26-about .w-point { display:flex; align-items:center; gap:12px; padding:14px 0; color:#252525; font-size:16px; line-height:1.5}
 .w26-section.w26-about .w-point+.w-point { border-top:1px solid var(--line)}
-.w26-section.w26-about .w-point:before { content:'−'; color:#6e6e6e; flex-shrink:0}
-.w26-section.w26-about .active .w-point:before { content:'✓'}
+.w26-section.w26-about .w-point-ico { width:18px; height:18px; color:#6e6e6e; flex-shrink:0}
+@media (min-width: 769px) {
+  .w26-section.w26-about .w26 { padding:96px 0 88px }
+}
 @media (min-width: 769px) and (max-width: 1280px) {
   .w26-section.w26-about .w-card { padding:0 20px 18px }
   .w26-section.w26-about .w-top { min-height:200px; padding-top:22px }
@@ -71,25 +74,34 @@
   .w26-section.w26-about .w-vdiv { height:52px }
   .w26-section.w26-about .w-point { font-size:14px }
 }
-@media (max-width: 768px) {
-  .w26-section.w26-about .w26-wrap>p { margin-bottom:16px }
-  .w26-section.w26-about .w-card { padding:14px 16px 4px; background:#f5f5f7 }
-  .w26-section.w26-about .active { background:var(--pink) }
+@media (min-width: 769px) and (max-width: 980px) {
+  .w26-section.w26-about .w-overview { display:block; padding-right:36% }
   .w26-section.w26-about .w-vdiv { display:none }
-  .w26-section.w26-about .w-top { min-height:162px; padding:0 }
-  .w26-section.w26-about .w-card h4 { border-radius:20px; padding:5px 10px; font-size:11px; line-height:17px; min-width:min(193px,100%); text-align:center }
-  .w26-section.w26-about .w-overview { display:block; margin-top:6px; padding-right:31% }
-  .w26-section.w26-about .w-years { font-size:54px; line-height:1.18 }
-  .w26-section.w26-about .w-years span { font-size:22px }
-  .w26-section.w26-about .w-summary { gap:4px; margin-top:6px }
-  .w26-section.w26-about .w-summary b { font-size:15px }
-  .w26-section.w26-about .w-summary span { font-size:12px }
-  .w26-section.w26-about picture { width:37%; height:122px; bottom:0; right:1% }
-  .w26-section.w26-about picture img { height:100%; object-fit:contain; object-position:center bottom }
-  .w26-section.w26-about .w-point { padding:11px 0; border-top:1px solid var(--line); font-size:13px; line-height:21px; gap:10px }
-  .w26-section.w26-about .w-point:before { width:14px; text-align:center }
+  .w26-section.w26-about .w-summary { margin-top:6px }
+  .w26-section.w26-about .w-top { padding-bottom:12px }
 }
-{% endstylesheet %}
+@media (max-width: 768px) {
+  .w26-section.w26-about h2 { font-size:24px; font-weight:400; line-height:36px; margin-bottom:9px }
+  .w26-section.w26-about .w26-wrap>p { margin-bottom:16px }
+  .w26-section.w26-about .w-card { padding:14px 16px 4px; background:#f5f5f7; border-color:#dddee3 }
+  .w26-section.w26-about .active { background:var(--pink); border-color:#e50046 }
+  .w26-section.w26-about .w-vdiv { display:none }
+  .w26-section.w26-about .w-top { min-height:0; padding:0 }
+  .w26-section.w26-about .w-card h4 { background:#e4e4e7; border-radius:16px; padding:5px 10px; font-size:11px; line-height:17px; min-width:min(193px,100%); text-align:center }
+  .w26-section.w26-about .active h4 { background:#e50046 }
+  .w26-section.w26-about .active .w-years,.w26-section.w26-about .active .w-point-ico { color:#e50046 }
+  .w26-section.w26-about .w-overview { display:grid; grid-template-columns:minmax(0,1fr) min(37.5%,118px); grid-template-rows:auto auto; gap:6px 0; align-items:end; margin-top:6px; padding-right:0 }
+  .w26-section.w26-about .w-years { grid-column:1; grid-row:1; font-size:54px; line-height:1.18 }
+  .w26-section.w26-about .w-years span { font-size:22px; margin-left:4px }
+  .w26-section.w26-about .w-summary { grid-column:1; grid-row:2; gap:6px; margin-top:0; padding-bottom:12px }
+  .w26-section.w26-about .w-summary b { font-size:15px }
+  .w26-section.w26-about .w-summary span { font-size:12px; color:#69696d }
+  .w26-section.w26-about picture { position:static; grid-column:2; grid-row:1/3; width:100%; max-width:118px; height:112px; align-self:end; justify-self:end }
+  .w26-section.w26-about picture img { height:100%; object-fit:contain; object-position:center bottom }
+  .w26-section.w26-about .w-point { align-items:flex-start; padding:11px 0; border-top:1px solid #e4e4e7; font-size:13px; line-height:21px; gap:8px }
+  .w26-section.w26-about .w-point-ico { width:16px; height:16px; margin-top:2.5px }
+}
+</style>
 
 {% schema %}
 {
@@ -178,9 +190,9 @@
           "settings": {
             "title": "Ulike 延長保証にご登録の場合",
             "years": "3年間",
-            "summary": "無料で保証を延長\n最長5年間まで（有償プラン）",
+            "summary": "無料で保証を延長\n保証期間：3年間",
             "points": "延長保証期間中の通常使用による故障は無料で点検・修理\n製品ご返送時の送料もUlikeが全額負担（追加費用なし）\n製品情報の事前登録により、日本国内のサポート窓口でスムーズに対応いたします。",
-            "mobile": "無料3年〜最長5年",
+            "mobile": "無料3年保証",
             "highlight": true
           }
         }

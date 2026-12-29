@@ -1,5 +1,4 @@
 {% assign s = section.settings %}
-{% render 'warranty-base-2026' %}
 <section class="w26" id="warranty-notice">
   <div class="w26-wrap">
     <small class="to-top">{{ s.tag | escape }}</small><h2 class="to-top" style="transition-delay: .08s">{{ s.heading | replace: 'ご注意事項・', 'ご注意事項・<br class="w-mobile">' }}</h2>
@@ -18,7 +17,7 @@
             >
           </picture>
         {% endif %}
-      <span>{{ s.terms | escape }}</span></h3>
+      <span>{{ s.terms | escape | replace: 'およびご注意事項', 'および<br class="w-mobile">ご注意事項' }}</span></h3>
       {% assign rule_lines = s.rules | newline_to_br | split: '<br />' %}
       <ul class="w-rule-list">
         {% for line in rule_lines %}
@@ -26,7 +25,7 @@
           {% if clean_rule != blank %}<li>{{ clean_rule | escape }}</li>{% endif %}
         {% endfor %}
       </ul>
-      <a class="w-ext-link" href="{{ s.terms_url | default: '/pages/warranty-policy' | escape }}" target="_blank" rel="noopener">{{ s.terms_link | escape }}<svg class="w-pc" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="w-ext-link" href="{{ s.terms_url | default: '/pages/warranty-policy' | escape }}" target="_blank" rel="noopener"><span>{{ s.terms_link | escape | replace: 'ポリシーの要点を確認する', 'ポリシーの<br class="w-mobile">要点を確認する' }}</span><svg class="w-pc" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3H13V6.5M13 3L7.5 8.5M11.5 9V12C11.5 12.55 11.05 13 10.5 13H4C3.45 13 3 12.55 3 12V5.5C3 4.95 3.45 4.5 4 4.5H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </article>
     <article class="w-card to-top" style="transition-delay: .2s">
       <h3>
@@ -55,7 +54,7 @@
   </div>
 </section>
 
-{% stylesheet %}
+<style>
 .w26-section.w26-notice .w26,.w26-section.w26-notice .w-admin-box { background:var(--soft)}
 .w26-section.w26-notice article.w-card { margin-top:20px; padding:32px 36px; border-color:#e3e3e5}
 .w26-section.w26-notice h3 { display:flex; gap:10px; align-items:center; font-size:22px; color:#252525; margin-bottom:14px}
@@ -69,21 +68,26 @@
 .w26-section.w26-notice .w-admin-box p { color:#6e6e6e; line-height:1.6}
 .w26-section.w26-notice .w-ext-link { display:inline-flex; align-items:center; gap:8px; color:var(--red); font-size:16px; font-weight:500; margin-top:16px; line-height:1.5}
 .w26-section.w26-notice .w-contact-link { margin-top:10px}
+@media (min-width: 769px) {
+  .w26-section.w26-notice .w26 { padding:96px 0 }
+  .w26-section.w26-notice h2 { margin-bottom:36px }
+  .w26-section.w26-notice .w-ext-link { padding:6px 0 }
+}
 @media (max-width: 768px) {
   .w26-section.w26-notice article.w-card { margin-top:16px; padding:18px 16px; border:0 }
-  .w26-section.w26-notice h3 { align-items:flex-start; font-size:16px; gap:8px; margin-bottom:12px }
+  .w26-section.w26-notice h3 { align-items:flex-start; font-size:15px; line-height:24px; gap:6px; margin-bottom:13px }
   .w26-section.w26-notice h3 picture { margin-top:2px }
-  .w26-section.w26-notice .w-rule-list { font-size:13px; gap:14px; line-height:21px }
-  .w26-section.w26-notice .w-rule-list li { gap:5px }
-  .w26-section.w26-notice .w-rule-list li:before { color:var(--red) }
+  .w26-section.w26-notice .w-rule-list { font-size:13px; gap:13px; line-height:21px }
+  .w26-section.w26-notice .w-rule-list li { gap:4px }
+  .w26-section.w26-notice .w-rule-list li:before { color:#e50046 }
   .w26-section.w26-notice .w-privacy-desc { font-size:13px; line-height:21px }
-  .w26-section.w26-notice .w-admin-box { font-size:12px; padding:12px; margin-top:12px; overflow-wrap:anywhere }
+  .w26-section.w26-notice .w-admin-box { font-size:12px; line-height:20px; padding:12px; margin-top:13px; overflow-wrap:anywhere }
   .w26-section.w26-notice .w-admin-box b { font-size:13px; margin-bottom:8px }
-  .w26-section.w26-notice .w-ext-link { display:flex; justify-content:center; text-align:center; padding:12px 20px; min-height:46px; border:1px solid #ffb7cd; border-radius:4px; font-size:13px; margin-top:12px }
-  .w26-section.w26-notice .w-contact-link { background:white; border-color:#e3e3e5; color:#252525 }
+  .w26-section.w26-notice .w-ext-link { display:flex; justify-content:center; text-align:center; padding:11px 12px; min-height:45px; border:1px solid #f1bccb; color:#e50046; border-radius:4px; font-size:13px; line-height:21px; margin-top:13px }
+  .w26-section.w26-notice .w-contact-link { background:white; border-color:#e4e4e7; color:#252525; font-size:14px; min-height:48px; margin-top:8px; gap:8px }
   .w26-section.w26-notice .w-contact-link:after { content:'›' }
 }
-{% endstylesheet %}
+</style>
 
 {% schema %}
 {
