@@ -2,6 +2,7 @@
 <script src="{{ 'ipl-quiz.js' | asset_url }}" defer></script>
 {% liquid
   assign cfg = section.settings
+  assign background = cfg.background | default: cfg.background_m
   assign portrait = cfg.doctor | default: images['doctor.png']
   assign illustration = cfg.email_image | default: images['email.png']
   assign bio_lines = cfg.bio | newline_to_br | split: '<br />'
@@ -16,8 +17,15 @@
   assign minor = section.blocks | where: 'type', 'minor' | first
 %}
 <ipl-quiz style="--iq-bg:{{ cfg.bg }};--iq-ink:{{ cfg.ink }}" data-editor="{{ request.design_mode }}" data-preview="{{ cfg.preview }}">
-  {% if cfg.background or cfg.background_m %}
-    <div class="iq-background">{% render 'ipl-quiz-picture', desktop: cfg.background, mobile: cfg.background_m, eager: true %}</div>
+  {% if background %}
+    <div class="iq-background" aria-hidden="true">
+      <picture>
+        {% if cfg.background_m %}
+          <source media="(max-width: 740px)" srcset="{% render 'image-attributes', image: cfg.background_m, sizes: '375,550,750,900', sizes_only: true %}">
+        {% endif %}
+        {% render 'image-element', img: background, img_width: 1920, widths: '750,1200,1600,1920', loading: 'eager' %}
+      </picture>
+    </div>
   {% endif %}
   {% for rule in rules %}
     <div hidden data-rule="{{ rule.settings | json | escape }}" {{ rule.shopify_attributes }}></div>

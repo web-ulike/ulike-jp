@@ -15,7 +15,7 @@
     if info.slot == 'air10'
       assign filename = 'air10.jpg'
     endif
-    assign picture = info.image | default: images[filename] | default: item.featured_image
+    assign picture = info.image | default: images[filename] | default: item.featured_image | default: info.mobile
   %}
   <div hidden tabindex="-1" class="iq-card iq-long iq-result" data-step="{{ info.slot }}" data-product="{{ item.id }}" {{ block.shopify_attributes }}>
     <div class="iq-byline">
@@ -25,7 +25,14 @@
     <h2>{{ title | escape }}</h2>
     <h3>{{ info.reason | escape }}</h3>
     <div class="iq-product">
-      {% render 'ipl-quiz-picture', desktop: picture, mobile: info.mobile %}
+      {% if picture %}
+        <picture>
+          {% if info.mobile %}
+            <source media="(max-width: 740px)" sizes="80vw" srcset="{% render 'image-attributes', image: info.mobile, sizes: '320,480,720,900', sizes_only: true %}">
+          {% endif %}
+          {% render 'image-element', img: picture, img_width: 960, widths: '320,480,720,960', sizes: '(max-width: 740px) 80vw, 420px', loading: 'lazy' %}
+        </picture>
+      {% endif %}
       <div>
         <h2>{{ title | escape }}</h2>
         <h3>{{ info.feature | escape }}</h3>
