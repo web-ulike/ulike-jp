@@ -937,8 +937,7 @@
       }
 </style>
 
-{% if customer %}
-{% else %}
+{% unless customer or request.design_mode %}
   <div id="u-user-popup" class="popup">
     <div class="overlay">
       <div class="popup-content">
@@ -1477,7 +1476,7 @@
       display: none !important;
     }
   </style>
-{% endif %}
+{% endunless %}
 
 {% schema %}
 {
