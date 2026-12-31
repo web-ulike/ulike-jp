@@ -31,6 +31,16 @@
   .ny-hero picture, .ny-hero img { display:block; width:100%; height:auto; }
   .ny-hero .ny-hero__logo { position:absolute; top:var(--ny-y); left:var(--ny-x); width:var(--ny-width); }
   .ny-hero .ny-hero__logo--mobile { display:none; }
+  {% if cfg.center_desktop %}
+  @media(min-width:768px) {
+    /* The left panel occupies 45% of the desktop artwork. */
+    #shopify-section-{{ section.id }} .ny-hero__logo {
+      left:22.5%;
+      top:50%;
+      translate:-50% -50%;
+    }
+  }
+  {% endif %}
   .ny-hero kv-sparkles, .ny-hero canvas { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
   @media(max-width:767px) {
     .ny-hero .ny-hero__logo { display:block; left:var(--ny-m-x); top:var(--ny-m-y); width:var(--ny-m-width); }
@@ -168,6 +178,13 @@
       "type": "image_picker",
       "id": "logo",
       "label": "Logo 图片"
+    },
+    {
+      "type": "checkbox",
+      "id": "center_desktop",
+      "label": "Logo 在左侧区域居中",
+      "info": "关闭后可手动设置左侧和顶部位置。",
+      "default": true
     },
     {
       "type": "range",
